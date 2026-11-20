@@ -1,0 +1,383 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 3 - Practica Dirigida 2
+% Analisis de un list experiment simulado
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=none,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keywordstyle=\color{acento}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{destaque},
+  language=R,
+  extendedchars=false
+}
+
+% ============================================================
+\title{Pr\'actica Dirigida 2}
+\subtitle{An\'alisis de un list experiment simulado}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Bloque III \, Semana 4 \, sesi\'on pr\'actica}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+% ============================================================
+\section{Objetivo y contexto}
+% ============================================================
+
+\begin{frame}{Objetivo de la pr\'actica}
+  Al final de las dos horas vas a poder:
+  \begin{itemize}
+    \item Simular un list experiment con par\'ametros conocidos.
+    \item Estimar la prevalencia del \'item sensible con la aritm\'etica b\'asica.
+    \item Estimar con covariables usando el paquete \texttt{list} (\texttt{ictreg}).
+    \item Verificar potenciales ceiling y floor effects.
+    \item Reportar prevalencia por subgrupos.
+    \item Comparar tu estimador con la prevalencia verdadera de la simulaci\'on.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contexto del experimento}
+  Vamos a simular un list experiment sobre \textbf{compra de votos} en el Per\'u, replicando el diseño de Gonzalez-Ocantos et al.\ (2012) en Nicaragua.
+  \vspace{0.5em}
+  \begin{block}{Pregunta de investigaci\'on}
+    \textquestiondown Qu\'e proporci\'on de la poblaci\'on peruana recibi\'o dinero o regalo a cambio de su voto en las \'ultimas elecciones?
+  \end{block}
+  \vspace{0.4em}
+  Al ser un tema sensible y potencialmente ilegal, la pregunta directa produce subreporte severo (2\% en la encuesta directa de Nicaragua). El list experiment estima la prevalencia real de forma protegida.
+\end{frame}
+
+\begin{frame}{Par\'ametros del diseño}
+  Para la simulaci\'on fijamos:
+  \begin{itemize}
+    \item \textbf{Tamaño de muestra}: $n = 1000$ respondientes.
+    \item \textbf{\'Items no sensibles}: $J = 4$ (ver un partido, comprar en el mercado, usar transporte p\'ublico, ver noticias en la TV). Elegidos para ser independientes del \'item sensible.
+    \item \textbf{\'Item sensible}: recibir dinero por voto.
+    \item \textbf{Prevalencia verdadera}: $\pi = 0.25$ (25\%).
+    \item \textbf{Heterogeneidad}: la prevalencia es m\'as alta en no urbanos y menos educados.
+  \end{itemize}
+  \vspace{0.4em}
+  Como conocemos los par\'ametros, podemos medir qu\'e tan bien recupera el m\'etodo.
+\end{frame}
+
+\begin{frame}{Los seis pasos}
+  \begin{enumerate}
+    \item Cargar paquetes y semilla.
+    \item Generar la muestra base con covariables.
+    \item Simular respuestas al list experiment.
+    \item Aritm\'etica b\'asica: prevalencia agregada con t-test.
+    \item An\'alisis con covariables: \texttt{ictreg} y predicciones por subgrupo.
+    \item Diagn\'osticos: ceiling, floor y visualizaci\'on.
+  \end{enumerate}
+  \vspace{0.4em}
+  El archivo \texttt{pd2-script.R} tiene el c\'odigo listo. Vamos a caminar por \'el.
+\end{frame}
+
+% ============================================================
+\section{Pasos 1 y 2: preparaci\'on de datos}
+% ============================================================
+
+\begin{frame}[fragile]{Paso 1: paquetes y semilla}
+  Abre el archivo \texttt{pd2-script.R} en RStudio. El primer bloque carga los paquetes:
+  \begin{lstlisting}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(broom)
+library(knitr)
+library(list)   # Blair e Imai 2012
+
+set.seed(1946)
+  \end{lstlisting}
+  \vspace{0.4em}
+  Si te falta el paquete \texttt{list}, ejecuta \texttt{install.packages("list")}. Esta es la implementaci\'on del paper Blair-Imai 2012.
+\end{frame}
+
+\begin{frame}[fragile]{Paso 2: generar la muestra base}
+  Cada respondiente tiene covariables (edad, educaci\'on, urbano, regi\'on) generadas antes de asignar tratamiento:
+  \begin{lstlisting}
+datos <- tibble(
+  id     = 1:n,
+  edad   = round(rnorm(n, 40, 12)),
+  educ   = sample(c("Basica", "Secundaria", "Superior"),
+                  n, replace = TRUE,
+                  prob = c(0.35, 0.40, 0.25)),
+  urbano = rbinom(n, 1, 0.65),
+  region = sample(c("Lima", "Norte", "Sur", "Centro"),
+                  n, replace = TRUE,
+                  prob = c(0.35, 0.25, 0.22, 0.18))
+)
+  \end{lstlisting}
+\end{frame}
+
+% ============================================================
+\section{Paso 3: simular respuestas al list experiment}
+% ============================================================
+
+\begin{frame}[fragile]{Los 4 \'items no sensibles}
+  Cada respondiente tiene una probabilidad distinta de que cada \'item no sensible aplique:
+  \begin{lstlisting}
+prob_ns <- c(0.65, 0.55, 0.40, 0.30)
+
+for (j in 1:n_items_ns) {
+  datos[[paste0("ns_", j)]] <- rbinom(n, 1, prob_ns[j])
+}
+datos$count_ns <- datos$ns_1 + datos$ns_2 + datos$ns_3 + datos$ns_4
+  \end{lstlisting}
+  \vspace{0.4em}
+  Elegimos probabilidades variadas (0.30-0.65) para minimizar ceiling y floor: si todos fueran 0.5, muchos respondientes terminar\'ian con \emph{count\_ns} = 2 o 3.
+\end{frame}
+
+\begin{frame}[fragile]{Simular quien recibe compra de voto}
+  El \'item sensible (compra de voto) se genera de un modelo latente log\'istico. Depende de covariables:
+  \begin{lstlisting}
+lp <- with(datos,
+  qlogis(0.25) +          # base = prevalencia agregada esperada
+    -0.5 * (educ == "Superior") +
+    -0.6 * urbano +
+     0.4 * (region == "Sur")
+)
+datos$compra_voto <- rbinom(n, 1, plogis(lp))
+  \end{lstlisting}
+  \vspace{0.4em}
+  Interpretaci\'on: los respondientes con educaci\'on superior o urbanos tienen menor probabilidad de haber recibido compra de voto; los del Sur tienen algo m\'as. Este mecanismo latente es lo que \texttt{ictreg} intenta recuperar.
+\end{frame}
+
+\begin{frame}[fragile]{Aleatorizaci\'on y outcome final}
+  \begin{lstlisting}
+datos <- datos %>%
+  mutate(
+    tratamiento = sample(c(0, 1), n(), replace = TRUE),
+    y_reportado = count_ns + tratamiento * compra_voto
+  )
+  \end{lstlisting}
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Brazo control: \texttt{y\_reportado} = 0 a 4.
+    \item Brazo tratamiento: \texttt{y\_reportado} = 0 a 5.
+    \item Solo el brazo tratamiento suma la posibilidad del \'item sensible.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Paso 4: aritm\'etica b\'asica}
+% ============================================================
+
+\begin{frame}[fragile]{Prevalencia agregada}
+  Primer estimador: diferencia de medias.
+  \begin{lstlisting}
+medias <- datos %>%
+  group_by(tratamiento) %>%
+  summarise(media = mean(y_reportado),
+            sd = sd(y_reportado),
+            .groups = "drop")
+
+pi_hat <- medias$media[medias$tratamiento == 1] -
+          medias$media[medias$tratamiento == 0]
+  \end{lstlisting}
+  \vspace{0.4em}
+  Valores t\'ipicos con esta simulaci\'on: prevalencia estimada cerca de 0.17-0.25, verdadera 0.19-0.25 seg\'un realizaci\'on. Como es una muestra finita hay ruido.
+\end{frame}
+
+\begin{frame}[fragile]{Test estad\'istico}
+  Test $t$ sobre la diferencia:
+  \begin{lstlisting}
+t.test(y_reportado ~ tratamiento, data = datos)
+  \end{lstlisting}
+  \vspace{0.4em}
+  \textbf{Ojo con el signo}: por defecto R computa control $-$ tratamiento en \texttt{t.test}, as\'i que si el efecto es positivo, el $t$ es negativo. La magnitud del intervalo es lo que importa.
+\end{frame}
+
+% ============================================================
+\section{Paso 5: an\'alisis con covariables (ictreg)}
+% ============================================================
+
+\begin{frame}[fragile]{Preparar el data.frame}
+  \texttt{ictreg} necesita un data.frame plano con columnas expl\'icitas (no expresiones como \texttt{I(educ == "Superior")}):
+  \begin{lstlisting}
+df_ict <- as.data.frame(datos %>%
+  mutate(
+    superior = as.integer(educ == "Superior"),
+    sur      = as.integer(region == "Sur")
+  ) %>%
+  select(y_reportado, edad, urbano, superior, sur, tratamiento))
+  \end{lstlisting}
+  \vspace{0.3em}
+  Es una peculiaridad t\'ecnica del paquete. Si le pasas un tibble o una f\'ormula con \texttt{I(...)}, va a fallar con un error cr\'iptico.
+\end{frame}
+
+\begin{frame}[fragile]{Ejecutar ictreg}
+  \begin{lstlisting}
+modelo_lista <- ictreg(
+  y_reportado ~ edad + urbano + superior + sur,
+  data    = df_ict,
+  treat   = "tratamiento",
+  J       = 4,
+  method  = "ml"
+)
+summary(modelo_lista)
+  \end{lstlisting}
+  \vspace{0.4em}
+  El output muestra dos bloques:
+  \begin{itemize}
+    \item \textbf{Sensitive item}: coeficientes del modelo latente que predice compra de voto.
+    \item \textbf{Control items}: coeficientes que predicen el conteo de items no sensibles.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Predicci\'on por perfil}
+  Ahora estimamos prevalencia predicha para dos perfiles distintos:
+  \begin{lstlisting}
+nuevos <- data.frame(
+  edad = c(35, 35),
+  urbano = c(0, 1),
+  superior = c(0, 1),
+  sur = c(1, 0),
+  tratamiento = c(1, 1)
+)
+
+pred <- predict(modelo_lista, newdata = nuevos)
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Perfil 1: rural, sin superior, del Sur.
+    \item Perfil 2: urbano, con superior, Lima.
+    \item \textbf{Ojo con el poder estad\'istico}: los coeficientes individuales de \texttt{ictreg} tienen SE grandes con $n = 1000$. La estimaci\'on de prevalencia agregada es s\'olida, pero las predicciones por subgrupo son ruidosas. Revisa el intervalo de confianza antes de interpretar diferencias entre perfiles.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Paso 6: diagn\'osticos}
+% ============================================================
+
+\begin{frame}[fragile]{Ceiling y floor}
+  Revisa la distribuci\'on de \texttt{y\_reportado} en el brazo control:
+  \begin{lstlisting}
+prop_max <- mean(datos$y_reportado[datos$tratamiento == 0] == 4)
+prop_min <- mean(datos$y_reportado[datos$tratamiento == 0] == 0)
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Si \texttt{prop\_max} $>$ 0.15, hay riesgo de ceiling: respondientes en el brazo tratamiento con todos los items no sensibles no pueden ocultar el sensible.
+    \item Si \texttt{prop\_min} $>$ 0.15, hay riesgo de floor.
+    \item En nuestra simulaci\'on ambos son $\sim$ 5-7\%: sin problema serio.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Visualizar la distribuci\'on}
+  \begin{lstlisting}
+ggplot(datos, aes(x = as.factor(y_reportado),
+                   fill = as.factor(tratamiento))) +
+  geom_bar(position = "dodge", alpha = 0.8) +
+  labs(x = "Numero de items reportados",
+       y = "Frecuencia",
+       fill = "Brazo")
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item El histograma del brazo tratamiento debe estar desplazado a la derecha respecto al control.
+    \item El desplazamiento es la evidencia visual de la prevalencia del item sensible.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Interpretaci\'on y ejercicios}
+% ============================================================
+
+\begin{frame}{C\'omo reportar los resultados}
+  Un buen reporte incluye:
+  \begin{itemize}
+    \item Prevalencia agregada con IC 95\%.
+    \item Prevalencia predicha para al menos dos perfiles contrastantes.
+    \item Diagn\'ostico de ceiling y floor (proporci\'on en extremos).
+    \item Comparaci\'on con la prevalencia verdadera de la simulaci\'on (cu\'anto se aleja el estimador).
+    \item Gr\'afico de la distribuci\'on de \texttt{y\_reportado} por brazo.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Ejercicios para completar en casa}
+  \begin{enumerate}
+    \item \textbf{Subir la prevalencia}: cambia \texttt{prev\_true} a 0.50 y ve c\'omo cambia el intervalo de confianza.
+    \item \textbf{Muestra chica}: baja $n$ a 300 y observa el aumento en la varianza del estimador.
+    \item \textbf{Forzar ceiling}: sube las probabilidades de todos los items no sensibles a valores $>$ 0.9 y verifica c\'omo se sesga la estimaci\'on hacia abajo.
+    \item \textbf{Extender heterogeneidad}: agrega una interacci\'on tratamiento $\times$ educaci\'on en la regresi\'on y explora si el efecto es distinto por nivel educativo.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Puentes con lo que veremos}
+  \begin{itemize}
+    \item Semana 5 (audit y correspondence studies): otra forma de medir sensibles, pero con datos observados por el investigador.
+    \item Bloque VI (conjoint): tambi\'en usa aleatorizaci\'on de items, pero para preferencias, no para prevalencia.
+    \item Proyecto grupal 1: si eliges list experiment, esta plantilla te sirve como base.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Preguntas.
+  \vfill
+  \small \color{muted} Guarda tu script y ejercicios; te servir\'an para el proyecto grupal.
+  \vfill
+\end{frame}
+
+\end{document}

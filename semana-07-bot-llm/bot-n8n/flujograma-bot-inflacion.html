@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Flujograma bot inflacion-empleo · Curso 1INT46 sem 7</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    margin: 0 auto;
+    padding: 32px 40px;
+    max-width: 1200px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 26px; margin-bottom: 4px; letter-spacing: 0.2px; }
+  .subtitle { color: #666; font-size: 13px; margin-bottom: 24px; }
+  h2 { font-size: 18px; margin-top: 36px; margin-bottom: 12px; letter-spacing: 0.4px; text-transform: uppercase; color: #1E4266; border-bottom: 1px solid #d1d5db; padding-bottom: 6px; }
+  h3 { font-size: 14px; margin-top: 22px; margin-bottom: 10px; color: #4a5568; text-transform: uppercase; letter-spacing: 0.4px; }
+  h4 { font-size: 13px; margin: 14px 0 6px 0; color: #1E4266; }
+  .lead { background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 16px 20px; font-size: 13px; margin-bottom: 20px; }
+  .lead strong { color: #1E4266; }
+  .mermaid { background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 24px; margin: 14px 0; display: flex; justify-content: center; overflow-x: auto; }
+  pre { background: #1e293b; color: #e2e8f0; border-radius: 6px; padding: 14px 18px; overflow-x: auto; font-size: 12px; font-family: "SF Mono", Monaco, monospace; line-height: 1.5; }
+  code { background: #edf2f7; padding: 1px 5px; border-radius: 3px; font-size: 12px; font-family: "SF Mono", Monaco, monospace; }
+  pre code { background: transparent; padding: 0; color: inherit; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+  .card { background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 14px 16px; font-size: 12.5px; }
+  .card h4 { margin: 0 0 6px 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #1E4266; }
+  .card .type { font-size: 10.5px; color: #6b7280; font-family: monospace; margin-bottom: 8px; display: block; }
+  .note { font-size: 12px; color: #b45309; background: #fef3c7; border-left: 3px solid #b45309; padding: 10px 14px; border-radius: 3px; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px; }
+  th { background: #edf2f7; text-align: left; padding: 10px 12px; border-bottom: 2px solid #cbd5e0; color: #1E4266; }
+  td { padding: 10px 12px; border-bottom: 1px solid #edf2f7; vertical-align: top; }
+  .nav { background: #edf2f7; padding: 12px 16px; border-radius: 6px; font-size: 13px; margin-bottom: 20px; }
+  .nav a { color: #1E4266; text-decoration: none; margin-right: 10px; white-space: nowrap; }
+  .wf-badge { display: inline-block; background: #1E4266; color: white; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-right: 6px; font-family: monospace; }
+</style>
+</head>
+<body>
+
+<h1>Flujograma bot inflacion-empleo por WhatsApp</h1>
+<div class="subtitle">Curso 1INT46 · Bloque IV · Semana 7 · Experimento de framing con outcome textual y clasificacion LLM</div>
+
+<div class="lead">
+Experimento A/B por WhatsApp que replica el patron Haaland-Roth-Wohlfart (2023) con outcome textual clasificado por Claude. Los participantes son aleatorizados al inscribirse a uno de dos encuadres sobre el trade-off inflacion-empleo; luego eligen entre Candidato A (prioriza inflacion baja) y Candidato B (prioriza empleo) y justifican en texto libre. Claude clasifica cada texto en 7 dimensiones; R estima ITT con permutation test.
+<br><br>
+<strong>Este documento explica que hace el sistema y como se comporta.</strong> Para instalarlo paso a paso ver <code>guia-tecnica-sem7.md</code>.
+</div>
+
+<div class="nav">
+Secciones:
+<a href="#arquitectura">1. Arquitectura</a> ·
+<a href="#flujo">2. Flujo del experimento</a> ·
+<a href="#estados">3. State machine</a> ·
+<a href="#datos">4. Modelo de datos</a> ·
+<a href="#llm">5. Pipeline de clasificacion LLM</a> ·
+<a href="#analisis">6. Pipeline de analisis</a>
+</div>
+
+<h2 id="arquitectura">1. Arquitectura del sistema</h2>
+
+<div class="mermaid">
+graph LR
+    subgraph "Participantes"
+        A1[Alumno]
+    end
+    subgraph "WhatsApp Business"
+        TW[Twilio sender<br/>+51900000000]
+    end
+    subgraph "n8n local (localhost:5678)"
+        WF10[WF 10<br/>Inscripcion]
+        WF11[WF 11<br/>Template Meta]
+        WF12[WF 12<br/>Experimento]
+        WF13[WF 13<br/>Clasificacion LLM]
+    end
+    subgraph "Supabase"
+        T1[participantes_inflacion]
+        T2[estado_inflacion]
+        T3[respuestas_inflacion]
+        T4[clasificaciones_inflacion]
+    end
+    subgraph "Anthropic API"
+        CL[Claude Sonnet 4.6]
+    end
+    subgraph "R (post-clase)"
+        AN[analizar_inflacion.R]
+    end
+
+    A1 -- QR + form --> WF10
+    WF10 --> T1
+    WF10 --> T2
+    WF11 --> TW
+    TW -- template --> A1
+    A1 -- hola --> TW
+    TW -- webhook --> WF12
+    WF12 --> T2
+    WF12 --> T3
+    WF12 -- PRIME + candidatos --> TW
+    WF13 -- lee --> T3
+    WF13 -- POST --> CL
+    CL -- JSON --> WF13
+    WF13 --> T4
+    AN -- lee --> T1
+    AN -- lee --> T3
+    AN -- lee --> T4
+</div>
+
+<p>El flujo es asimetrico en tiempo: <strong>durante clase</strong> operan WF 10, 11, 12 en vivo (el alumno interactua). <strong>Despues del break</strong> (o cuando el docente lo dispare) corre WF 13 que clasifica todas las respuestas acumuladas con Claude. El analisis en R lee la vista consolidada y produce los estimadores finales.</p>
+
+<div class="note">
+<strong>¿Donde ocurre la clasificacion LLM?</strong> El procesamiento semantico (donde Claude lee y clasifica cada texto) ocurre en <strong>la nube de Anthropic (US)</strong>, no en tu Mac. n8n local solo orquesta: lee la fila de Supabase, arma el prompt, hace HTTPS POST a <code>api.anthropic.com</code>, recibe el JSON de respuesta, lo parsea, y lo guarda en Supabase. El texto del alumno cruza frontera encriptado. Anthropic bajo politica de API comercial no entrena con el dato.
+</div>
+
+<h2 id="flujo">2. Flujo del experimento (secuencia temporal)</h2>
+
+<div class="mermaid">
+sequenceDiagram
+    participant A as Alumno
+    participant F as Form n8n
+    participant S as Supabase
+    participant WF11 as WF 11
+    participant TW as Twilio
+    participant WF12 as WF 12
+    participant WF13 as WF 13
+    participant CL as Claude
+
+    Note over A,S: Pre-clase
+    A->>F: Escanea QR, llena nombre/telefono/carrera
+    F->>S: INSERT participantes_inflacion (brazo aleatorizado 0/1)
+    F->>S: INSERT estado_inflacion (pendiente_template)
+
+    Note over WF11,TW: Inicio de clase
+    WF11->>S: SELECT estado = pendiente_template
+    WF11->>TW: POST template Meta (HXxxxx...)
+    TW->>A: template "Hola [nombre]"
+    WF11->>S: UPDATE estado = esperando_apertura
+
+    Note over A,WF12: Interaccion en vivo
+    A->>TW: "hola"
+    TW->>WF12: webhook POST /inflacion-webhook
+    WF12->>S: SELECT participante + estado
+    WF12->>S: INSERT mensaje IN
+    WF12->>TW: PRIME_A o PRIME_B + Candidato A/B + pregunta
+    WF12->>S: UPDATE estado = esperando_respuesta
+    TW->>A: PRIME + candidatos + pregunta
+
+    A->>TW: respuesta libre
+    TW->>WF12: webhook
+    WF12->>S: INSERT respuestas_inflacion (texto_libre)
+    WF12->>TW: pregunta "¿Cuántos años tienes?"
+    WF12->>S: UPDATE estado = esperando_edad
+
+    A->>TW: edad (número)
+    TW->>WF12: webhook
+    WF12->>S: UPDATE participantes.edad
+    WF12->>TW: pregunta "¿Y tu género?"
+    WF12->>S: UPDATE estado = esperando_genero
+
+    A->>TW: género
+    TW->>WF12: webhook
+    WF12->>S: UPDATE participantes.genero
+    WF12->>TW: cierre "Gracias por participar"
+    WF12->>S: UPDATE estado = completo
+
+    Note over WF13,CL: Despues de clase (o manual)
+    WF13->>S: SELECT respuestas WHERE clasificado = false
+    loop por cada respuesta
+        WF13->>CL: POST messages (prompt + texto)
+        CL->>WF13: JSON (D1-D4 clasificado)
+        WF13->>S: INSERT clasificaciones_inflacion
+        WF13->>S: UPDATE respuesta clasificado = true
+    end
+</div>
+
+<h2 id="estados">3. State machine del WF 12</h2>
+
+<div class="mermaid">
+stateDiagram-v2
+    [*] --> pendiente_template : inscripcion
+    pendiente_template --> esperando_apertura : WF 11 envia template
+    esperando_apertura --> esperando_respuesta : alumno responde cualquier mensaje\n(WF 12 envia PRIME + Candidato A/B)
+    esperando_respuesta --> esperando_edad : alumno manda texto\n(guarda, pide edad)
+    esperando_edad --> esperando_edad : respuesta no es numero valido\n(re-pregunta)
+    esperando_edad --> esperando_genero : alumno manda numero\n(guarda, pide genero)
+    esperando_genero --> esperando_genero : respuesta no reconocida\n(re-pregunta)
+    esperando_genero --> completo : alumno manda genero\n(guarda, cierre)
+    completo --> completo : fallback
+</div>
+
+<p>Cuatro turnos productivos por participante: <strong>hola → texto libre → edad → género → cierre</strong>. Las re-preguntas (edad invalida o genero no reconocido) permiten que el alumno corrija sin romper el flujo.</p>
+
+<h2 id="datos">4. Modelo de datos (ER)</h2>
+
+<div class="mermaid">
+erDiagram
+    participantes_inflacion ||--|| estado_inflacion : tiene
+    participantes_inflacion ||--o{ mensajes_inflacion : genera
+    participantes_inflacion ||--o| respuestas_inflacion : produce
+    respuestas_inflacion ||--o{ clasificaciones_inflacion : es_clasificada_por
+    respuestas_inflacion ||--o{ clasificaciones_humanas_inflacion : es_validada_por
+
+    participantes_inflacion {
+        text cliente_id PK
+        text telefono UK
+        text nombre
+        text carrera
+        int brazo "0 A / 1 B"
+        int edad "guardada tras texto libre"
+        text genero "normalizado"
+        timestamptz fecha_inicio
+    }
+    estado_inflacion {
+        text cliente_id PK
+        text nodo
+        timestamptz fecha_ultimo
+    }
+    mensajes_inflacion {
+        bigserial id PK
+        text cliente_id FK
+        text direccion "in/out"
+        text cuerpo
+        text twilio_sid
+        text nodo
+        timestamptz timestamp
+    }
+    respuestas_inflacion {
+        text cliente_id PK
+        text texto_libre
+        int longitud_chars
+        int longitud_palabras
+        timestamptz fecha_recepcion
+        bool clasificado
+    }
+    clasificaciones_inflacion {
+        text cliente_id PK
+        text prompt_version PK
+        text modelo_version
+        text eleccion
+        bool marco_macro_tecnico
+        bool marco_social_moral
+        bool marco_historico_cultural
+        bool marco_pragmatico_coyuntura
+        bool reconoce_tradeoff
+        bool menciona_poder_compra
+        bool menciona_dignidad_empleo
+        text razonamiento
+    }
+    clasificaciones_humanas_inflacion {
+        text cliente_id PK
+        text codificador PK
+    }
+</div>
+
+<p>La <strong>vista consolidada</strong> <code>vista_analisis_inflacion</code> hace LEFT JOIN de todas las tablas devolviendo una fila por participante con las dimensiones del experimento, outcome textual, clasificacion LLM y estado. Es lo que lee R.</p>
+
+<h3>Clave compuesta de clasificaciones</h3>
+<p>La tabla <code>clasificaciones_inflacion</code> usa <strong>(cliente_id, prompt_version)</strong> como PK. Esto permite correr multiples versiones del prompt sobre el mismo texto sin pisar la anterior — util para sensibilidad metodologica (comparar v1 vs v2) o para rerun si se detecta un bug en el codebook.</p>
+
+<h2 id="llm">5. Pipeline de clasificacion LLM</h2>
+
+<div class="mermaid">
+graph TD
+    T[Trigger manual] --> Q[SELECT respuestas<br/>WHERE clasificado = false]
+    Q --> P[Code node: cargar prompt-v1 del disco<br/>reemplazar TEXTO_RESPUESTA]
+    P --> C[HTTP POST api.anthropic.com/v1/messages<br/>Claude Sonnet 4.6, temp=0, max_tokens=600]
+    C --> PR[Code node: parsear JSON de content[0].text<br/>limpieza defensiva de markdown fences]
+    PR --> I[INSERT clasificaciones_inflacion<br/>con prompt_version=v1]
+    I --> U[UPDATE respuestas<br/>SET clasificado = true]
+</div>
+
+<h3>Elementos del prompt (codebook ejecutable)</h3>
+<div class="row">
+    <div class="card">
+        <h4>Contexto del experimento</h4>
+        <span class="type">header</span>
+        Describe los dos primes y los candidatos, para que Claude entienda que esta clasificando sin tener que inferirlo del texto solo.
+    </div>
+    <div class="card">
+        <h4>Definiciones conceptuales</h4>
+        <span class="type">D1-D4</span>
+        Cada dimension con criterios de inclusion/exclusion claros. NO listas de palabras: definiciones semanticas que Claude evalua por contexto.
+    </div>
+    <div class="card">
+        <h4>Few-shot examples</h4>
+        <span class="type">5 ejemplos</span>
+        Casos con clasificacion ground-truth, cubriendo elecciones A / B / ninguno / ambos_critica y varias combinaciones de marcos.
+    </div>
+    <div class="card">
+        <h4>Reglas de decision + JSON schema</h4>
+        <span class="type">footer</span>
+        Reglas de desempate (si menciona a los dos, elige el que apoya) + estructura JSON exacta de salida con el campo razonamiento.
+    </div>
+</div>
+
+<h2 id="analisis">6. Pipeline de analisis (R)</h2>
+
+<div class="mermaid">
+graph LR
+    V[vista_analisis_inflacion] -- CSV export --> R1[Carga en R]
+    R1 --> E[EDA: distribucion brazos,<br/>longitud, elecciones]
+    R1 --> I1[ITT por dimension:<br/>OLS/LPM + SE HC2]
+    R1 --> P1[Permutation test<br/>10000 re-aleatorizaciones]
+    P1 --> BH[Ajuste BH<br/>sobre dimensiones primarias]
+    R1 --> O[Outcomes bruto:<br/>longitud chars y palabras]
+    H[humano_jose.csv<br/>humano_asistente.csv] --> K[Cohen kappa<br/>LLM vs humano,<br/>global y por brazo]
+    R1 --> G[Graficos:<br/>eleccion, marcos,<br/>manipulation checks]
+</div>
+
+<p>El estimador <strong>principal</strong> con n chico (clase 7 ~ 12-20 alumnos) es el <strong>permutation test exacto</strong>, no la t-test asintotica. El p-valor del permutation test es exacto bajo H0 de intercambiabilidad del brazo — honesto con el tamano muestral.</p>
+
+<p>El <strong>Cohen's kappa por brazo</strong> (ultima tabla de la seccion de validacion) es critico: si kappa es muy distinto entre brazos, hay evidencia de error de clasificacion diferencial — y el ITT con outcome LLM queda sesgado (Egami et al. 2023). Es el chequeo mas importante despues de estimar.</p>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'neutral',
+    themeVariables: {
+      primaryColor: '#f0f4f8',
+      primaryTextColor: '#1a1a1a',
+      primaryBorderColor: '#1E4266',
+      lineColor: '#4a5568',
+      secondaryColor: '#e2e8f0',
+      tertiaryColor: '#edf2f7',
+      fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',
+      fontSize: '13px'
+    },
+    flowchart: {
+      curve: 'basis',
+      padding: 12
+    }
+  });
+</script>
+
+</body>
+</html>

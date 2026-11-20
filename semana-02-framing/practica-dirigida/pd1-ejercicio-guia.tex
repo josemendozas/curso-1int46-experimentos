@@ -1,0 +1,418 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 2 - Practica Dirigida 1 - EJERCICIO
+% Diseño de un split-ballot con datos simulados
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=none,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keywordstyle=\color{acento}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{destaque},
+  language=R,
+  extendedchars=false
+}
+
+% ============================================================
+\title{Pr\'actica Dirigida 1 \, Ejercicio}
+\subtitle{Dise\~no de un split-ballot con datos simulados}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Bloque II \, Semana 2 \, sesi\'on pr\'actica}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+% ============================================================
+\section{C\'omo usar este ejercicio}
+% ============================================================
+
+\begin{frame}{Instrucciones generales}
+  \begin{itemize}
+    \item Abre el archivo \texttt{pd1-ejercicio.R} en RStudio.
+    \item El script conserva las mismas secciones que la versi\'on completa, pero varias l\'ineas est\'an reemplazadas por \texttt{\_\_\_} (tres guiones bajos).
+    \item Antes de cada blanco encontrar\'as un comentario \texttt{\# HINT:} que te dice qu\'e se espera y qu\'e funci\'on de R usar.
+    \item Al final de cada secci\'on hay un comentario \texttt{\# CHECK:} con lo que deber\'ias observar si lo hiciste bien.
+    \item Trabaja en parejas o de manera individual. Si te trabas m\'as de 5 minutos en un mismo blanco, avisa al docente.
+    \item No mires el archivo \texttt{pd1-script.R} (versi\'on completa) hasta terminar tu intento.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Formato de los blancos}
+  Cada blanco se ve as\'i:
+  \begin{lstlisting}
+# HINT: crea un vector de tratamiento aleatorio 0/1
+# de longitud n con probabilidad 50/50.
+# Usa sample(x, size, replace). x = c(0,1), size = n(),
+# replace = TRUE.
+datos$tratamiento <- ___
+  \end{lstlisting}
+  \vspace{0.4em}
+  Reemplaza el \verb|___| por el c\'odigo indicado. En este ejemplo la respuesta correcta ser\'ia \verb|sample(c(0,1), n(), replace = TRUE)|.
+\end{frame}
+
+% ============================================================
+\section{Objetivo y contexto}
+% ============================================================
+
+\begin{frame}{Objetivo del ejercicio}
+  Al terminar los blancos vas a haber:
+  \begin{itemize}
+    \item Programado la aleatorizaci\'on 50/50 en R.
+    \item Simulado respuestas bajo par\'ametros conocidos.
+    \item Estimado el efecto causal con t-test y regresi\'on.
+    \item Verificado balance y hecho un manipulation check.
+    \item Presentado tus resultados en una tabla consolidada.
+    \item Generado un gr\'afico comparativo entre brazos.
+  \end{itemize}
+  \vspace{0.4em}
+  El script funcional resultante te sirve como plantilla para el proyecto grupal 1.
+\end{frame}
+
+\begin{frame}{Contexto: apoyo a los programas sociales}
+  Sospechamos que las palabras usadas para describir un programa social afectan el apoyo declarado.
+  \vspace{0.5em}
+  \begin{block}{Pregunta de investigaci\'on}
+    \textquestiondown La formulaci\'on de la pregunta afecta el apoyo a los programas sociales, an\'alogamente al efecto \emph{welfare vs assistance} documentado por Rasinski (1989) en EE.UU.?
+  \end{block}
+  \vspace{0.4em}
+  \begin{block}{Hip\'otesis (H1)}
+    El apoyo declarado ser\'a m\'as alto cuando el programa se describa como \emph{"apoyo a familias en pobreza"} que como \emph{"asistencia social"}.
+  \end{block}
+\end{frame}
+
+% ============================================================
+\section{Paso 1: Par\'ametros del dise\~no}
+% ============================================================
+
+\begin{frame}[fragile]{Tu turno: fijar par\'ametros}
+  En la secci\'on 1 del script hay cuatro blancos:
+  \begin{lstlisting}
+n     <- ___
+mu_0  <- ___
+tau   <- ___
+sigma <- ___
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{Qu\'e hacer}: asignar los valores num\'ericos del dise\~no.
+    \item \textbf{Valores}: $n = 500$, $\mu_0 = 4.0$, $\tau = 0.6$, $\sigma = 1.5$.
+    \item \textbf{Sintaxis}: usa el operador \texttt{<-} para asignar.
+    \item \textbf{Output esperado}: al ejecutar cada nombre en la consola te devuelve el valor asignado.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Paso 2: Generar la muestra base}
+% ============================================================
+
+\begin{frame}[fragile]{Tu turno: crear el tibble de datos}
+  En la secci\'on 2 vas a construir la base con covariables:
+  \begin{lstlisting}
+datos <- tibble(
+  id        = ___,
+  edad      = ___,
+  educacion = sample(
+    c("Basica", "Secundaria", "Superior"),
+    ___, replace = ___,
+    prob = ___
+  )
+) %>%
+  mutate(
+    edad = ___
+  )
+  \end{lstlisting}
+  \vspace{0.3em}
+  Funciones \'utiles: \texttt{1:n}, \texttt{round(rnorm(n, mean, sd))}, \texttt{sample(x, n, replace, prob)}, \texttt{pmax}/\texttt{pmin} para truncar edad al rango 18-80.
+\end{frame}
+
+\begin{frame}{Qu\'e verificar}
+  Despu\'es de completar la secci\'on 2, ejecuta:
+  \begin{itemize}
+    \item \texttt{summary(datos\$edad)} debe mostrar min $\geq$ 18 y max $\leq$ 80.
+    \item \texttt{table(datos\$educacion)} debe tener aproximadamente 150 en B\'asica, 225 en Secundaria y 125 en Superior.
+    \item El data.frame debe tener 500 filas.
+  \end{itemize}
+  \vspace{0.4em}
+  Si algo no cuadra, revisa las probabilidades y el tama\~no \texttt{n}.
+\end{frame}
+
+% ============================================================
+\section{Paso 3: Aleatorizaci\'on 50/50}
+% ============================================================
+
+\begin{frame}[fragile]{Tu turno: aleatorizar}
+  En la secci\'on 3, dos blancos:
+  \begin{lstlisting}
+datos <- datos %>%
+  mutate(
+    tratamiento = ___,
+    version = ___
+  )
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{Tratamiento}: usa \texttt{sample(c(0, 1), n(), replace = TRUE)} para generar 0/1 aleatorio.
+    \item \textbf{Version}: usa \texttt{if\_else(tratamiento == 1, "familias en pobreza", "asistencia social")}.
+    \item \textbf{Output esperado}: \texttt{table(datos\$version)} da aproximadamente 250 en cada brazo (varia $\pm 25$ por azar).
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Paso 4: Simular respuestas}
+% ============================================================
+
+\begin{frame}[fragile]{Tu turno: modelo generador}
+  En la secci\'on 4 dos blancos para el outcome:
+  \begin{lstlisting}
+datos <- datos %>%
+  mutate(
+    apoyo_latente = ___,
+    apoyo         = ___
+  )
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{Apoyo latente}: \texttt{mu\_0 + tau * tratamiento + rnorm(n(), 0, sigma)}.
+    \item \textbf{Apoyo}: truncar entre 1 y 7 y redondear. Usa \texttt{pmax(1, pmin(7, round(apoyo\_latente)))}.
+    \item Luego hay un \texttt{summarise} con m\'as blancos para el reporte por grupo.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Qu\'e verificar}
+  Al ejecutar el \texttt{summarise} agrupado por \texttt{version} debes ver:
+  \begin{itemize}
+    \item La media en \emph{familias en pobreza} aproximadamente 0.6 mayor que en \emph{asistencia social}.
+    \item Ambas medias entre 3.5 y 5.
+    \item \texttt{sd} cerca de 1.5.
+  \end{itemize}
+  \vspace{0.4em}
+  Si las medias son iguales, revisa que \texttt{tau} est\'e siendo multiplicado por \texttt{tratamiento}.
+\end{frame}
+
+% ============================================================
+\section{Paso 5: An\'alisis del efecto}
+% ============================================================
+
+\begin{frame}[fragile]{Tu turno: t-test}
+  En la secci\'on 5:
+  \begin{lstlisting}
+test_medias <- ___
+print(test_medias)
+
+tidy(test_medias) %>%
+  select(___) %>%
+  kable(digits = 3)
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{Test}: \texttt{t.test(apoyo $\sim$ tratamiento, data = datos)}.
+    \item \textbf{Columnas a seleccionar}: \texttt{estimate, conf.low, conf.high, p.value}.
+    \item \textbf{Output esperado}: \texttt{estimate} negativo (grupo 0 menos grupo 1) con magnitud cerca de 0.6, \texttt{p.value} $< 0.05$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Tu turno: regresi\'on con covariables}
+  En la secci\'on 6:
+  \begin{lstlisting}
+modelo <- ___
+
+tidy(modelo, conf.int = TRUE) %>%
+  filter(___) %>%
+  kable(digits = 3)
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{Modelo}: \texttt{lm(apoyo $\sim$ tratamiento + edad + educacion, data = datos)}.
+    \item \textbf{Filtro}: quedarte solo con la fila del coeficiente de tratamiento, \texttt{term == "tratamiento"}.
+    \item \textbf{Output esperado}: coeficiente cerca de 0.6 con intervalo m\'as apretado que el t-test.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Paso 6: Balance y manipulation check}
+% ============================================================
+
+\begin{frame}[fragile]{Tu turno: tabla de balance}
+  En la secci\'on 7 debes agrupar por versi\'on y calcular:
+  \begin{lstlisting}
+balance <- datos %>%
+  group_by(___) %>%
+  summarise(
+    edad_media    = ___,
+    edad_sd       = ___,
+    prop_basica   = ___,
+    prop_secund   = ___,
+    prop_superior = ___,
+    .groups = "drop"
+  )
+kable(balance, digits = 3)
+  \end{lstlisting}
+  \vspace{0.3em}
+  \begin{itemize}
+    \item Usa \texttt{mean(edad)}, \texttt{sd(edad)}, y \texttt{mean(educacion == "Basica")} para cada proporci\'on.
+    \item Diferencias entre versiones deben ser peque\~nas ($<$ 2 a\~nos en edad, $<$ 0.05 en proporciones).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Tu turno: manipulation check}
+  En la secci\'on 8:
+  \begin{lstlisting}
+datos <- datos %>%
+  mutate(check_ok = ___)
+
+modelo_check <- lm(
+  ___,
+  data = ___
+)
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{check\_ok}: Bernoulli con probabilidad 0.9. Usa \texttt{rbinom(n(), 1, prob = 0.9)}.
+    \item \textbf{F\'ormula}: la misma que \texttt{modelo} pero filtrando datos a \texttt{check\_ok == 1}. Data: \texttt{filter(datos, check\_ok == 1)}.
+    \item \textbf{Output esperado}: coeficiente algo mayor o similar al del modelo completo.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Paso 7: Reporte y visualizaci\'on}
+% ============================================================
+
+\begin{frame}[fragile]{Tu turno: tabla consolidada}
+  Secci\'on 9: combinar tres modelos con \texttt{bind\_rows}.
+  \begin{lstlisting}
+resultados <- bind_rows(
+  tidy(test_medias, conf.int = TRUE) %>%
+    mutate(modelo = ___),
+  tidy(modelo, conf.int = TRUE) %>%
+    filter(___) %>%
+    mutate(modelo = ___),
+  tidy(modelo_check, conf.int = TRUE) %>%
+    filter(___) %>%
+    mutate(modelo = ___)
+) %>%
+  select(___)
+  \end{lstlisting}
+  \vspace{0.3em}
+  Etiquetas: \texttt{"T-test"}, \texttt{"OLS + covariables"}, \texttt{"OLS restringido a check\_ok"}. Selecciona \texttt{modelo, estimate, conf.low, conf.high, p.value}.
+\end{frame}
+
+\begin{frame}[fragile]{Tu turno: gr\'afico}
+  Secci\'on 10: boxplot con \texttt{ggplot}.
+  \begin{lstlisting}
+grafico <- ggplot(datos,
+    aes(x = ___, y = ___, fill = ___)) +
+  geom_boxplot(alpha = ___) +
+  ...
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{Est\'etica}: \texttt{x = version}, \texttt{y = apoyo}, \texttt{fill = version}.
+    \item \textbf{Alpha}: 0.6.
+    \item \textbf{Colores}: \texttt{c("\#5A6472", "\#1E4266")} (mismo palette del docente).
+    \item \textbf{T\'itulo}: "Apoyo declarado por version del estimulo".
+    \item \textbf{Y-label}: "Apoyo (escala 1-7)".
+    \item \textbf{Output esperado}: dos cajas visibles, la del tratamiento algo m\'as arriba.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{C\'omo saber si terminaste bien}
+  Deber\'ias tener:
+  \begin{itemize}
+    \item Tabla \texttt{resultados} con 3 filas, todas con \texttt{estimate} cerca de 0.6.
+    \item Balance con diferencias peque\~nas entre versiones.
+    \item Gr\'afico con boxplots comparativos.
+    \item Coeficientes con \texttt{p.value} $< 0.05$.
+  \end{itemize}
+  \vspace{0.4em}
+  Si algo se ve muy raro, revisa que hayas ejecutado las secciones en orden (algunas dependen de objetos creados antes).
+\end{frame}
+
+% ============================================================
+\section{Extensiones y cierre}
+% ============================================================
+
+\begin{frame}{Ejercicios opcionales (en casa)}
+  \begin{enumerate}
+    \item Cambia \texttt{set.seed(1946)} por otro n\'umero y reejecuta. \textquestiondown Cambia el estimador? \textquestiondown Cambia el $p$?
+    \item Sube $n$ a 2000 y baja $\tau$ a 0.2. \textquestiondown Sigue siendo estad\'isticamente significativo?
+    \item Agrega heterogeneidad: interactua \texttt{tratamiento} con \texttt{educacion} en la regresi\'on.
+    \item Adapta el script a otra pregunta de investigaci\'on que te interese.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Entrega}
+  \begin{itemize}
+    \item Guarda tu script completado como \texttt{pd1-ejercicio-tu\_apellido.R}.
+    \item Al final de la sesi\'on el docente va a mostrar la versi\'on completa (\texttt{pd1-script.R}) para que compares.
+    \item El script te sirve como plantilla para el proyecto grupal 1.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Preguntas.
+  \vfill
+  \small \color{muted} Guarda tu script modificado; te va a servir para el proyecto grupal.
+  \vfill
+\end{frame}
+
+\end{document}

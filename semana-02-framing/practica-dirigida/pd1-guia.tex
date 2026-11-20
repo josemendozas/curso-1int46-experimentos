@@ -1,0 +1,415 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 2 - Practica Dirigida 1
+% Diseño de un split-ballot con datos simulados
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=none,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keywordstyle=\color{acento}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{destaque},
+  language=R,
+  extendedchars=false
+}
+
+% ============================================================
+\title{Pr\'actica Dirigida 1}
+\subtitle{Dise\~no de un split-ballot con datos simulados}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Bloque II \, Semana 2 \, sesi\'on pr\'actica}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ============================================================
+\section{Objetivo y contexto}
+% ============================================================
+
+\begin{frame}{Objetivo de la pr\'actica}
+  Al final de las dos horas vas a poder:
+  \begin{itemize}
+    \item Formular una hip\'otesis para un experimento de encuesta.
+    \item Programar la aleatorizaci\'on en R.
+    \item Simular respuestas bajo par\'ametros conocidos.
+    \item Estimar el efecto causal con t-test y regresi\'on.
+    \item Verificar balance y hacer un manipulation check.
+    \item Presentar tus resultados en una tabla b\'asica.
+  \end{itemize}
+  \vspace{0.4em}
+  Es un ejercicio guiado: el docente va a acompa\~nar cada paso. Al final vas a tener un script funcional que puedas adaptar a tu proyecto grupal.
+\end{frame}
+
+\begin{frame}{Contexto: apoyo a los programas sociales}
+  En el Per\'u hay un debate recurrente sobre el gasto p\'ublico en programas de asistencia. Sospechamos que las palabras usadas para describir esos programas afectan sistem\'aticamente el apoyo declarado.
+  \vspace{0.5em}
+  \begin{block}{Pregunta de investigaci\'on}
+    \textquestiondown La formulaci\'on de la pregunta afecta el apoyo a los programas sociales, an\'alogamente al efecto \emph{welfare vs assistance} documentado por Rasinski (1989) en EE.UU.?
+  \end{block}
+\end{frame}
+
+\begin{frame}{Los seis pasos}
+  \begin{enumerate}
+    \item Formular hip\'otesis y dise\~nar el est\'imulo.
+    \item Configurar el proyecto en R.
+    \item Aleatorizar y simular las respuestas.
+    \item Analizar el efecto causal.
+    \item Verificar balance y manipulation check.
+    \item Reportar resultados.
+  \end{enumerate}
+  \vspace{0.5em}
+  Cada paso tiene un bloque de c\'odigo en el archivo \texttt{pd1-script.R} que van a abrir y adaptar.
+\end{frame}
+
+% ============================================================
+\section{Paso 1: Hip\'otesis y dise\~no}
+% ============================================================
+
+\begin{frame}{Formular una hip\'otesis direccional}
+  Antes de recolectar datos, la hip\'otesis se declara con signo esperado:
+  \vspace{0.4em}
+  \begin{block}{Hip\'otesis (H1)}
+    El apoyo declarado ser\'a m\'as alto cuando el programa se describa como \emph{"apoyo a familias en pobreza"} que cuando se describa como \emph{"asistencia social"}.
+  \end{block}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Direcci\'on: efecto positivo del framing \emph{familias en pobreza}.
+    \item Magnitud esperada (basada en Rasinski): entre 10 y 40 puntos porcentuales.
+    \item Nivel de significancia: $\alpha = 0.05$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Definir el est\'imulo: las dos versiones}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{Versi\'on A (control)}
+    \begin{block}{}
+      \small \textquestiondown Est\'a Ud.\ de acuerdo con que el gobierno aumente el presupuesto para \emph{programas de asistencia social}?
+    \end{block}
+    Escala: 1 (totalmente en desacuerdo) a 7 (totalmente de acuerdo).
+    \column{0.48\linewidth}
+    \textbf{Versi\'on B (tratamiento)}
+    \begin{block}{}
+      \small \textquestiondown Est\'a Ud.\ de acuerdo con que el gobierno aumente el presupuesto para \emph{programas de apoyo a familias en pobreza}?
+    \end{block}
+    Escala: 1 (totalmente en desacuerdo) a 7 (totalmente de acuerdo).
+  \end{columns}
+  \vspace{0.4em}
+  Solo cambia una frase; todo lo dem\'as es id\'entico.
+\end{frame}
+
+\begin{frame}{Par\'ametros del dise\~no}
+  Para poder simular datos necesitamos fijar par\'ametros:
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{Tama\~no de muestra}: $n = 500$ respondientes (250 por brazo).
+    \item \textbf{Media base de apoyo} (versi\'on A): $\mu_0 = 4.0$ en escala 1-7.
+    \item \textbf{Efecto verdadero}: $\tau = 0.6$ puntos en la escala.
+    \item \textbf{Desviaci\'on est\'andar del outcome}: $\sigma = 1.5$ puntos.
+    \item \textbf{Covariables} que vamos a incluir: edad y educaci\'on.
+  \end{itemize}
+  \vspace{0.4em}
+  Estos par\'ametros son elegidos para que el ejercicio produzca un efecto detectable pero no trivial.
+\end{frame}
+
+% ============================================================
+\section{Paso 2: Setup del proyecto en R}
+% ============================================================
+
+\begin{frame}[fragile]{Abrir el script y cargar paquetes}
+  \begin{itemize}
+    \item Abre \texttt{pd1-script.R} en RStudio.
+    \item El script est\'a organizado en secciones enumeradas (una por paso de la PD).
+    \item El primer bloque carga los paquetes:
+  \end{itemize}
+  \begin{lstlisting}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(broom)
+library(knitr)
+  \end{lstlisting}
+  \vspace{0.4em}
+  Si alg\'un paquete no est\'a instalado, corre \texttt{install.packages("nombre")}.
+\end{frame}
+
+\begin{frame}[fragile]{Fijar semilla para reproducibilidad}
+  Toda simulaci\'on necesita una semilla para que los resultados sean reproducibles:
+  \begin{lstlisting}
+set.seed(1946)   # Fundacion PUCP: 1917. Fundacion FCCSS: 1946.
+  \end{lstlisting}
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Con la misma semilla, todo el que corra el script obtiene los mismos n\'umeros.
+    \item Cambiar la semilla es equivalente a repetir el experimento con otra muestra.
+    \item Buena pr\'actica: dejar la semilla al inicio del script.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Paso 3: Aleatorizaci\'on y simulaci\'on}
+% ============================================================
+
+\begin{frame}[fragile]{Generar la muestra}
+  Primero armamos $n = 500$ respondientes con covariables:
+  \begin{lstlisting}
+n <- 500
+datos <- tibble(
+  id       = 1:n,
+  edad     = round(rnorm(n, mean = 40, sd = 12)),
+  educacion = sample(c("Basica", "Secundaria",
+                       "Superior"), n, replace = TRUE,
+                     prob = c(0.30, 0.45, 0.25))
+)
+  \end{lstlisting}
+  \vspace{0.4em}
+  Este es el "marco muestral": los respondientes existen antes de que asignemos tratamiento.
+\end{frame}
+
+\begin{frame}[fragile]{Aleatorizaci\'on 50/50}
+  Ahora asignamos aleatoriamente cada respondiente a versi\'on A o B:
+  \begin{lstlisting}
+datos <- datos %>%
+  mutate(
+    tratamiento = sample(c(0, 1), n(), replace = TRUE),
+    version = if_else(tratamiento == 1,
+                      "familias en pobreza",
+                      "asistencia social")
+  )
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \texttt{tratamiento = 1}: recibe la versi\'on B (tratamiento).
+    \item \texttt{tratamiento = 0}: recibe la versi\'on A (control).
+    \item El \texttt{sample} 50/50 garantiza aleatorizaci\'on independiente de covariables.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Simular las respuestas}
+  Ahora generamos el outcome $Y$ con el efecto verdadero:
+  \begin{lstlisting}
+mu_0  <- 4.0    # apoyo promedio en control
+tau   <- 0.6    # efecto del tratamiento
+sigma <- 1.5    # ruido individual
+
+datos <- datos %>%
+  mutate(
+    apoyo = mu_0 + tau * tratamiento + rnorm(n(), 0, sigma),
+    apoyo = pmax(1, pmin(7, round(apoyo)))
+  )
+  \end{lstlisting}
+  \vspace{0.4em}
+  Truncamos entre 1 y 7 para respetar la escala. \texttt{tau = 0.6} es lo que el modelo estad\'istico debe recuperar.
+\end{frame}
+
+% ============================================================
+\section{Paso 4: An\'alisis del efecto}
+% ============================================================
+
+\begin{frame}[fragile]{Comparar medias por brazo}
+  El primer chequeo es la diferencia simple de medias:
+  \begin{lstlisting}
+datos %>%
+  group_by(version) %>%
+  summarise(
+    media = mean(apoyo),
+    sd    = sd(apoyo),
+    n     = n()
+  )
+  \end{lstlisting}
+  \vspace{0.4em}
+  El valor de \texttt{media} en \emph{familias en pobreza} deber\'ia ser aproximadamente 0.6 mayor que en \emph{asistencia social}.
+\end{frame}
+
+\begin{frame}[fragile]{Test de diferencia (t-test)}
+  \begin{lstlisting}
+t.test(apoyo ~ tratamiento, data = datos)
+  \end{lstlisting}
+  \vspace{0.4em}
+  El output nos da:
+  \begin{itemize}
+    \item El estimador de $\tau$: la diferencia de medias.
+    \item Un intervalo de confianza del 95\%.
+    \item Un valor $p$ para la hip\'otesis nula de "no hay efecto".
+    \item Si $p < 0.05$, rechazamos la hip\'otesis nula.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Regresi\'on con covariables}
+  Agregar covariables reduce la varianza del estimador sin cambiar su valor esperado:
+  \begin{lstlisting}
+modelo <- lm(apoyo ~ tratamiento + edad + educacion,
+             data = datos)
+
+tidy(modelo, conf.int = TRUE) %>%
+  filter(term == "tratamiento")
+  \end{lstlisting}
+  \vspace{0.4em}
+  El coeficiente de \texttt{tratamiento} sigue estimando el mismo efecto causal $\tau$, pero con un intervalo de confianza m\'as apretado.
+\end{frame}
+
+% ============================================================
+\section{Paso 5: Balance y manipulation check}
+% ============================================================
+
+\begin{frame}[fragile]{Verificar balance de covariables}
+  La aleatorizaci\'on deber\'ia haber producido grupos balanceados en covariables:
+  \begin{lstlisting}
+datos %>%
+  group_by(version) %>%
+  summarise(
+    edad_media    = mean(edad),
+    prop_superior = mean(educacion == "Superior")
+  )
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Diferencias grandes sugieren problemas en la aleatorizaci\'on.
+    \item En una simulaci\'on con \texttt{n = 500} y aleatorizaci\'on 50/50, las diferencias deber\'ian ser peque\~nas.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Manipulation check simulado}
+  En un experimento real, agregar\'iamos una pregunta que verifique que el respondiente ley\'o el est\'imulo. En simulaci\'on:
+  \begin{lstlisting}
+# Simular que 90% procesan el estimulo correctamente
+datos <- datos %>%
+  mutate(
+    check_ok = rbinom(n(), 1, prob = 0.9)
+  )
+
+# Analisis restringido a quienes pasaron el check
+modelo_check <- lm(apoyo ~ tratamiento + edad + educacion,
+                   data = filter(datos, check_ok == 1))
+  \end{lstlisting}
+  \vspace{0.4em}
+  El coeficiente restringido a quienes pasaron el check deber\'ia ser algo m\'as grande (la muestra completa incluye ruido de qui\'enes no leyeron).
+\end{frame}
+
+% ============================================================
+\section{Paso 6: Reporte}
+% ============================================================
+
+\begin{frame}[fragile]{Tabla de resultados}
+  \scriptsize
+  Combinar los tres estimadores. Ojo: \texttt{t.test} reporta \texttt{mean(0) - mean(1)}, con signo opuesto al coeficiente de la regresi\'on. Invertir el signo del T-test antes del \texttt{bind\_rows} para que las tres filas hablen del mismo estimando.
+  \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+resultados <- bind_rows(
+  tidy(t.test(apoyo ~ tratamiento, data = datos), conf.int = TRUE) %>%
+    mutate(modelo = "T-test",
+           estimate = -estimate,
+           cl = -conf.high, ch = -conf.low,
+           conf.low = cl, conf.high = ch) %>%
+    select(-cl, -ch),
+  tidy(modelo, conf.int = TRUE) %>%
+    filter(term == "tratamiento") %>%
+    mutate(modelo = "OLS + covariables"),
+  tidy(modelo_check, conf.int = TRUE) %>%
+    filter(term == "tratamiento") %>%
+    mutate(modelo = "OLS restringido a check_ok")
+) %>%
+  select(modelo, estimate, conf.low, conf.high, p.value)
+
+kable(resultados, digits = 3)
+  \end{lstlisting}
+\end{frame}
+
+\begin{frame}{Interpretaci\'on}
+  El reporte debe incluir:
+  \begin{itemize}
+    \item El valor estimado del efecto.
+    \item El intervalo de confianza del 95\%.
+    \item Una comparaci\'on con la hip\'otesis (\textquestiondown recuperamos el $\tau = 0.6$?).
+    \item Discusi\'on de balance y manipulation check.
+    \item Limitaciones: simulaci\'on con supuestos fuertes; en un experimento real necesitamos verificar todo emp\'iricamente.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Extensiones y cierre}
+% ============================================================
+
+\begin{frame}{Ejercicios para completar en casa}
+  \begin{enumerate}
+    \item Cambia la semilla (\texttt{set.seed(otro numero)}) y corre el script otra vez. \textquestiondown Cambia el estimador? \textquestiondown Cambia el valor $p$?
+    \item Sube $n$ a 2000 y baja $\tau$ a 0.2. \textquestiondown Sigue siendo estad\'isticamente significativo?
+    \item Agrega heterogeneidad: interactua \texttt{tratamiento} con \texttt{educacion} en la regresi\'on. \textquestiondown El efecto es distinto por grupo educativo?
+    \item Adapta el script a otra pregunta de investigaci\'on que te interese.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Puentes con lo que veremos}
+  \begin{itemize}
+    \item Semana 3 (information provision): agregamos complejidad al est\'imulo. La l\'ogica del c\'odigo es la misma.
+    \item Bloque VI (conjoint): la aleatorizaci\'on ser\'a de m\'ultiples atributos, no de una sola frase. El an\'alisis usa la misma familia de modelos.
+    \item Proyecto grupal 1: van a tener que dise\~nar su propio experimento de encuesta simple. Este script les sirve de plantilla.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Preguntas.
+  \vfill
+  \small \color{muted} Guarda tu script modificado; te va a servir para el proyecto grupal.
+  \vfill
+\end{frame}
+
+\end{document}

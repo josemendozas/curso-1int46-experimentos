@@ -1,0 +1,252 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 3 - Ejercicio Endorsement Experiment
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=none,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keywordstyle=\color{acento}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{destaque},
+  language=R,
+  extendedchars=false
+}
+
+% ============================================================
+\title{Ejercicio \, Endorsement Experiment}
+\subtitle{Simulaci\'on del efecto del endoso institucional sobre el apoyo a una pol\'itica}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Bloque III \, Semana 4 \, sesi\'on pr\'actica}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+% ============================================================
+\section{C\'omo usar este ejercicio}
+% ============================================================
+
+\begin{frame}[fragile]{Instrucciones generales}
+  \begin{itemize}
+    \item Abre el archivo \texttt{ejercicio-endorsement.R} en RStudio.
+    \item El script est\'a completo y listo para ejecutarse. Instala y carga las librer\'ias por si solo.
+    \item Cor\'relo secci\'on por secci\'on (Cmd/Ctrl + Enter).
+    \item Al costado de cada bloque hay un comentario \texttt{\# Esperado:} con el valor de referencia; verifica que tu corrida lo reproduzca.
+    \item Tu tarea es \textbf{interpretar los outputs} usando las preguntas de las siguientes diapositivas.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Qu\'e vas a producir}
+  Al final de la sesi\'on deber\'as tener:
+  \begin{itemize}
+    \item El script corrido de principio a fin, sin errores.
+    \item Respuestas cortas a las preguntas de interpretaci\'on (una por secci\'on).
+    \item Una lectura escrita del \textbf{forest plot} (3-4 l\'ineas): \textquestiondown el endoso polariza o unifica?
+    \item Al menos una de las extensiones (Ejercicios A-D del script) ejecutada.
+  \end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Objetivo y contexto}
+% ============================================================
+
+\begin{frame}{Objetivo del ejercicio}
+  Al terminar habr\'as:
+  \begin{itemize}
+    \item Simulado un endorsement experiment con par\'ametros conocidos.
+    \item Estimado el efecto promedio del endoso.
+    \item Reportado un manipulation check simulado.
+    \item Estimado la heterogeneidad del efecto por posici\'on ideol\'ogica.
+    \item Calculado efectos por subgrupo con el m\'etodo delta.
+    \item Presentado un forest plot y decidido si el endoso polariza o unifica.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contexto del experimento}
+  Referencia: Bullock-Imai-Shapiro (2011); Blair-Imai-Lyall (2014).
+  \vspace{0.5em}
+  \begin{block}{Pregunta de investigaci\'on}
+    \textquestiondown El apoyo a reducir el subsidio al gas dom\'estico cambia cuando la propuesta viene endosada por el Ministerio de Econom\'ia y Finanzas (MEF)?
+  \end{block}
+  \vspace{0.4em}
+  \begin{block}{Hip\'otesis (H1)}
+    El endoso del MEF aumenta el apoyo en promedio, pero de manera desigual: mayor efecto entre quienes tienen posici\'on ideol\'ogica m\'as cercana al gobierno (aqu\'i modelado como derecha).
+  \end{block}
+\end{frame}
+
+\begin{frame}{Par\'ametros del dise\~no}
+  \begin{itemize}
+    \item \textbf{Tama\~no de muestra}: $n = 600$.
+    \item \textbf{Apoyo base sin endoso}: $\mu_0 = 3{,}5$ en Likert 1-7.
+    \item \textbf{Efecto promedio del endoso}: $\tau = 0{,}5$.
+    \item \textbf{Efecto marginal de ideolog\'ia}: $\beta_i = 0{,}3$.
+    \item \textbf{Interacci\'on endoso $\times$ ideolog\'ia}: $\beta_{int} = 0{,}4$.
+    \item \textbf{Ruido individual}: $\sigma = 1{,}2$.
+  \end{itemize}
+  \vspace{0.4em}
+  Ideolog\'ia se modela continua entre $-3$ (izquierda) y $+3$ (derecha).
+\end{frame}
+
+
+% ============================================================
+\section{Preguntas de interpretaci\'on}
+% ============================================================
+
+\begin{frame}[fragile]{Secciones 1-4 - dise\~no y outcome}
+  \begin{block}{Pregunta 1}
+    Corre las secciones 1 a 4. Describe en dos l\'ineas c\'omo se construye el outcome \verb|apoyo|. \textbf{\textquestiondown Por qu\'e se aplica \texttt{pmax(1, pmin(7, round(...)))} sobre \texttt{apoyo\_raw}?} (piensa en el rango de una Likert 1-7).
+  \end{block}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Chequeo: la media del brazo ``Con endoso MEF'' debe ser aproximadamente $\tau = 0{,}5$ mayor que la del ``Sin endoso''.
+    \item Discute con la pareja: si redujeras \verb|sigma| a $0{,}3$, \textquestiondown c\'omo cambiar\'ia la separaci\'on entre brazos?
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Secci\'on 5 - manipulation check}
+  \begin{block}{Pregunta 2}
+    Reporta \verb|tasa_check| en cada brazo. \textbf{\textquestiondown Es aceptable un $\approx 0{,}85$?} (regla de dedo: si baja de $0{,}75$, el est\'imulo probablemente no est\'a llegando bien).
+  \end{block}
+  \vspace{0.4em}
+  \begin{block}{Pregunta 3}
+    \textbf{\textquestiondown Por qu\'e NO condicionamos el ATE principal a \texttt{check\_ok == 1}?} Da la raz\'on econom\'etrica (referencia: Aronow-Baron-Pinson 2019).
+  \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Secci\'on 6 - efecto promedio}
+  \begin{block}{Pregunta 4}
+    Reporta el ATE del \verb|modelo_ate| con IC 95\%. \textbf{\textquestiondown Coincide con el $\tau = 0{,}5$ que fijamos en la simulaci\'on?} \textquestiondown El IC excluye al cero?
+  \end{block}
+  \vspace{0.4em}
+  \begin{block}{Pregunta 5}
+    Compara el ATE con controles versus el ATE del t-test simple. \textbf{\textquestiondown El SE es menor con controles?} \textquestiondown Por qu\'e agregar \verb|edad| e \verb|ideologia| como controles reduce la varianza del estimador?
+  \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Secci\'on 8 - heterogeneidad}
+  \begin{block}{Pregunta 6}
+    En el \verb|modelo_het| (con interacci\'on), reporta el coeficiente de \verb|tratamiento:ideologia|. \textbf{\textquestiondown El signo y magnitud coinciden con el $\beta_{int} = 0{,}4$ de la simulaci\'on?} \textquestiondown Es estad\'isticamente significativo?
+  \end{block}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Recuerda: el coeficiente \verb|tratamiento| en este modelo ya NO es el ATE global; es el efecto del endoso en $\text{ideologia} = 0$ (centro).
+    \item Para el ATE global manteniendo la interacci\'on, se centra ideolog\'ia en su media: \verb|apoyo ~ tratamiento + I(ideologia - mean(ideologia)) + tratamiento:I(ideologia - mean(ideologia))|.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Secci\'on 9 - efectos por subgrupo}
+  \begin{block}{Pregunta 7}
+    Reporta los tres efectos marginales (Izquierda, Centro, Derecha) con sus IC. \textbf{\textquestiondown Alguno cruza el cero?} \textquestiondown Es positivo en todos, negativo en alguno?
+  \end{block}
+  \vspace{0.4em}
+  \begin{block}{Pregunta 8}
+    La \verb|se_efecto| combina tres t\'erminos: $V_a$, $V_b \cdot k^2$ y $2 \cdot k \cdot \mathrm{Cov}(a, b)$. Explica en una l\'inea \textbf{por qu\'e la incertidumbre del efecto crece cuando nos alejamos del centro} (ideolog\'ia $= 0$).
+  \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Secci\'on 10 - forest plot}
+  \begin{block}{Pregunta 9 (lectura del gr\'afico)}
+    Describe en 3-4 l\'ineas el forest plot: \textbf{\textquestiondown el endoso polariza (efecto en direcciones opuestas) o unifica (efecto en la misma direcci\'on para todos)?}
+  \end{block}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Recuerda las dos posibilidades:
+      \begin{itemize}
+        \item \textbf{Polariza}: positivo a la derecha, negativo o cero a la izquierda.
+        \item \textbf{Unifica}: positivo (o cero) en todos los subgrupos.
+      \end{itemize}
+    \item Con $\beta_{int} = 0{,}4$ (positivo) el modelo simula polarizaci\'on hacia la derecha.
+  \end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Extensiones y cierre}
+% ============================================================
+
+\begin{frame}{Extensiones (Ejercicios A-D del script)}
+  Ejecuta al menos una y anota qu\'e cambia:
+  \begin{enumerate}
+    \item \textbf{A}: aumentar $\beta_{int}$ a $0{,}8$; observar c\'omo se abre el rango de efectos por subgrupo.
+    \item \textbf{B}: bajar $n$ a 200; observar c\'omo se ensanchan los intervalos en los extremos.
+    \item \textbf{C}: cambiar $\tau$ a 0 dejando $\beta_{int} = 0{,}4$: ATE promedio no significativo pero interacci\'on s\'i (efecto ``solo en subgrupos'').
+    \item \textbf{D}: agregar un segundo endosante (por ejemplo, un gremio empresarial) y estimar efectos comparados.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Entrega}
+  \begin{itemize}
+    \item Guarda tu archivo de respuestas como \texttt{ejercicio-endorsement-tu\_apellido.pdf} o \texttt{.docx} (9 preguntas cortas + una extension).
+    \item Al final de la sesi\'on el docente va a mostrar la versi\'on comentada del script (\texttt{endorsement-script.R}) para comparar.
+    \item Este ejercicio te sirve como plantilla si eliges endorsement en el proyecto grupal.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Preguntas.
+  \vfill
+  \small \color{muted} Guarda tu script y respuestas; te servir\'an para el proyecto grupal.
+  \vfill
+\end{frame}
+
+\end{document}

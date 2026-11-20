@@ -1,0 +1,842 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 3 - Slides de teoria - Semana 5
+% Audit y correspondence studies
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{listings}
+\definecolor{codebg}{HTML}{F5F5F5}
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  breaklines=true,
+  showstringspaces=false,
+  keywordstyle=\color{acento}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  language=R,
+  extendedchars=false
+}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+% ============================================================
+\title{Audit y correspondence studies}
+\subtitle{Bloque III \, Semana 5 \, Discriminaci\'on medida en el mundo real}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Facultad de Ciencias Sociales PUCP}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+% ============================================================
+\section{Recap y motivaci\'on}
+% ============================================================
+
+\begin{frame}{Recap de la semana pasada}
+  La semana pasada vimos dos t\'ecnicas para medir preguntas sensibles \emph{en encuestas}:
+  \begin{itemize}
+    \item \textbf{List experiments}: prevalencia de una conducta sin identificar al respondiente.
+    \item \textbf{Endorsement experiments}: apoyo latente a un actor a trav\'es de su respaldo a pol\'iticas.
+  \end{itemize}
+  \vspace{0.4em}
+  Ambos preguntan al mismo respondiente sobre su conducta o preferencia. Hoy cambiamos el enfoque: en vez de preguntar, \emph{observamos} c\'omo se comporta un tercero (una empresa, un arrendador, un funcionario) frente a est\'imulos que aleatorizamos.
+\end{frame}
+
+\begin{frame}{Del respondiente al observador}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{List y endorsement}
+    \begin{itemize}
+      \item Sujeto: respondiente de encuesta.
+      \item Aleatorizaci\'on: en la pregunta.
+      \item Outcome: respuesta autoreportada.
+      \item Sesgo: deseabilidad social.
+    \end{itemize}
+    \column{0.48\linewidth}
+    \textbf{Audit y correspondence}
+    \begin{itemize}
+      \item Sujeto: empresa, arrendador, funcionario.
+      \item Aleatorizaci\'on: en el est\'imulo enviado.
+      \item Outcome: conducta observable (callback, precio, decisi\'on).
+      \item Sesgo: la firma no sabe que est\'a siendo estudiada.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Definici\'on}
+  \begin{block}{}
+    Un \textbf{audit} o \textbf{correspondence study} es un diseño experimental en el que se env\'ian solicitudes ficticias (curr\'iculos, consultas de alquiler, llamadas) que solo difieren en un atributo aleatorizado (usualmente relacionado a discriminaci\'on: nombre, raza, g\'enero) y se mide c\'omo responde el receptor.
+  \end{block}
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Aleatorizaci\'on est\'a en el est\'imulo (curr\'iculo o consulta).
+    \item Outcome est\'a en la respuesta real del receptor.
+    \item Nadie sabe que est\'a siendo estudiado, salvo el equipo de investigaci\'on.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Historia breve}
+  \begin{itemize}
+    \item Origen en los años 60-70 con \emph{housing audits} en EE.UU.: enviar parejas de compradores negros y blancos con perfiles equivalentes y comparar el trato recibido en agencias inmobiliarias.
+    \item Los estudios de HUD (Housing and Urban Development) documentaron discriminaci\'on sistem\'atica.
+    \item En los 90s y 2000s el m\'etodo migr\'o al mercado laboral con \emph{correspondence studies}: enviar CVs por correo.
+    \item Bertrand y Mullainathan (2004) lo consolidan como m\'etodo can\'onico en econom\'ia laboral.
+    \item Hoy es una de las herramientas m\'as usadas para medir discriminaci\'on.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Por qu\'e este m\'etodo es especial}
+  \begin{itemize}
+    \item Mide \textbf{conducta real}, no intenciones autoreportadas.
+    \item Elimina la \textbf{deseabilidad social}: la firma no sabe que es un experimento, no puede fingir no discriminar.
+    \item Aleatorizaci\'on precisa: cada empresa recibe curr\'iculos que solo difieren en el atributo bajo estudio.
+    \item Efecto causal identificable con claridad estad\'istica.
+    \item Es la evidencia m\'as fuerte disponible sobre discriminaci\'on en mercados laborales, de vivienda y de servicios.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Audit vs correspondence: dos variantes}
+% ============================================================
+
+\begin{frame}{Audit cl\'asico: personas reales}
+  El diseño original:
+  \begin{itemize}
+    \item Se contratan actores (\emph{``testers''}) con perfiles socio-econ\'omicos comparables.
+    \item Van a las mismas entrevistas, tiendas o agencias.
+    \item Solo difieren en la caracter\'istica bajo estudio (raza, g\'enero).
+    \item Se registra el trato recibido, precios cotizados, resultados finales.
+  \end{itemize}
+  \vspace{0.4em}
+  Ejemplo cl\'asico: Ayres y Siegelman (1995) en concesionarias de autos de Chicago.
+\end{frame}
+
+\begin{frame}{Correspondence study: CVs y consultas}
+  La variante moderna:
+  \begin{itemize}
+    \item Se env\'ian aplicaciones \emph{en papel o email}, no personas.
+    \item CVs, consultas de alquiler, consultas a servicios, mensajes en plataformas.
+    \item Se aleatoriza el nombre, la foto, el barrio de origen o cualquier atributo señalado.
+    \item Se mide la respuesta del receptor: llamada de vuelta, invitaci\'on a entrevista, cotizaci\'on de precio, respuesta positiva.
+  \end{itemize}
+  \vspace{0.4em}
+  Ejemplo cl\'asico: Bertrand y Mullainathan (2004) sobre nombres afroamericanos en Boston y Chicago.
+\end{frame}
+
+\begin{frame}{Ventajas y desventajas de cada variante}
+  \small
+  \begin{tabular}{@{}p{0.28\linewidth} p{0.32\linewidth} p{0.32\linewidth}@{}}
+    \toprule
+     & \textbf{Audit cl\'asico} & \textbf{Correspondence} \\
+    \midrule
+    Costo               & Alto (actores, tiempo)              & Bajo (env\'ios en masa) \\
+    Muestra t\'ipica    & Cientos                              & Miles \\
+    Realismo            & Muy alto                             & Alto pero limitado a la etapa escrita \\
+    Control experimental & Bajo (actores var\'ian)              & Muy alto \\
+    Etapa observada     & Todo el proceso                      & Solo la primera respuesta (callback) \\
+    Riesgo \'etico      & Mayor (implica actores presenciales) & Menor \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Cu\'ando usar cada uno}
+  \begin{itemize}
+    \item \textbf{Audit cl\'asico}: cuando lo que interesa medir requiere presencia f\'isica y el trato completo, como la compra de un producto o la evaluaci\'on integral de servicio.
+    \item \textbf{Correspondence}: cuando el punto de decisi\'on cr\'itico es escrito (aplicaci\'on a un empleo, aplicaci\'on a un alquiler, respuesta a un mensaje).
+    \item En la pr\'actica, correspondence es mucho m\'as com\'un hoy por costos y escala.
+    \item Ambos m\'etodos comparten la l\'ogica causal y las cr\'iticas metodol\'ogicas.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Consideraciones \'eticas: la conversaci\'on inicial}
+  \begin{itemize}
+    \item \textbf{Engaño}: se env\'ian solicitudes falsas a firmas reales que responden creyendo que son reales.
+    \item \textbf{Costo}: la firma dedica tiempo y quiz\'as recursos a responder aplicaciones que nunca se materializar\'an.
+    \item \textbf{Debrief limitado}: no se puede debatir individualmente con las miles de firmas.
+    \item Los comit\'es de \'etica t\'ipicamente permiten el m\'etodo bajo condiciones espec\'ificas: ninguna oferta se acepta, no se producen daños personales, el beneficio p\'ublico es grande.
+    \item Volvemos a este punto al final.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Bertrand y Mullainathan (2004)}
+% ============================================================
+
+\begin{frame}{El paper que consolid\'o el m\'etodo}
+  Bertrand, M.\ y Mullainathan, S.\ (2004). \emph{Are Emily and Greg more employable than Lakisha and Jamal? A field experiment on labor market discrimination}. \emph{American Economic Review}, 94(4), 991-1013.
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Es la referencia est\'andar de correspondence studies en econom\'ia laboral.
+    \item Combina diseño experimental limpio con implicancias de pol\'itica p\'ublica claras.
+    \item Con m\'as de 5,000 citas en Google Scholar, es uno de los papers m\'as citados en econom\'ia laboral moderna.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contexto del estudio}
+  \begin{itemize}
+    \item Estados Unidos, principios de los 2000s.
+    \item Hab\'ia debate sobre si la discriminaci\'on racial en el mercado laboral segu\'ia siendo importante despu\'es de la legislaci\'on antidiscriminatoria de los 60-70.
+    \item Encuestas mostraban que las empresas negaban discriminar.
+    \item Bertrand y Mullainathan quer\'ian medir la discriminaci\'on con evidencia comportamental, no autoreportada.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Diseño experimental}
+  \begin{itemize}
+    \item Respondieron a $\sim$ 1,300 avisos de empleo publicados en Boston Globe y Chicago Tribune.
+    \item Enviaron 4 CVs a cada aviso: 2 de \emph{``calidad alta''} y 2 de \emph{``calidad baja''}.
+    \item Aleatorizaron los nombres: dos con nombre \emph{blanco} (Emily Walsh, Greg Baker) y dos con nombre \emph{afroamericano} (Lakisha Washington, Jamal Jones).
+    \item Los CVs eran por lo dem\'as indistinguibles: educaci\'on, experiencia, direcciones, tel\'efonos.
+    \item En total enviaron $\sim$ 5,000 CVs.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aleatorizaci\'on y control}
+  \begin{itemize}
+    \item Cada empresa recibi\'o los 4 CVs en distintos d\'ias (una semana de intervalo).
+    \item Direcciones y tel\'efonos eran reales pero manejados por el equipo de investigaci\'on.
+    \item Los nombres se aleatorizaron cruzando con la calidad del CV (diseño $2 \times 2$: blanco/afroamericano $\times$ alta/baja calidad).
+    \item Los CVs se rotaron entre empresas para evitar efectos de plantilla espec\'ifica.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Outcomes medidos}
+  \begin{itemize}
+    \item \textbf{Callback rate}: proporci\'on de CVs que reciben una respuesta positiva (llamada, email invitando a entrevista).
+    \item Se ignoraron respuestas neutrales (\emph{``revisaremos''}) o negativas.
+    \item El outcome es binario: 1 = callback, 0 = no callback.
+    \item Se mide por CV, con la unidad de observaci\'on siendo el env\'io.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Resultados centrales}
+  \begin{itemize}
+    \item Nombres blancos: callback rate de \textbf{9.65\%}.
+    \item Nombres afroamericanos: callback rate de \textbf{6.45\%}.
+    \item Diferencia absoluta: 3.2 puntos porcentuales.
+    \item Diferencia relativa: los nombres blancos reciben \textbf{50\% m\'as} callbacks.
+    \item Estad\'isticamente significativa (n grande).
+    \item Equivale a decir que un curr\'iculo blanco necesita $\sim$ 10 aplicaciones para un callback; un curr\'iculo afroamericano necesita $\sim$ 15.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Interacci\'on con calidad del CV}
+  Hallazgo m\'as inquietante:
+  \begin{itemize}
+    \item Al subir la calidad del CV (mejor educaci\'on, m\'as experiencia), los callbacks aumentan para nombres blancos.
+    \item Para nombres afroamericanos, el aumento por calidad es mucho menor o cero.
+    \item Es decir, la discriminaci\'on \textbf{no se compensa} con mejor CV.
+    \item Los autores lo interpretan como \emph{``the returns to skill are lower for African-American applicants''}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Impacto del paper}
+  \begin{itemize}
+    \item Referencia obligada en cualquier discusi\'on sobre discriminaci\'on laboral.
+    \item Puso en la agenda pol\'itica la idea de \emph{``ban the box''} (ocultar antecedentes penales, similarmente nombre en algunos casos).
+    \item Motiv\'o iniciativas de CV an\'onimos en Francia, Alemania, y otros pa\'ises.
+    \item Gener\'o una ola de replicaciones en distintos pa\'ises y contextos.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Otras aplicaciones internacionales}
+% ============================================================
+
+\begin{frame}{Ayres y Siegelman (1995): concesionarias de autos}
+  Ayres, I.\ y Siegelman, P.\ (1995). \emph{Race and gender discrimination in bargaining for a new car}. \emph{American Economic Review}, 85(3), 304-321.
+  \begin{itemize}
+    \item Audit cl\'asico: enviaron pares de \emph{testers} entrenados a negociar autos en Chicago.
+    \item Perfiles socioecon\'omicos emparejados, solo variaba raza y g\'enero.
+    \item Hombres blancos obten\'ian los mejores precios; mujeres negras los peores.
+    \item Diferencia media: $\sim$ 900 d\'olares en el precio del auto entre hombre blanco y mujer negra.
+    \item Uno de los estudios m\'as citados en econom\'ia de la discriminaci\'on.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Housing audits: Turner y colegas}
+  \begin{itemize}
+    \item El US Department of Housing (HUD) ha auspiciado varios rounds de \emph{housing audits} a nivel nacional desde 1977.
+    \item Turner, Ross, Fix y colegas producen los reportes est\'andar.
+    \item Miden discriminaci\'on en b\'usqueda de alquiler y compra de vivienda.
+    \item Encontraron discriminaci\'on sistem\'atica contra afroamericanos e hispanos que ha ido disminuyendo pero no ha desaparecido.
+    \item Es la aplicaci\'on m\'as prolongada del audit method.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Discriminaci\'on por origen en Europa}
+  \begin{itemize}
+    \item Bosch, Carnero y Farr\'e (2010), \emph{Labour Economics}: correspondence study en España sobre discriminaci\'on por nombres marroqu\'ies vs españoles.
+    \item Kaas y Manger (2012), \emph{German Economic Review}: nombres turcos vs alemanes.
+    \item Zschirnt y Ruedin (2016) meta-an\'alisis: en 43 estudios europeos y norteamericanos, minor\'ias necesitan $\sim$ 40-50\% m\'as aplicaciones para el mismo n\'umero de callbacks.
+    \item Patr\'on robusto y sostenido internacionalmente.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Discriminaci\'on por g\'enero en STEM}
+  \begin{itemize}
+    \item Moss-Racusin et al.\ (2012): profesores universitarios reciben CVs de aplicantes a puesto de gerente de laboratorio; solo cambia el nombre.
+    \item Los CVs con nombre masculino son evaluados como \emph{``m\'as competentes''} y reciben ofertas de salario m\'as altas.
+    \item El efecto lo tienen tanto hombres como mujeres evaluadoras.
+    \item Documenta sesgo impl\'icito en un contexto donde uno esperar\'ia neutralidad profesional.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Panorama internacional}
+  \begin{itemize}
+    \item Aplicaciones a discriminaci\'on por edad, religi\'on, obesidad, tatuajes.
+    \item Aplicaciones en mercados de servicios (barber\'ias, restaurantes).
+    \item Aplicaciones en burocracia gubernamental (funcionarios respondiendo a ciudadanos).
+    \item Aplicaciones online (Airbnb, aplicaciones de dating, plataformas de trabajo freelance).
+    \item El m\'etodo es adaptable a cualquier contexto donde haya una decisi\'on de un tercero sobre un aplicante.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Galarza y Yamada (2014) en el Per\'u}
+% ============================================================
+
+\begin{frame}{El paper peruano del bloque}
+  Galarza, F.\ B.\ y Yamada, G.\ (2014). \emph{Labor Market Discrimination in Lima, Peru: Evidence from a Field Experiment}. \emph{World Development}, 58, 83-94.
+  \begin{itemize}
+    \item Ambos autores en la Universidad del Pac\'ifico, Lima.
+    \item Es la referencia can\'onica de correspondence study en el mercado laboral peruano.
+    \item Publicado en \emph{World Development} (Q1 en desarrollo econ\'omico).
+    \item Financiado por Ford Foundation + UP (Premio de Investigaci\'on Interdisciplinaria 2011).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contexto peruano (motivaci\'on del paper)}
+  \begin{itemize}
+    \item Per\'u atraves\'o una d\'ecada de crecimiento (5.7\% PBI anual 2000-2010, segunda tasa m\'as alta de LAC), reducci\'on de pobreza (54.8\% a 30.8\%) y Gini (0.44 a 0.37).
+    \item Pero el Latinobar\'ometro 2011 report\'o que 39\% de peruanos cree que existe discriminaci\'on racial y 28\% dice haberla sufrido, 8 pp por encima del promedio LAC.
+    \item Los autores preguntan: \emph{\textquestiondown la percepci\'on tiene fundamento en el mercado laboral, o es imaginaria?}
+    \item Antes de este paper solo hab\'ia evidencia sobre brechas salariales (Yamada et al.\ 2012; \~Nopo 2009), no experimental.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Diseño del estudio}
+  \begin{itemize}
+    \item \textbf{Muestra}: 4,820 CVs ficticios enviados a 1,205 avisos reales.
+    \item \textbf{Fuente}: portal Aptitus + versi\'on impresa dominical en diario limeño.
+    \item \textbf{Trabajo de campo}: 22 semanas, junio-noviembre 2011.
+    \item \textbf{4 CVs por aviso}, dise\~no factorial $2 \times 2$: raza $\times$ atractivo, alrededor de 20 avisos por semana por categor\'ia.
+    \item \textbf{3 categor\'ias de puesto}: profesional (univ.\ 5 años), t\'ecnico (2-4 años), unskilled (secundaria).
+    \item Contactos v\'ia hasta 8 celulares y $>$1000 correos electr\'onicos (uno por candidato).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Las dos dimensiones aleatorizadas}
+  \begin{itemize}
+    \item \textbf{Apellido como proxy de raza}: usado porque en Per\'u el mestizaje hace complicado clasificar racialmente. Sulmont (2011) reporta que la ``poblaci\'on ind\'igena'' puede ir de 19\% a 75\% seg\'un el criterio (idioma, lugar de nacimiento, raza, o combinaci\'on).
+    \begin{itemize}
+      \item \emph{Apellidos white}: los autores citan un origen predominantemente extranjero ``\emph{British, French, Italian, and Spanish}''. Ejemplos verbatim del paper: Anderson, Freundt, Bresciani, Visconti, Camogliano, De la Puente.
+      \item \emph{Apellidos ind\'igenas}: apellidos quechuas ``\emph{clearly distinctive of their origin}'' seg\'un los autores.
+    \end{itemize}
+    \item \textbf{Foto adjunta al CV}: 149 fotos (74 ind\'igenas + 75 blancas) reunidas de la web y modificadas con Photoshop. Los autores describen las modificaciones as\'i:
+    \begin{quote}\small
+      ``\emph{stylizing each group of candidates, if needed (darker skin, thicker nose and lips, and more pronounced cheekbones for indigenous applicants), fixing and changing the hair style, putting formal clothing (men in suits and women in formal dress or blouse), and removing accessories from the headshots}''.
+    \end{quote}
+    \item 7 jueces (backgrounds: law, anthropology, econ, math, HR, psychology, sociology) calificaron cada foto en escala 1-7 (\emph{homely} a \emph{strikingly handsome}).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Resultados centrales (Tabla 1 del paper)}
+  \begin{itemize}
+    \item Callback rate global: \textbf{12.34\%} (595 de 4,820 CVs).
+    \item Por categor\'ia: unskilled 17.0\%, profesional 11.5\%, t\'ecnico 8.8\%.
+    \item \textbf{Brecha racial}: whites reciben 15.9\% de callbacks vs 8.8\% ind\'igenas ($p<0.001$).
+    \item \textbf{Diferencia absoluta}: 7.1 puntos porcentuales en toda la muestra.
+    \item \textbf{Diferencia relativa}: whites reciben \textbf{entre 70\% y 120\% m\'as callbacks} que ind\'igenas con id\'enticas calificaciones.
+    \item Brecha m\'axima en mujeres: whites 16.3\% vs ind\'igenas 6.3\% (10 pp de diferencia).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Resultados por categor\'ia de puesto}
+  \begin{itemize}
+    \item \textbf{Profesional} (n=1,620): brecha 8.8 pp; el efecto es m\'as grande en mujeres (10.9 pp vs 6.7 pp en hombres).
+    \item \textbf{T\'ecnico} (n=1,656): brecha total 3.9 pp; en mujeres 10.6 pp, en hombres solo 2.9 pp (marginal).
+    \item \textbf{Unskilled} (n=1,544): brecha 8.8 pp, similar en hombres y mujeres.
+    \item \textbf{Rol de la foto (Tabla 4)}: bajo Story 2 (jueces con criterio \'unico), el atractivo f\'isico explica \textbf{aprox la mitad} de la brecha racial agregada.
+    \item El atractivo importa \textbf{solo en puestos profesionales}: no en t\'ecnicos ni unskilled.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Ecuaci\'on estimada y m\'etodo}
+  \[
+    \mathrm{callback}_i = \alpha_0 + \alpha_1 \cdot \mathrm{Indigenous}_i + \alpha_2 \cdot \mathrm{PhysAppearance}_i + \alpha_C \cdot \mathrm{Controls}_i + \varepsilon_i
+  \]
+  \vspace{0.2em}
+  \begin{itemize}
+    \item Modelo lineal de probabilidad (MPL) con errores robustos.
+    \item Controles: sexo, tama\~no de la empresa (proxy: tama\~no del aviso), dummies de sector econ\'omico.
+    \item Estiman por separado 4 tablas: agregado + una por categor\'ia de puesto.
+    \item Reportan bajo \textbf{dos ``stories''}: Story 1 (jueces normalizan atractivo dentro de cada raza) y Story 2 (jueces usan criterio \'unico entre razas).
+    \item Bajo Story 2, la brecha racial cae de 7.1 pp a 3.2 pp al controlar por foto: el atractivo captura casi la mitad del efecto racial.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aportes y limitaciones}
+  \begin{itemize}
+    \item \textbf{Primer correspondence riguroso en Per\'u}. Documenta discriminaci\'on \'etnica al filtro inicial del mercado laboral limeño con evidencia comportamental.
+    \item Innovaci\'on metodol\'ogica: agregar foto al dise\~no cl\'asico de BM para descomponer canal racial vs canal est\'etico.
+    \item \textbf{Limitaciones que ellos mismos discuten}:
+    \begin{itemize}
+      \item Solo Lima, solo entry-level jobs, solo canal Aptitus (empresas medianas-grandes).
+      \item Los empleadores probablemente imprimen fotos en blanco y negro; el efecto foto puede estar subestimado.
+      \item No mide etapas posteriores (hiring, salario, promociones): solo callback inicial.
+      \item Muestreo condicional a que Aptitus cobra por aviso; sesga hacia empresas formales.
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Diseño pr\'actico}
+% ============================================================
+
+\begin{frame}{Elegir la caracter\'istica a variar}
+  \begin{itemize}
+    \item Debe ser una caracter\'istica \emph{visible} en el est\'imulo (nombre, foto, direcci\'on, escuela de origen).
+    \item Debe ser aleatorizable manteniendo todo lo dem\'as constante.
+    \item Debe ser interpretada de forma consistente por el receptor (una direcci\'on reconocible como distrito pobre, una foto que transmita clase social, un colegio de origen).
+    \item Idealmente pretesteada: hacer una pequeña encuesta a personas del contexto sobre c\'omo interpretan los nombres/fotos antes de escalar.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Diseño factorial vs simple}
+  \begin{itemize}
+    \item Diseño simple: una sola caracter\'istica se aleatoriza.
+    \item Diseño factorial: dos o m\'as caracter\'isticas se cruzan (nombre $\times$ foto, nombre $\times$ calidad, g\'enero $\times$ raza).
+    \item El factorial permite estudiar interacciones y separar canales de señal (como en Galarza-Yamada).
+    \item Requiere m\'as muestra: para $2 \times 2$, cuatro celdas cada una con suficiente n para inferencia.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Balance de curriculums}
+  \begin{itemize}
+    \item Los CVs de los dos brazos deben ser \textbf{estad\'isticamente equivalentes} en todo lo que no se aleatoriza.
+    \item Emular el estilo del contexto local: instituciones peruanas, experiencia laboral en empresas locales, distritos limeños plausibles.
+    \item Piloto para verificar que los CVs se ven cre\'ibles.
+    \item Detalles t\'ecnicos: tel\'efonos y direcciones reales manejadas por el equipo de investigaci\'on para recibir los callbacks.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Elegir la muestra: qu\'e empresas / avisos}
+  \begin{itemize}
+    \item Aplicar a un pool amplio de avisos publicados en fuentes est\'andar (Bumeran, LinkedIn, Computrabajo, El Comercio).
+    \item Aleatorizaci\'on temporal: distribuir env\'ios en el tiempo para evitar sesgos por ciclos de contrataci\'on.
+    \item Evitar aplicar dos veces al mismo aviso con el mismo par de CVs cercanos en el tiempo (levantar sospecha).
+    \item Registrar cuidadosamente qu\'e CV fue a qu\'e aviso.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Consideraciones \'eticas pr\'acticas}
+  \begin{itemize}
+    \item \textbf{No aceptar ofertas}: nunca comprometerse a una entrevista o trabajo real.
+    \item \textbf{No causar daño}: no aplicar a posiciones donde una respuesta positiva causar\'ia perjuicio operativo a la empresa.
+    \item \textbf{Aprobaci\'on IRB}: revisi\'on \'etica formal por un comit\'e antes de recolectar.
+    \item \textbf{Documentaci\'on}: registro exhaustivo para poder responder ante consultas de las empresas si es necesario.
+    \item En algunos pa\'ises (Europa) hay debate sobre si el m\'etodo se puede seguir usando bajo GDPR.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{An\'alisis estad\'istico}
+% ============================================================
+
+\begin{frame}{Callback como Bernoulli}
+  El outcome es binario: 1 si hubo callback, 0 si no. Cada CV es una realizaci\'on:
+  \[
+    Y_i \sim \mathrm{Bernoulli}(p_i), \quad p_i = \Pr(Y_i = 1 \mid T_i, \mathbf{X}_i)
+  \]
+  \begin{itemize}
+    \item En el brazo tratamiento (por ejemplo, nombre minoritario), $p_1 = \Pr(Y = 1 \mid T = 1)$.
+    \item En el control, $p_0 = \Pr(Y = 1 \mid T = 0)$.
+    \item El par\'ametro de inter\'es es $\Delta = p_1 - p_0$: brecha causal en callback rate.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Estimador de diferencia de proporciones}
+  Con $n_1$ CVs en tratamiento y $n_0$ en control:
+  \[
+    \hat{p}_1 = \frac{1}{n_1}\sum_{i:T_i=1} Y_i, \quad \hat{p}_0 = \frac{1}{n_0}\sum_{i:T_i=0} Y_i
+  \]
+  Estimador de la brecha y su varianza:
+  \[
+    \hat{\Delta} = \hat{p}_1 - \hat{p}_0, \qquad
+    \widehat{\mathrm{Var}}(\hat{\Delta}) = \frac{\hat{p}_1(1-\hat{p}_1)}{n_1} + \frac{\hat{p}_0(1-\hat{p}_0)}{n_0}
+  \]
+  Intervalo de confianza al 95\%:
+  \[
+    \hat{\Delta} \pm 1{,}96 \cdot \sqrt{\widehat{\mathrm{Var}}(\hat{\Delta})}
+  \]
+\end{frame}
+
+\begin{frame}{Test $z$ de dos proporciones}
+  Bajo la hip\'otesis nula $H_0: p_1 = p_0$:
+  \[
+    z = \frac{\hat{p}_1 - \hat{p}_0}{\sqrt{\hat{p}(1-\hat{p}) \left(\frac{1}{n_1} + \frac{1}{n_0}\right)}}
+  \]
+  donde $\hat{p} = \frac{n_1 \hat{p}_1 + n_0 \hat{p}_0}{n_1 + n_0}$ es la proporci\'on combinada.
+  \vspace{0.4em}
+  \begin{itemize}
+    \item $z \sim N(0, 1)$ bajo $H_0$ con muestras grandes.
+    \item Rechazamos $H_0$ si $|z| > 1{,}96$ (nivel 5\%).
+    \item Alternativa exacta: test de Fisher; \'util con muestras chicas o proporciones cerca de 0 o 1.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Modelo lineal de probabilidad (MPL)}
+  Extensi\'on a regresi\'on con covariables:
+  \[
+    Y_i = \alpha + \tau T_i + \mathbf{X}_i^\top \boldsymbol{\beta} + \varepsilon_i
+  \]
+  \begin{itemize}
+    \item $\tau$: efecto en \emph{puntos porcentuales} sobre la probabilidad de callback.
+    \item Coeficiente directamente interpretable: si $\tau = -0{,}03$, el minoritario tiene 3 pp menos de callback.
+    \item \textbf{Errores heteroced\'asticos}: la varianza depende de $p_i$. Usar SE robustos (Huber-White) o sandwich estimator.
+    \item Debilidad: predicciones $\hat{Y}$ pueden caer fuera de $[0,1]$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Modelo logit / probit}
+  Alternativa que garantiza $\hat{p} \in [0,1]$:
+  \[
+    \Pr(Y_i = 1 \mid T, \mathbf{X}) = \Lambda(\alpha + \tau T_i + \mathbf{X}_i^\top \boldsymbol{\beta}), \quad \Lambda(z) = \frac{1}{1+e^{-z}}
+  \]
+  \begin{itemize}
+    \item Coeficientes en la escala \emph{log-odds}: $\tau$ es el cambio en $\ln \frac{p}{1-p}$.
+    \item Efecto marginal promedio (AME) sobre la probabilidad:
+    \[
+      \mathrm{AME} = \frac{1}{n}\sum_i \Lambda'(z_i) \cdot \tau
+      = \frac{1}{n}\sum_i \Lambda(z_i)(1 - \Lambda(z_i)) \cdot \tau
+    \]
+    \item En R: \texttt{margins::margins()} o \texttt{marginaleffects::avg\_slopes()}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Cluster standard errors}
+  Cuando la misma empresa recibe m\'ultiples CVs, las observaciones \textbf{no son independientes}:
+  \begin{itemize}
+    \item Bertrand-Mullainathan enviaron 4 CVs por aviso; los errores dentro de un aviso est\'an correlacionados.
+    \item Ignorar el cluster subestima los SE y produce falsos positivos.
+    \item Correcci\'on de cluster (Liang-Zeger):
+    \[
+      \widehat{\mathrm{Var}}_{\mathrm{CR}}(\hat{\theta}) = (\mathbf{X}^\top \mathbf{X})^{-1} \left(\sum_g \mathbf{X}_g^\top \hat{\mathbf{u}}_g \hat{\mathbf{u}}_g^\top \mathbf{X}_g\right) (\mathbf{X}^\top \mathbf{X})^{-1}
+    \]
+    \item En R: \texttt{sandwich::vcovCL(modelo, cluster = aviso\_id)}.
+    \item Regla general: si hay estructura de grupo, clusterizar por el nivel m\'as agregado plausible.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{La interacci\'on de Bertrand-Mullainathan}
+  El paper original testea si la calidad del CV modera el efecto de la raza:
+  \[
+    Y_i = \alpha + \tau T_i + \gamma Q_i + \delta (T_i \cdot Q_i) + \mathbf{X}_i^\top \boldsymbol{\beta} + \varepsilon_i
+  \]
+  \begin{itemize}
+    \item $T_i = 1$ si nombre afroamericano, 0 si blanco.
+    \item $Q_i = 1$ si CV de \emph{alta calidad}, 0 si baja.
+    \item $\tau$: efecto de raza sobre callback con CV de baja calidad.
+    \item $\tau + \delta$: efecto de raza sobre callback con CV de alta calidad.
+    \item El paper reporta $\hat{\delta} \approx 0$ (o incluso negativo): \textbf{``the returns to skill are lower for African-American applicants''}.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\subsection{Como interpretar interacciones (paso a paso)}
+% ============================================================
+
+\begin{frame}{Como leer una interacci\'on: la regla del ``cuatro celdas''}
+  Con el modelo $Y = \alpha + \tau T + \gamma Q + \delta (T \cdot Q) + \varepsilon$, si $T$ y $Q$ son binarios, hay \textbf{4 celdas} posibles. Escribe cada una sustituyendo:
+  \vspace{0.3em}
+  \begin{center}
+  \begin{tabular}{lcc}
+    \toprule
+     & $Q = 0$ (baja) & $Q = 1$ (alta) \\
+    \midrule
+    $T = 0$ (blanco)     & $\alpha$              & $\alpha + \gamma$ \\
+    $T = 1$ (afroam.)    & $\alpha + \tau$       & $\alpha + \tau + \gamma + \delta$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item El intercepto $\alpha$ es \textbf{el grupo de referencia} (blanco, calidad baja).
+    \item Los \textbf{efectos condicionales} salen de restar celdas.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Efectos condicionales que salen de una interacci\'on}
+  De la tabla anterior, las 4 preguntas relevantes son:
+  \vspace{0.3em}
+  \begin{itemize}
+    \item Efecto de $T$ cuando $Q = 0$: $\ (\alpha + \tau) - \alpha = \tau$.
+    \item Efecto de $T$ cuando $Q = 1$: $\ (\alpha + \tau + \gamma + \delta) - (\alpha + \gamma) = \tau + \delta$.
+    \item Efecto de $Q$ cuando $T = 0$: $\ \gamma$.
+    \item Efecto de $Q$ cuando $T = 1$: $\ \gamma + \delta$.
+  \end{itemize}
+  \vspace{0.5em}
+  \textbf{$\delta$ es la diferencia de efectos}: cu\'anto cambia el efecto de $T$ al pasar de $Q = 0$ a $Q = 1$ (o equivalentemente, cu\'anto cambia el efecto de $Q$ al pasar de $T = 0$ a $T = 1$). Es el mismo n\'umero desde las dos lecturas: la interacci\'on es sim\'etrica.
+\end{frame}
+
+\begin{frame}[fragile]{Ejemplo num\'erico con Bertrand-Mullainathan}
+  Supongamos que estimamos:
+  \[
+    \hat{\alpha} = 0{,}065,\ \hat{\tau} = -0{,}032,\ \hat{\gamma} = 0{,}015,\ \hat{\delta} = -0{,}008
+  \]
+  Las tasas de callback por celda son entonces:
+  \vspace{0.3em}
+  \begin{center}
+  \begin{tabular}{lcc}
+    \toprule
+     & CV bajo ($Q=0$) & CV alto ($Q=1$) \\
+    \midrule
+    Blanco ($T=0$)    & $6{,}5\%$  & $6{,}5 + 1{,}5 = 8{,}0\%$ \\
+    Afroam. ($T=1$)   & $6{,}5 - 3{,}2 = 3{,}3\%$  & $6{,}5 - 3{,}2 + 1{,}5 - 0{,}8 = 4{,}0\%$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Retorno de la calidad para blancos: $8{,}0 - 6{,}5 = 1{,}5$ pp.
+    \item Retorno de la calidad para afroam.: $4{,}0 - 3{,}3 = 0{,}7$ pp.
+    \item Diferencia de retornos: $0{,}7 - 1{,}5 = -0{,}8$ pp $= \hat{\delta}$.
+  \end{itemize}
+  Los CVs mejores rinden \textbf{menos} para el grupo discriminado. Ese es el hallazgo.
+\end{frame}
+
+\begin{frame}[fragile]{Como pedirlo en R (MPL y probit)}
+  \textbf{MPL con SE clusterizado} (r\'apido, interpretable):
+  \begin{lstlisting}[language=R,basicstyle=\ttfamily\scriptsize,frame=single]
+mod <- lm(callback ~ apellido * calidad + factor(sector),
+          data = apps)
+sandwich::vcovCL(mod, cluster = ~ id_aviso, type = "HC1")
+lmtest::coeftest(mod, vcov. = vcov_cluster)
+  \end{lstlisting}
+  \vspace{0.2em}
+  \textbf{Probit} (recomendable si tasa base cercana a 0 o 1):
+  \begin{lstlisting}[language=R,basicstyle=\ttfamily\scriptsize,frame=single]
+mod <- glm(callback ~ apellido * calidad + factor(sector),
+           family = binomial(link = "probit"), data = apps)
+marginaleffects::avg_slopes(mod, variables = "apellido",
+                             by = "calidad", vcov = vcov_cluster)
+  \end{lstlisting}
+  \vspace{0.2em}
+  \begin{itemize}
+    \item \texttt{apellido * calidad} en R \'expande a \texttt{apellido + calidad + apellido:calidad}.
+    \item En probit los coeficientes est\'an en escala latente. Para efectos en probabilidad, usa AME (\texttt{avg\_slopes}) o \texttt{margins::margins()}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Errores comunes al interpretar interacciones}
+  \begin{itemize}
+    \item \textbf{Confundir $\tau$ con ``el efecto principal''}. Cuando hay interacci\'on, $\tau$ es el efecto de $T$ \emph{cuando $Q = 0$}, no el efecto promedio de $T$. El ``efecto principal'' solo existe en modelos sin interacci\'on.
+    \item \textbf{Ignorar el signo}: $\delta$ negativa NO significa ``sin efecto''; significa que el efecto de $T$ es \emph{m\'as peque\~no} cuando $Q$ es alto. Puede seguir siendo grande en magnitud.
+    \item \textbf{No re-centrar variables continuas}. Si $Q$ es continua, $\tau$ es el efecto en $Q = 0$, que puede estar fuera del soporte de los datos. Solucion: centrar $Q$ en su media.
+    \item \textbf{Testear interacciones sin plan y celebrar la significativa}. Con muchas interacciones alguna se ve significativa por azar. Pre-registra o corrige por multiple testing.
+    \item \textbf{Confundir escala del modelo}. En probit/logit el coeficiente de interacci\'on NO es el efecto marginal de la interacci\'on sobre la probabilidad; hay que calcular AME o predecir por celda.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Diagn\'ostico visual: dos rectas}
+  El diagn\'ostico m\'as intuitivo es un gr\'afico con dos rectas (una por nivel de $T$) y $Q$ en el eje $x$:
+  \begin{itemize}
+    \item \textbf{Rectas paralelas}: $\hat{\delta} = 0$ (no hay interacci\'on).
+    \item \textbf{Rectas que se abren}: $\hat{\delta} > 0$ (el efecto de $T$ crece con $Q$).
+    \item \textbf{Rectas que se cierran o se cruzan}: $\hat{\delta} < 0$ (returns to skill diferenciales, hallazgo cl\'asico de BM).
+  \end{itemize}
+  \vspace{0.4em}
+  Este gr\'afico es lo primero que muestras en clase antes de la tabla de coeficientes. La imagen carga la interpretaci\'on; los coeficientes la formalizan.
+\end{frame}
+
+\begin{frame}{Tamaño de muestra y potencia}
+  Para detectar una brecha $\Delta = p_1 - p_0$ con nivel $\alpha$ y potencia $1-\beta$, la muestra requerida por brazo (Fleiss et al.\ 2003) es:
+  \[
+    n_{\text{por brazo}} \approx \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot \bigl(p_1(1-p_1) + p_0(1-p_0)\bigr)}{(p_1 - p_0)^2}
+  \]
+  \vspace{0.2em}
+  Ejemplo: para detectar brecha entre $p_0 = 0{,}065$ y $p_1 = 0{,}0965$ (los valores de Bertrand-Mullainathan):
+  \[
+    n \approx \frac{(1{,}96 + 0{,}84)^2 \cdot (0{,}087 + 0{,}061)}{(0{,}032)^2} \approx 1130 \text{ por brazo}
+  \]
+  \vspace{0.2em}
+  Consistente con las $\sim 2500$ observaciones por brazo que efectivamente enviaron.
+\end{frame}
+
+\begin{frame}{Efectos heterog\'eneos e interacciones}
+  Preguntas t\'ipicas:
+  \begin{itemize}
+    \item \textquestiondown El efecto es distinto por industria, tamaño de empresa, g\'enero del reclutador?
+    \item M\'etodo: agregar interacci\'on $T \times X$ en la regresi\'on.
+    \item Cuidado con \textbf{multiple testing}: si testeas 20 interacciones, esperar\'ias $\sim 1$ significativa al 5\% por azar.
+    \item Correcciones est\'andar:
+      \begin{itemize}
+        \item \emph{Bonferroni}: $\alpha_{\text{ajustado}} = \alpha / k$, donde $k$ es el n\'umero de tests.
+        \item \emph{False Discovery Rate} (Benjamini-Hochberg): m\'as poderosa cuando $k$ es grande.
+      \end{itemize}
+    \item Pre-registrar cu\'ales interacciones se van a testear reduce el problema.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Reporting standards estad\'isticos}
+  Un buen reporte incluye:
+  \begin{itemize}
+    \item Tabla con $\hat{p}_1$, $\hat{p}_0$, $\hat{\Delta}$, IC 95\%, valor $p$.
+    \item Regresi\'on MPL con SE clusterizados y regresi\'on logit con AME (idealmente los dos, para robustez).
+    \item Interacciones pre-registradas con ajuste de multiple testing.
+    \item Comparaci\'on de brecha \emph{absoluta} vs \emph{relativa}: reportar ambas para interpretaci\'on.
+    \item Test de balance en covariables observables.
+    \item Discusi\'on de validez externa: qu\'e sectores, qu\'e ciudades, qu\'e per\'iodo.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Cr\'iticas y limitaciones}
+% ============================================================
+
+\begin{frame}{Validez ecol\'ogica}
+  \begin{itemize}
+    \item Los audits miden la primera etapa (callback), no el resultado final (contrataci\'on, salario).
+    \item Es posible que la discriminaci\'on se atenu\'e en las etapas siguientes cuando la firma interact\'ua m\'as con el candidato.
+    \item O que se magnifique.
+    \item La brecha observada en callback es un l\'imite inferior de la discriminaci\'on total en el proceso completo.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Efectos sobre las empresas estudiadas}
+  \begin{itemize}
+    \item Las empresas dedican tiempo y recursos a evaluar aplicaciones que nunca se materializaron.
+    \item Debate: \textquestiondown c\'omo balancear el costo privado con el beneficio p\'ublico del conocimiento generado?
+    \item Buenas pr\'acticas: minimizar el impacto (aplicar solo a etapas iniciales, evitar entrevistas presenciales), aprobar por comit\'e \'etico, publicar resultados agregados.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Alternativas y complementos modernos}
+  \begin{itemize}
+    \item \textbf{Auditor\'ia de algoritmos}: ver c\'omo modelos de IA de reclutamiento discriminan a\'un cuando no ven raza directamente.
+    \item \textbf{Field experiments cooperativos}: colaborar con empresas dispuestas a testear sus procesos internamente.
+    \item \textbf{Datos administrativos}: usar registros oficiales para complementar el audit.
+    \item \textbf{Encuestas de reclutadores}: entender el mecanismo psicol\'ogico detr\'as de la discriminaci\'on observada.
+    \item El audit sigue siendo la referencia, pero se combina cada vez m\'as con otras metodolog\'ias.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Escenarios modernos y audit algor\'itmico}
+% ============================================================
+
+\begin{frame}{De carta postal a API: el correspondence digital}
+  El diseño de BM y Galarza-Yamada asum\'ia CVs impresos y llamadas de vuelta. Hoy casi todos los canales de decisi\'on son digitales, lo que abarata y acelera el m\'etodo.
+  \vspace{0.3em}
+  \begin{itemize}
+    \item \textbf{Costo}: de cientos-miles USD por muestra a casi cero (env\'io v\'ia API).
+    \item \textbf{Escala}: de miles a millones de queries.
+    \item \textbf{Velocidad}: de semanas-meses a horas-d\'ias.
+    \item \textbf{Continuous auditing}: monitoreo permanente (no un experimento \'unico) con dashboards en vivo.
+  \end{itemize}
+  Costos nuevos: violaci\'on de ToS de plataformas, detecci\'on por sistemas anti-bot, aprobaci\'on \'etica m\'as compleja.
+\end{frame}
+
+\begin{frame}{Escenarios digitales con papers can\'onicos}
+  \small
+  \begin{tabular}{@{}p{0.24\linewidth} p{0.30\linewidth} p{0.40\linewidth}@{}}
+    \toprule
+    \textbf{Plataforma} & \textbf{Paper canonico} & \textbf{Hallazgo clave} \\
+    \midrule
+    Airbnb & Edelman, Luca y Svirsky (2017, \emph{AEJ:Applied}) & Anfitriones aceptan 16\% menos a nombres afroamericanos (6,400 solicitudes). \\
+    Uber / Lyft & Ge, Knittel, MacKenzie y Zoepf (2016, NBER) & Nombres afroamericanos esperan m\'as y tienen 3x tasa de cancelaci\'on en Boston. \\
+    Craigslist / eBay & Doleac y Stein (2013, \emph{EJ}) & Vendedores negros reciben 13\% menos ofertas por iPod id\'entico. \\
+    Freelancing & Chan y Wang (2018) & Pa\'is declarado del freelancer sesga selecci\'on con mismo perfil. \\
+    FinTech cr\'edito & Bartlett, Morse, Stanton y Wallace (2022, \emph{JFE}) & Discrimina en tasa (no en aprobaci\'on) con misma solvencia. \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{M\'as escenarios digitales (menos estudiados pero factibles)}
+  \begin{itemize}
+    \item \textbf{Dating apps} (Tinder, Hinge, Bumble): Bruch y Newman (2018, \emph{Science Advances}) documentan patrones agregados de \emph{desirability} por raza y edad. Adaptaci\'on correspondence: perfiles ficticios con nombre/foto aleatorizada, medir match rate.
+    \item \textbf{LinkedIn / redes profesionales}: aceptaci\'on de \emph{connection requests}, respuesta a InMail. El cl\'asico ``responder a solicitud de un desconocido'' ya est\'a digitalizado. Estimable con cuentas de prueba.
+    \item \textbf{Servicios digitales del Estado peruano}: consultas por email a mesas de partes, formularios de reclamo, portales de transparencia (RENIEC, MINEDU, SUNAT, MINSA). Adaptaci\'on natural de Butler-Broockman a la burocracia peruana: aleatorizar nombre y distrito del solicitante y medir tiempo/calidad de respuesta.
+    \item \textbf{Delivery apps} (Rappi, UberEats, DiDi Food): aceptaci\'on del pedido y calificaci\'on cruzada.
+    \item \textbf{Educaci\'on online} (MOOCs, tutor\'ias virtuales): Baker et al.\ (2018) muestran que docentes responden distinto a estudiantes con nombres diferentes en foros.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Audit algor\'itmico: el receptor ya no es humano}
+  Cuando el que decide es un sistema automatizado, cambia la l\'ogica del correspondence: no aleatorizas est\'imulos a personas, sino \emph{inputs} a un modelo.
+  \vspace{0.3em}
+  \begin{itemize}
+    \item \textbf{HireVue, Pymetrics, Workday} (screening de CVs por IA): mismo CV con nombre distinto $\rightarrow$ puntaje diferente. Requiere cuentas de prueba o scraping.
+    \item \textbf{Motores de b\'usqueda y recomendaci\'on}: Sweeney (2013) mostr\'o que Google Ads asocia nombres afroamericanos con anuncios de ``arrest record''.
+    \item \textbf{LLMs (Claude, GPT, Gemini)}: frontera muy activa 2024-2025. Salinas et al.\ (2023) muestran que GPT-4 discrimina en resume screening por nombre.
+    \item Paper metodol\'ogico: Sandvig, Hamilton, Karahalios y Langbort (2014) definen los cinco tipos de \emph{algorithmic audits}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Implicancias para el TG2 y para futuros audits}
+  \begin{itemize}
+    \item El TG2 puede adaptar un correspondence a un mercado digital moderno con presupuesto muy bajo.
+    \item Riesgos a considerar: violaci\'on de ToS de la plataforma, ban de cuentas, deception a servicios comerciales sin aprobaci\'on \'etica.
+    \item Cuando el receptor es un algoritmo, la aprobaci\'on IRB suele ser m\'as sencilla (no hay sujeto humano enga\~nado) pero el acceso al sistema es t\'ecnicamente m\'as dif\'icil.
+    \item Nueva pregunta pol\'itica: si el algoritmo discrimina, \textquestiondown a qui\'en responsabilizamos? \textquestiondown Al desarrollador, a la empresa que lo despliega, al usuario final?
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Preguntas.
+  \vfill
+\end{frame}
+
+\end{document}

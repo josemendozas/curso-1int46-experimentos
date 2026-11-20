@@ -1,0 +1,591 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 3 - Slides de teoria - Semana 4
+% List experiments y endorsement experiments
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{tikz}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+% ============================================================
+\title{Preguntas sensibles: list y endorsement experiments}
+\subtitle{Bloque III \, Semana 4}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Facultad de Ciencias Sociales PUCP}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+% ============================================================
+\section{Recap y el problema de las preguntas sensibles}
+% ============================================================
+
+\begin{frame}{Recap del Bloque II}
+  La semana pasada vimos experimentos de encuesta simple:
+  \begin{itemize}
+    \item Split-ballot y framing: manipular la redacci\'on de una pregunta.
+    \item Information provision: dar informaci\'on nueva.
+    \item En todos: aleatorizar el est\'imulo, medir el efecto sobre la respuesta.
+  \end{itemize}
+  \vspace{0.4em}
+  Hoy cambiamos de objeto: en vez de medir efectos causales de est\'imulos, queremos \emph{medir la prevalencia} de conductas que la gente no reporta directamente.
+\end{frame}
+
+\begin{frame}{El problema: preguntas sensibles}
+  Algunas preguntas son socialmente inc\'omodas o pol\'iticamente peligrosas:
+  \begin{itemize}
+    \item \textquestiondown Recibi\'o dinero a cambio de su voto?
+    \item \textquestiondown Ha discriminado en el trabajo por g\'enero o raza?
+    \item \textquestiondown Ha consumido drogas ilegales en el \'ultimo mes?
+    \item \textquestiondown Apoya a un grupo violento?
+    \item \textquestiondown Golpea a su pareja?
+  \end{itemize}
+  \vspace{0.4em}
+  Preguntar directamente subestima la prevalencia real por \textbf{deseabilidad social}: la gente responde lo que suena aceptable.
+\end{frame}
+
+\begin{frame}{Direct question bias}
+  El sesgo de pregunta directa tiene varios mecanismos:
+  \begin{itemize}
+    \item \textbf{Deseabilidad social}: no quiero admitir algo que la sociedad reprocha.
+    \item \textbf{Miedo}: temo consecuencias legales o pol\'iticas si admito.
+    \item \textbf{Verguenza}: no quiero decirlo aunque nadie me castigue.
+    \item \textbf{Recuerdo selectivo}: reprimo o reinterpreto lo que hice.
+  \end{itemize}
+  \vspace{0.4em}
+  Todos empujan hacia \emph{subreportar} la conducta. La prevalencia observada es un piso, no una estimaci\'on.
+\end{frame}
+
+\begin{frame}{Estrategias posibles}
+  Distintas familias de m\'etodos para lidiar con preguntas sensibles:
+  \begin{itemize}
+    \item \textbf{Encuestas anonimizadas}: reducir el miedo, no elimina la deseabilidad.
+    \item \textbf{Randomized response technique} (Warner 1965): usar aleatoriedad para dar cobertura al respondiente.
+    \item \textbf{List experiments}: preguntar sin identificar qui\'en respondi\'o qu\'e (bloque de hoy).
+    \item \textbf{Endorsement experiments}: medir apoyo latente a un actor sensible (bloque de hoy).
+    \item \textbf{Audit y correspondence studies}: medir conducta de terceros, no del respondiente (semana 5).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Ejemplo motivador: compra de votos}
+  \begin{itemize}
+    \item En muchos pa\'ises hay evidencia informal de compra de votos, pero la prevalencia es dif\'icil de medir.
+    \item Preguntar directamente subestima porque:
+      \begin{itemize}
+        \item Es ilegal en la mayor\'ia de pa\'ises.
+        \item Est\'a mal visto socialmente.
+        \item El respondiente teme al partido que le pag\'o.
+      \end{itemize}
+    \item Gonzalez-Ocantos et al.\ (2012) usa list experiments en Nicaragua y encuentra prevalencia \emph{5 veces mayor} que la reportada directamente. Volvemos a este paper m\'as adelante.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{List experiments}
+% ============================================================
+
+\begin{frame}{List experiments: definici\'on}
+  \begin{block}{}
+    Un \textbf{list experiment} (o \emph{unmatched count technique}) es un diseño donde el respondiente reporta cu\'antos \'items de una lista aplican a \'el, sin especificar cu\'ales.
+  \end{block}
+  \vspace{0.5em}
+  \begin{itemize}
+    \item La muestra se divide aleatoriamente en dos brazos.
+    \item El brazo control ve una lista de $J$ \'items no sensibles.
+    \item El brazo tratamiento ve la misma lista m\'as un \'item sensible ($J+1$).
+    \item La diferencia de medias entre brazos estima la prevalencia del \'item sensible.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Origen del m\'etodo}
+  \begin{itemize}
+    \item Introducido por Miller (1984) como \emph{item count technique}.
+    \item Popularizado por Kuklinski, Cobb y Gilens (1997) para medir racismo en el Sur de EE.UU.
+    \item Formalizado estad\'isticamente por Blair e Imai (2012), \emph{Political Analysis}: nuestra lectura del bloque.
+    \item Hoy es la t\'ecnica de referencia para prevalencia de conductas sensibles en encuestas.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{C\'omo se ve una list experiment}
+  \small
+  \textbf{Instrucciones al respondiente}:
+  \begin{block}{}
+    Le voy a leer cuatro afirmaciones. Quiero que me diga simplemente \emph{cu\'antas} de estas afirmaciones aplican a usted, no me diga cu\'ales.
+  \end{block}
+  \vspace{0.4em}
+  \textbf{Versi\'on control} (4 \'items):
+  \begin{enumerate}
+    \item Vi un partido de f\'utbol la semana pasada.
+    \item Compr\'e alimentos en el mercado.
+    \item Us\'e transporte p\'ublico.
+    \item Vi las noticias en la TV la semana pasada.
+  \end{enumerate}
+  \textbf{Versi\'on tratamiento} (5 \'items): los cuatro anteriores + \emph{Recib\'i dinero de un candidato a cambio de mi voto.}
+\end{frame}
+
+\begin{frame}{Modelo latente}
+  Sean:
+  \begin{itemize}
+    \item $Y_i^{(0)}$: n\'umero de \'items no sensibles que aplican al respondiente $i$.
+    \item $Z_i^{*} \in \{0, 1\}$: indicador latente de si el \'item sensible aplica.
+    \item $T_i \in \{0, 1\}$: brazo asignado (control o tratamiento).
+  \end{itemize}
+  \vspace{0.4em}
+  El outcome observado es:
+  \[
+    Y_i = Y_i^{(0)} + T_i \cdot Z_i^{*}
+  \]
+  \begin{itemize}
+    \item En control, $Y_i = Y_i^{(0)}$: solo se cuenta lo no sensible.
+    \item En tratamiento, $Y_i = Y_i^{(0)} + Z_i^{*}$: se agrega el sensible si aplica.
+    \item $Y_i^{(0)}$ y $Z_i^{*}$ son latentes; nunca se observan por separado.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aritm\'etica b\'asica y su varianza}
+  El par\'ametro de inter\'es es la prevalencia $\pi = E[Z_i^{*}]$. Bajo aleatorizaci\'on,
+  \[
+    \pi = E[Y_i \mid T_i = 1] - E[Y_i \mid T_i = 0]
+  \]
+  \vspace{0.2em}
+  Estimador y varianza:
+  \[
+    \hat{\pi} = \bar{Y}_1 - \bar{Y}_0, \qquad
+    \widehat{\mathrm{Var}}(\hat{\pi}) = \frac{s_1^2}{n_1} + \frac{s_0^2}{n_0}
+  \]
+  donde $s_k^2$ es la varianza muestral del brazo $k$. IC 95\%:
+  \[
+    \hat{\pi} \pm 1{,}96 \sqrt{\widehat{\mathrm{Var}}(\hat{\pi})}
+  \]
+\end{frame}
+
+\begin{frame}{Ejemplo num\'erico}
+  Supongamos que $n = 1000$, mitad en cada brazo:
+  \begin{itemize}
+    \item Brazo control: $\bar{Y}_0 = 2.10$ items reportados en promedio.
+    \item Brazo tratamiento: $\bar{Y}_1 = 2.42$ items reportados en promedio.
+    \item Prevalencia estimada del \'item sensible: $\widehat{\pi} = 0.32$, es decir, 32\%.
+  \end{itemize}
+  \vspace{0.4em}
+  Compara con la pregunta directa (\emph{"\textquestiondown recibi\'o dinero por su voto?"}) que t\'ipicamente dar\'ia 5-10\%. La diferencia es la magnitud del sesgo social.
+\end{frame}
+
+\begin{frame}{Por qu\'e el respondiente puede reportar honestamente}
+  El diseño protege al respondiente porque:
+  \begin{itemize}
+    \item Reporta un \emph{n\'umero total}, no una lista.
+    \item Nadie puede saber \emph{cu\'ales} \'items marc\'o.
+    \item En particular, no se puede saber si vot\'o por dinero o no.
+    \item El agregado da informaci\'on al investigador; el individual sigue siendo an\'onimo.
+  \end{itemize}
+  \vspace{0.4em}
+  Es la protecci\'on m\'as fuerte de todos los diseños para preguntas sensibles.
+\end{frame}
+
+\begin{frame}{Ventajas frente a la pregunta directa}
+  \begin{itemize}
+    \item \textbf{Anonimato robusto}: incluso si el investigador ve el registro, no puede inferir la respuesta individual.
+    \item \textbf{Reducci\'on del sesgo}: la deseabilidad social se activa menos.
+    \item \textbf{Aplicable a temas peligrosos}: incluso donde la pregunta directa ser\'ia inviable.
+    \item \textbf{Estimador causal}: por aleatorizaci\'on, la diferencia de medias tiene interpretaci\'on causal (efecto de estar expuesto al \'item sensible sobre el conteo).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Limitaciones}
+  \begin{itemize}
+    \item \textbf{Poder estad\'istico bajo}: se requieren muestras m\'as grandes que en pregunta directa (t\'ipicamente $\sim$ 800-1500 por brazo).
+    \item \textbf{Ceiling y floor effects}: si todos los \'items no sensibles aplican o ninguno aplica, el respondiente ya no est\'a protegido y puede reportar 0 o $J$ para ocultar el sensible.
+    \item \textbf{Comprensi\'on}: algunos respondientes no entienden las instrucciones. Requiere piloto y quiz\'as ejemplos.
+    \item \textbf{No identifica individuos}: solo la prevalencia agregada.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Blair e Imai (2012): an\'alisis estad\'istico}
+% ============================================================
+
+\begin{frame}{El paper del bloque}
+  Blair, G., y Imai, K.\ (2012). Statistical analysis of list experiments. \emph{Political Analysis}, 20(1), 47-77.
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Es la referencia est\'andar para el an\'alisis moderno.
+    \item Formaliza estimaci\'on con covariables, tests de diagn\'ostico, correcci\'on de ceiling y floor.
+    \item Introduce el paquete de R \texttt{list}, que usaremos en la PD2.
+    \item La lectura del bloque; la discutimos en detalle m\'as adelante.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Modelo de m\'axima verosimilitud (Blair e Imai)}
+  Modelan cada componente latente con log\'isticas:
+  \[
+    \Pr(Z_i^{*} = 1 \mid \mathbf{X}_i) = \Lambda(\mathbf{X}_i^\top \boldsymbol{\beta}_z)
+  \]
+  \[
+    \Pr(Y_i^{(0)} = j \mid \mathbf{X}_i) = \binom{J}{j} p_i^j (1-p_i)^{J-j}, \quad p_i = \Lambda(\mathbf{X}_i^\top \boldsymbol{\beta}_y)
+  \]
+  donde $\Lambda(z) = 1/(1+e^{-z})$ y $J$ es el n\'umero de items no sensibles.
+  \vspace{0.4em}
+  La verosimilitud del outcome observado $Y_i$ dado $T_i$ es una convoluci\'on:
+  \[
+    \Pr(Y_i = y \mid T_i, \mathbf{X}_i) = \sum_{z \in \{0,1\}} \Pr(Y_i^{(0)} = y - T_i z) \cdot \Pr(Z^{*} = z \mid \mathbf{X}_i)
+  \]
+  Se maximiza $\boldsymbol{\beta}_z, \boldsymbol{\beta}_y$ conjuntamente.
+\end{frame}
+
+\begin{frame}{Test de monoton\'ia}
+  Un diseño v\'alido debe satisfacer:
+  \[
+    \Pr(Y_i = J + 1 \mid T = 1) - \Pr(Y_i = J \mid T = 0) \geq 0
+  \]
+  \begin{itemize}
+    \item Interpretaci\'on: la fracci\'on de respondientes que reportan el m\'aximo posible en el brazo tratamiento no puede ser menor a la fracci\'on que reporta $J$ en control.
+    \item Si el test falla, hay evidencia de ceiling.
+    \item An\'alogamente para floor: $\Pr(Y = 0 \mid T = 1) \leq \Pr(Y = 0 \mid T = 0)$.
+    \item Ambos tests se computan con \texttt{ict.test()} en el paquete \texttt{list}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{El paquete \texttt{list} en R}
+  Blair, Imai y coautores mantienen un paquete de R:
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Instalable con \texttt{install.packages("list")}.
+    \item Funciones clave:
+      \begin{itemize}
+        \item \texttt{ictreg()}: estimaci\'on con covariables.
+        \item \texttt{ictregBayes()}: versi\'on bayesiana.
+        \item \texttt{ictSample()}: c\'alculo de tamaño de muestra.
+        \item \texttt{ceilfloor()}: correcci\'on por ceiling / floor effects.
+      \end{itemize}
+    \item Lo vamos a usar en la PD2.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Diseño pr\'actico de un list experiment}
+% ============================================================
+
+\begin{frame}{Cu\'antos \'items en la lista}
+  \begin{itemize}
+    \item M\'inimo: 3 \'items no sensibles + 1 sensible = 4 \'items en el brazo tratamiento.
+    \item M\'as com\'un: 4 \'items no sensibles + 1 sensible = 5 en tratamiento.
+    \item Muchos \'items: reduce el poder de identificar al sensible pero cansa al respondiente.
+    \item El paper de Blair e Imai recomienda $J = 4$ \'items no sensibles como balance razonable.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Elegir los \'items no sensibles}
+  Reglas para los \'items de control:
+  \begin{itemize}
+    \item \textbf{No correlacionados con el sensible}: si son parecidos, la prevalencia se contamina.
+    \item \textbf{Variaci\'on en la prevalencia}: incluir \'items muy comunes y muy raros para minimizar ceiling y floor.
+    \item \textbf{Independientes entre s\'i}: idealmente no correlacionados.
+    \item \textbf{No pol\'iticamente cargados}: para no activar la sensibilidad del respondiente.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Elegir el \'item sensible}
+  \begin{itemize}
+    \item \textbf{Espec\'ifico}: no \emph{"\textquestiondown ha discriminado?"} sino \emph{"en los \'ultimos 12 meses, decid\'i no contratar a alguien por su origen"}.
+    \item \textbf{Ancla temporal clara}: para reducir ambiguedad.
+    \item \textbf{Realista en escala}: si la prevalencia esperada es 1\%, el m\'etodo va a fallar por poder estad\'istico.
+    \item \textbf{Homog\'eneo semanticamente}: todos los respondientes deben interpretarlo igual.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aleatorizaci\'on y muestra}
+  \begin{itemize}
+    \item \textbf{Simple 50/50}: est\'andar y funciona bien para $n > 400$.
+    \item \textbf{Estratificada}: si esperas heterogeneidad marcada por regi\'on o g\'enero.
+    \item \textbf{Tamaño de muestra}: para detectar prevalencia $\pi = 0.20$ con potencia 0.8 y $\alpha = 0.05$, se necesitan aproximadamente 800 por brazo, seg\'un c\'alculos de Blair e Imai.
+    \item Para prevalencias m\'as chicas ($\pi = 0.05$), la muestra requerida crece r\'apidamente a 3000+ por brazo.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Instrucciones al respondiente}
+  Un buen diseño incluye:
+  \begin{itemize}
+    \item Instrucci\'on clara: \emph{"solo me diga cu\'antas de estas afirmaciones aplican a usted; no me diga cu\'ales"}.
+    \item Un ejemplo previo con una lista trivial (\emph{"cu\'antas frutas comi\'o esta semana"}) para asegurar comprensi\'on.
+    \item Reiterar el anonimato: \emph{"nadie va a saber qu\'e opci\'on marc\'o"}.
+    \item Preguntar comprensi\'on al final del bloque.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Reporting: qu\'e va en el paper}
+  Un reporte completo de list experiment incluye:
+  \begin{itemize}
+    \item Prevalencia estimada del \'item sensible, con IC 95\%.
+    \item Comparaci\'on con la respuesta directa (si se la incluy\'o en otra parte de la encuesta).
+    \item Test de balance entre brazos.
+    \item Test de ceiling / floor.
+    \item Estimaciones por subgrupo si son de inter\'es.
+    \item Discusi\'on de comprensi\'on (tasa de items poco realistas: 0 o m\'aximo).
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Endorsement experiments}
+% ============================================================
+
+\begin{frame}{Endorsement experiments: definici\'on}
+  \begin{block}{}
+    Un \textbf{endorsement experiment} mide el apoyo a un actor sensible al comparar el efecto de mencionar (o no mencionar) su respaldo a una pol\'itica.
+  \end{block}
+  \vspace{0.5em}
+  \begin{itemize}
+    \item La muestra se divide en dos brazos.
+    \item Control: se pregunta cu\'anto apoya la persona una pol\'itica.
+    \item Tratamiento: se pregunta lo mismo, pero se menciona que el actor sensible respalda la pol\'itica.
+    \item El cambio en apoyo entre brazos indica el efecto del respaldo, que se interpreta como apoyo latente al actor.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{L\'ogica del m\'etodo}
+  \begin{itemize}
+    \item Si el actor sensible es rechazado por la mayor\'ia, mencionar su respaldo \emph{reduce} el apoyo a la pol\'itica.
+    \item Si el actor sensible es apoyado, mencionar su respaldo \emph{aumenta} el apoyo a la pol\'itica.
+    \item El signo y magnitud del efecto revela qu\'e tan atractivo es el actor para la muestra.
+    \item El respondiente nunca dice directamente si apoya al actor; su apoyo se \emph{revela} en el cambio de respuesta.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Ejemplo cl\'asico: Bullock, Imai y Shapiro (2011) en Pakist\'an}
+  \emph{Political Analysis} 19(4), 363-384.
+  \begin{itemize}
+    \item Objetivo: medir apoyo latente a organizaciones militantes en Pakist\'an, donde preguntar directamente es peligroso y tab\'u.
+    \item \textbf{Diseño}: pol\'iticas p\'ublicas neutrales (vacunaci\'on, salud, educaci\'on) presentadas con o sin el respaldo de cada grupo.
+    \item El cambio en apoyo permite inferir apoyo latente por regi\'on y por caracter\'isticas del respondiente.
+    \item Encontraron soporte mayor al reportado en encuestas directas, pero fuertemente heterog\'eneo por regi\'on.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Estimaci\'on}
+  Con outcome $Y$ = apoyo a la pol\'itica (escala 1-5):
+  \[
+    Y_i = \alpha + \tau T_i + X_i^\top \beta + \varepsilon_i
+  \]
+  \vspace{0.2em}
+  \begin{itemize}
+    \item $\tau$ es el efecto del endorsement.
+    \item Se interpreta como apoyo latente al actor.
+    \item Se puede combinar con covariables para heterogeneidad.
+    \item Bullock, Imai y Shapiro extienden a modelos jer\'arquicos con muchos actores y muchas pol\'iticas.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{List vs endorsement: cu\'ando usar cada uno}
+  \small
+  \begin{tabular}{@{}p{0.28\linewidth} p{0.32\linewidth} p{0.32\linewidth}@{}}
+    \toprule
+     & \textbf{List experiment} & \textbf{Endorsement} \\
+    \midrule
+    Qu\'e mide           & Prevalencia de una conducta                & Apoyo a un actor \\
+    Est\'imulo           & Item sensible en lista                     & Menci\'on de respaldo por el actor \\
+    Muestra requerida    & Grande (por poder bajo)                    & Moderada \\
+    Anonimato            & Muy fuerte                                 & Fuerte pero menor \\
+    Complejidad an\'alisis & Media (Blair e Imai 2012)                 & Baja (regresi\'on est\'andar) \\
+    Cuando aplica        & Conductas o actitudes                      & Apoyo a personas o grupos \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Otras aplicaciones de endorsement}
+  \begin{itemize}
+    \item Nicholson (2011) sobre efectos de endorsements partidarios en EE.UU.
+    \item Blair, Fair, Malhotra y Shapiro (2013) sobre apoyo a militantes en Pakist\'an, extendiendo Bullock-Imai-Shapiro.
+    \item Aplicable en contextos donde el actor sensible es un grupo pol\'itico, l\'ider controvertido o religi\'on.
+    \item En el Per\'u: se podr\'ia medir apoyo latente al fujimorismo, a caudillos regionales o a movimientos pol\'iticos controvertidos.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Aplicaciones latinoamericanas y peruanas}
+% ============================================================
+
+\begin{frame}{Gonzalez-Ocantos et al.\ 2012: compra de votos en Nicaragua}
+  Gonzalez-Ocantos, E., Kiewiet de Jonge, C., Mel\'endez, C., Osorio, J.\ y Nickerson, D.\ W.\ (2012). \emph{American Journal of Political Science} 56(1), 202-217.
+  \begin{itemize}
+    \item Nicaragua, elecciones 2008.
+    \item Comparan pregunta directa con list experiment sobre haber recibido dinero o regalo a cambio del voto.
+    \item Pregunta directa: 2\% dice haber recibido.
+    \item List experiment: 24\% de prevalencia estimada.
+    \item Diferencia: 22 puntos porcentuales de sesgo por deseabilidad social.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Hallazgos del paper de Gonzalez-Ocantos et al.}
+  \begin{itemize}
+    \item El sesgo es mayor en respondientes con m\'as educaci\'on.
+    \item El sesgo es mayor en \'areas urbanas.
+    \item El sesgo es mayor cuando el encuestador es de la misma comunidad.
+    \item Todo consistente con la teor\'ia de deseabilidad social: quienes tienen m\'as capital cultural son m\'as conscientes de la norma anti-clientelismo.
+    \item Es uno de los papers latinoamericanos m\'as citados en el campo.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aplicaciones peruanas potenciales}
+  Preguntas sensibles con relevancia peruana que se podr\'ian medir:
+  \begin{itemize}
+    \item Compra de votos en elecciones locales y municipales.
+    \item Pago informal para acceder a servicios p\'ublicos (coima).
+    \item Consumo de drogas ilegales por decil socioecon\'omico.
+    \item Violencia dom\'estica sub-reportada en encuestas ENDES.
+    \item Apoyo latente a movimientos anti-democr\'aticos o autoritarios.
+    \item Discriminaci\'on de empleadores por raza o apellido.
+  \end{itemize}
+  \vspace{0.4em}
+  Ninguno de estos ha sido medido sistem\'aticamente con list o endorsement en el Per\'u. Es un espacio abierto.
+\end{frame}
+
+\begin{frame}{Aplicaciones globales recientes}
+  \begin{itemize}
+    \item Kuklinski, Cobb y Gilens (1997) sobre racismo en el Sur de EE.UU.
+    \item Karlan y Zinman (2012) sobre uso de microfinanzas ilegales.
+    \item Rosenfeld, Imai y Shapiro (2016) sobre voto por candidatos anti-establishment.
+    \item Frye et al.\ (2017) sobre apoyo a la anexi\'on de Crimea en Rusia.
+    \item Larreguy y Marshall (2019) sobre pago por afiliaci\'on partidaria.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Cr\'iticas y buenas pr\'acticas}
+% ============================================================
+
+\begin{frame}{Ceiling y floor effects}
+  \begin{itemize}
+    \item \textbf{Ceiling}: si todos los \'items no sensibles aplican al respondiente, ya no hay c\'omo esconder el sensible. El respondiente puede subreportar para no delatarse.
+    \item \textbf{Floor}: si ning\'un \'item no sensible aplica, el respondiente que hizo la conducta sensible es identificable si reporta 1.
+    \item Ambos sesgan la estimaci\'on hacia abajo.
+    \item Blair e Imai proveen tests estad\'isticos para detectarlos.
+    \item Mitigaci\'on: elegir bien los \'items para evitar concentraciones en los extremos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Design effects espec\'ificos}
+  \begin{itemize}
+    \item El orden de los \'items importa: no es lo mismo poner el sensible al final o al medio.
+    \item Instrucciones ambiguas hacen que respondientes reporten \'items errados.
+    \item Contextos de encuesta importan: presencial vs online, con vs sin encuestador.
+    \item Todo requiere piloto antes de escalar.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Validaci\'on cruzada}
+  Buenas pr\'acticas:
+  \begin{itemize}
+    \item Incluir en la misma encuesta la pregunta directa (a otro brazo de la muestra).
+    \item Comparar prevalencia directa con la estimada por el list.
+    \item Diferencia grande = evidencia de sesgo social.
+    \item Diferencia chica = quiz\'as el tema no era tan sensible como se cre\'ia.
+    \item Reportar ambas siempre.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pre-registro y transparencia}
+  \begin{itemize}
+    \item Declarar antes de recolectar: \'items exactos, criterio de exclusi\'on, an\'alisis principal.
+    \item Reportar tests de balance y sensibilidad.
+    \item Publicar los cuestionarios completos con las dos versiones.
+    \item Publicar los datos anonimizados para replicaci\'on.
+    \item La transparencia es especialmente importante en temas pol\'iticamente sensibles.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Cierre}
+% ============================================================
+
+\begin{frame}{Recap de la sesi\'on}
+  \begin{enumerate}
+    \item Las \textbf{preguntas sensibles} son sistem\'aticamente subreportadas si se preguntan directamente.
+    \item Los \textbf{list experiments} miden prevalencia sin identificar respondientes individuales.
+    \item Los \textbf{endorsement experiments} miden apoyo latente a actores sensibles a trav\'es de su respaldo a pol\'iticas.
+    \item Blair e Imai (2012) es la referencia para an\'alisis moderno de list experiments.
+    \item Bullock, Imai y Shapiro (2011) es la referencia para endorsement experiments.
+    \item En Am\'erica Latina hay ejemplos importantes (Gonzalez-Ocantos et al.\ 2012) pero pocas aplicaciones peruanas.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lecturas de la semana}
+  \small
+  Obligatorias:
+  \begin{enumerate}
+    \item Blair, G.\ y Imai, K.\ (2012). Statistical analysis of list experiments. \emph{Political Analysis}, 20(1), 47-77.
+    \item Bullock, W., Imai, K.\ y Shapiro, J.\ (2011). Statistical analysis of endorsement experiments. \emph{Political Analysis}, 19(4), 363-384.
+    \item Gonzalez-Ocantos, E., Kiewiet de Jonge, C., Mel\'endez, C., Osorio, J.\ y Nickerson, D.\ W.\ (2012). Vote buying and social desirability bias. \emph{AJPS} 56(1), 202-217.
+  \end{enumerate}
+  \vspace{0.4em}
+  Empieza por Gonzalez-Ocantos (aplicaci\'on concreta latinoamericana), sigue con Blair-Imai (m\'etodo), termina con Bullock-Imai-Shapiro si tienes tiempo.
+\end{frame}
+
+\begin{frame}{Para la sesi\'on pr\'actica de hoy}
+  \textbf{Pr\'actica Dirigida 2}: an\'alisis de un list experiment.
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Vamos a cargar un dataset simulado de un list experiment.
+    \item Estimar prevalencia con la aritm\'etica b\'asica.
+    \item Estimar con covariables usando el paquete \texttt{list} y \texttt{ictreg()}.
+    \item Verificar ceiling y floor effects.
+    \item Reportar resultados en tabla.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Preguntas.
+  \vfill
+  \small \color{muted} Sesi\'on pr\'actica: PD2, an\'alisis de un list experiment.
+  \vfill
+\end{frame}
+
+\end{document}

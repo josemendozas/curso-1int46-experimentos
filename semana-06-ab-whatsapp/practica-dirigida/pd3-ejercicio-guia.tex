@@ -1,0 +1,327 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Boadilla}
+\usecolortheme{seahorse}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\definecolor{negro}{HTML}{14181D}
+\definecolor{azul}{HTML}{1E4266}
+\definecolor{gris}{HTML}{5A6472}
+\definecolor{rojo}{HTML}{8B2E1F}
+
+\setbeamercolor{title}{fg=negro}
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{azul}\bfseries,
+  commentstyle=\color{gris}\itshape,
+  breaklines=true,
+  frame=single,
+  language=R
+}
+
+\title{Practica Dirigida 3 (Ejercicio)}
+\subtitle{Diseño y analisis de un A/B test de recordatorios SMS}
+\author{Curso 1INT46. Bloque IV. Semana 6}
+\date{Jose Antonio Mendoza Sanchez, PUCP 2026-2}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+
+\begin{frame}{Como trabajar este ejercicio}
+\begin{itemize}
+  \item Abre el archivo \texttt{pd3-ejercicio.R} en RStudio.
+  \item En cada seccion vas a ver blancos marcados con \texttt{\_\_\_}.
+  \item Antes de cada blanco hay un comentario \texttt{\# HINT:} que
+    te dice que funcion R usar y con que sintaxis.
+  \item Al final de cada seccion hay un \texttt{\# CHECK:} con la
+    verificacion que debes correr.
+  \item No modifiques las lineas de \texttt{library()}, \texttt{set.seed()}
+    ni los encabezados de seccion.
+  \item Guarda el archivo como \texttt{pd3\_apellido.R} y corre todo
+    de principio a fin sin errores.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Objetivos}
+\begin{itemize}
+  \item Simular un A/B test operacional similar a Karlan et al. (2016).
+  \item Aleatorizar la exposicion a un SMS de recordatorio de ahorro.
+  \item Estimar el efecto ITT con OLS y el TOT con IV/2SLS.
+  \item Calcular el tamaño de muestra necesario para detectar efectos pequeños.
+  \item Discutir la validez interna y externa del ejercicio.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Escenario}
+Una entidad microfinanciera peruana lanza un piloto:
+
+\begin{itemize}
+  \item 2000 clientes con cuenta de ahorro programado con meta declarada.
+  \item Aleatorizamos al 50\% a recibir un SMS mensual: \emph{``Faltan X dias para tu meta''}.
+  \item El outcome es alcanzar la meta al cabo de seis meses.
+  \item Compliance imperfecto: el 15\% de los asignados no recibe el SMS (numeros cambiados, bloqueos).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Marco estadistico}
+Modelo de resultado potencial:
+\[
+  Y_i(0) = \alpha + \varepsilon_i, \quad Y_i(1) = \alpha + \tau + \varepsilon_i
+\]
+Estimador de comparacion de medias bajo aleatorizacion:
+\[
+  \hat{\tau}_{ITT} = \bar{Y}_{Z=1} - \bar{Y}_{Z=0}
+\]
+Con compliance imperfecto ($Z_i \neq D_i$):
+\[
+  \hat{\tau}_{TOT} = \frac{\hat{\tau}_{ITT}}{\hat{p}_{\text{compliance}}}
+\]
+\end{frame}
+
+
+\begin{frame}{Diseño del experimento}
+\begin{enumerate}
+  \item \textbf{Muestra:} 2000 clientes con caracteristicas observables.
+  \item \textbf{Estratos:} ciudad y experiencia bancaria.
+  \item \textbf{Aleatorizacion:} $Z_i \sim \text{Bernoulli}(0.5)$ a nivel individual.
+  \item \textbf{Intervencion:} SMS mensual de recordatorio.
+  \item \textbf{Compliance:} $P(D=1 \mid Z=1) = 0.85$; $P(D=1 \mid Z=0) = 0$.
+  \item \textbf{Outcome:} $Y_i = 1$ si el cliente alcanzo la meta a los seis meses.
+  \item \textbf{Analisis:} ITT (OLS) y TOT (IV con $Z$ como instrumento de $D$).
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}[fragile]{Paso 1: paquetes y semilla (ya hecho)}
+Estas lineas ya vienen listas en el script; no las modifiques.
+\begin{lstlisting}
+library(dplyr); library(tidyr); library(ggplot2)
+library(broom); library(knitr)
+library(sandwich); library(lmtest)
+
+set.seed(1946)
+\end{lstlisting}
+La semilla asegura que todos obtengan los mismos numeros aleatorios.
+\end{frame}
+
+
+\begin{frame}[fragile]{Tu turno 1: parametros del diseño}
+En la seccion 1 del script debes asignar valores a cuatro escalares.
+\begin{lstlisting}
+n              <- ___   # 2000
+p_control      <- ___   # 0.30
+tau_verdadero  <- ___   # 0.06
+compliance     <- ___   # 0.85
+\end{lstlisting}
+\textbf{Que esperar:} cuatro objetos numericos en el entorno. Verifica con \texttt{print(n)}, etc.
+\end{frame}
+
+
+\begin{frame}[fragile]{Tu turno 2: generar la muestra base}
+Construye el tibble \texttt{datos} con \(n\) filas y estas columnas.
+\begin{lstlisting}
+datos <- tibble(
+  cliente_id = 1:n,
+  edad       = round(rnorm(n, 38, 12)),
+  ingreso    = round(rlnorm(n, log(1500), 0.7)),
+  meta_ahorro = round(rlnorm(n, log(500), 0.6)),
+  ciudad     = sample(c("Lima","Piura","Trujillo","Arequipa"),
+                      n, replace = TRUE,
+                      prob = c(0.40, 0.20, 0.20, 0.20)),
+  experiencia_bancaria = sample(c("nueva","media","alta"),
+                                 n, replace = TRUE,
+                                 prob = c(0.35, 0.45, 0.20))
+) %>%
+  mutate(edad = pmax(18, pmin(75, edad)))
+\end{lstlisting}
+\textbf{Que esperar:} \texttt{glimpse(datos)} deberia mostrar 2000 filas y 6 columnas.
+\end{frame}
+
+
+\begin{frame}[fragile]{Tu turno 3: aleatorizar y simular compliance}
+Dentro de un \texttt{mutate}, crea \texttt{asignacion} (Bernoulli 0.5) y \texttt{recibio\_sms} (Bernoulli 0.85 solo si \texttt{asignacion == 1}).
+\begin{lstlisting}
+datos <- datos %>%
+  mutate(
+    asignacion  = sample(c(0,1), n(), replace = TRUE),
+    recibio_sms = ifelse(asignacion == 1,
+                          rbinom(n(), 1, compliance), 0)
+  )
+\end{lstlisting}
+Aqui $Z_i$ = \texttt{asignacion} y $D_i$ = \texttt{recibio\_sms}. La distincion es esencial: uno es lo que asignamos, el otro es lo que ocurrio.
+\end{frame}
+
+
+\begin{frame}[fragile]{Tu turno 4: simular el outcome}
+Construye \texttt{lp} sumando: baseline + efecto SMS + heterogeneidad + ruido.
+\begin{lstlisting}
+lp <- with(datos,
+  p_control +
+  tau_verdadero * recibio_sms +
+  0.03 * recibio_sms * (experiencia_bancaria == "nueva") -
+  0.02 * (experiencia_bancaria == "alta") +
+  rnorm(nrow(datos), 0, 0.05)
+)
+datos$logro_meta <- rbinom(n, 1, pmax(0.01, pmin(0.99, lp)))
+\end{lstlisting}
+Efecto verdadero: $\tau = 0.06$ (mas 3 pp adicionales en experiencia bancaria \emph{nueva}).
+\end{frame}
+
+
+\begin{frame}[fragile]{Tu turno 5: verificacion de la muestra}
+Cuenta las filas por cada combinacion de \texttt{asignacion} y \texttt{recibio\_sms}, y calcula la tasa de compliance en el brazo tratamiento.
+\begin{lstlisting}
+datos %>% group_by(asignacion, recibio_sms) %>%
+  summarise(n = n(), .groups = "drop")
+
+datos %>% filter(asignacion == 1) %>%
+  summarise(tasa_compliance = mean(recibio_sms))
+\end{lstlisting}
+\textbf{Que esperar:} celda (0,1) vacia, tasa de compliance cercana a 0.85.
+\end{frame}
+
+
+\begin{frame}[fragile]{Tu turno 6: estimador ITT}
+Ajusta un OLS con controles y extrae el coeficiente de \texttt{asignacion}.
+\begin{lstlisting}
+mod_itt <- lm(logro_meta ~ asignacion + edad + log(ingreso) +
+                as.factor(ciudad) +
+                as.factor(experiencia_bancaria),
+              data = datos)
+tidy(mod_itt, conf.int = TRUE) %>%
+  filter(term == "asignacion") %>%
+  kable(digits = 4)
+\end{lstlisting}
+Interpretacion: efecto promedio sobre \emph{todos los asignados}, independientemente de si recibieron el SMS.
+\end{frame}
+
+
+\begin{frame}[fragile]{Tu turno 7: estimador TOT}
+Divide el ITT entre la tasa de compliance.
+\begin{lstlisting}
+itt_hat      <- coef(mod_itt)["asignacion"]
+p_compliance <- compl$tasa_compliance
+tot_hat      <- itt_hat / p_compliance
+\end{lstlisting}
+Opcional: valida con \texttt{AER::ivreg} usando \texttt{asignacion} como instrumento de \texttt{recibio\_sms}. Bajo monotonicidad (Imbens-Angrist), el coeficiente coincide con el TOT.
+\end{frame}
+
+
+\begin{frame}[fragile]{Tu turno 8: heterogeneidad por experiencia}
+Calcula ITT por subgrupo con \texttt{pivot\_wider}.
+\begin{lstlisting}
+datos %>%
+  group_by(experiencia_bancaria, asignacion) %>%
+  summarise(logro = mean(logro_meta),
+            n = n(), .groups = "drop") %>%
+  pivot_wider(names_from = asignacion,
+              values_from = c(logro, n)) %>%
+  mutate(brecha_absoluta = logro_1 - logro_0) %>%
+  kable(digits = 3)
+\end{lstlisting}
+\textbf{Que esperar:} la brecha mas grande en el subgrupo \emph{nueva}.
+\end{frame}
+
+
+\begin{frame}[fragile]{Tu turno 9: visualizacion}
+Construye un grafico de barras con intervalos de confianza al 95\%.
+\begin{lstlisting}
+grafico <- datos %>%
+  group_by(experiencia_bancaria, asignacion) %>%
+  summarise(logro = mean(logro_meta),
+            se = sqrt(logro*(1-logro)/n()),
+            .groups = "drop") %>%
+  mutate(brazo = ifelse(asignacion == 1,
+                        "Tratamiento", "Control")) %>%
+  ggplot(aes(x = experiencia_bancaria,
+             y = logro, fill = brazo)) +
+  geom_col(position = position_dodge(0.8), width = 0.7) +
+  geom_errorbar(aes(ymin = logro - 1.96*se,
+                    ymax = logro + 1.96*se),
+                position = position_dodge(0.8), width = 0.2) +
+  scale_fill_manual(values = c("#5A6472","#1E4266")) +
+  theme_minimal()
+\end{lstlisting}
+\end{frame}
+
+
+\begin{frame}{Calculo de tamaño de muestra}
+Para detectar $\tau = 0.06$ sobre $p_0 = 0.30$ con $\alpha = 0.05$ y potencia $1-\beta = 0.80$:
+\[
+  n_{\text{por brazo}} = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot [p_0(1-p_0) + p_1(1-p_1)]}{(p_1 - p_0)^2}
+\]
+Con $p_1 = 0.36$ y $p_0 = 0.30$: $n_{\text{por brazo}} \approx 959$; total $\approx 1918$.
+
+\vspace{0.2cm}
+Con compliance del 85\%, el ITT efectivo baja a $\approx 0.051$. En la practica conviene sobredimensionar 25\% o mas.
+\end{frame}
+
+
+\begin{frame}[fragile]{Calculo en R (opcional, fuera del script)}
+\begin{lstlisting}
+power.prop.test(p1 = 0.30, p2 = 0.36,
+                sig.level = 0.05, power = 0.80)
+\end{lstlisting}
+\begin{itemize}
+  \item Devuelve el $n$ requerido por brazo.
+  \item Ajusta a la baja el $p_2$ esperado: los efectos operacionales suelen ser menores que los academicos (DellaVigna \& Linos 2022).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Heterogeneidad como interaccion}
+Alternativa formal al calculo por subgrupo:
+\[
+  Y_i = \beta_0 + \beta_1 Z_i + \beta_2 X_i + \beta_3 (Z_i \times X_i) + \varepsilon_i
+\]
+donde $X_i$ es un indicador (por ejemplo experiencia bancaria nueva). $\beta_3$ captura la diferencia en el efecto entre subgrupos.
+
+\vspace{0.3cm}
+Regla practica: no analizar mas de 3 dimensiones de heterogeneidad pre-registradas para evitar $p$-hacking.
+\end{frame}
+
+
+\begin{frame}{Discusion (10 minutos)}
+Preguntas para la discusion:
+\begin{enumerate}
+  \item ?El compliance del 85\% es realista para un piloto de SMS en Peru?
+  \item ?Que pasaria si aleatorizaramos a nivel de agencia en lugar de individual?
+  \item ?El efecto verdadero de 6 pp es plausible en base a la evidencia de Karlan et al. (2016)?
+  \item ?Como cambiaria el analisis si tuvieramos un panel de tres olas en lugar de un cross-section al final?
+  \item ?Cual es la diferencia sustantiva entre reportar ITT o TOT en un informe al banco?
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Entregable}
+Cada alumno debe entregar un archivo \texttt{pd3\_apellido.R} con:
+\begin{enumerate}
+  \item Codigo comentado que reproduzca los pasos 1 al 9.
+  \item Reporte breve (2 paginas) con:
+  \begin{itemize}
+    \item Cuadro de balance por brazo (edad, ingreso, ciudad).
+    \item ITT y TOT con intervalos de confianza al 95\%.
+    \item Heterogeneidad por experiencia bancaria.
+    \item Calculo de tamaño de muestra requerido.
+  \end{itemize}
+  \item Un parrafo de discusion: ?que reportarias al gerente y por que?
+\end{enumerate}
+\end{frame}
+
+
+\end{document}

@@ -1,0 +1,998 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Boadilla}
+\usecolortheme{seahorse}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\definecolor{negro}{HTML}{14181D}
+\definecolor{azul}{HTML}{1E4266}
+\definecolor{gris}{HTML}{5A6472}
+\definecolor{rojo}{HTML}{8B2E1F}
+
+\setbeamercolor{title}{fg=negro}
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{azul}\bfseries,
+  commentstyle=\color{gris}\itshape,
+  breaklines=true,
+  frame=single,
+  language=R
+}
+
+\title{Escalamiento mejor-peor (MaxDiff)}
+\subtitle{Teoría, diseño, estimación y casos}
+\author{Curso 1INT46. Bloque V. Semana 10}
+\date{}
+
+\begin{document}
+
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+
+% ============================================================
+\section{El problema}
+% ============================================================
+
+\begin{frame}{Una pregunta frecuente en encuestas}
+Queremos saber qué debería priorizar el gobierno regional. La forma habitual de preguntarlo:
+
+\vspace{0.3cm}
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+¿Qué tan importante es...? & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+Salud & & & & & $\times$ \\
+Educación & & & & & $\times$ \\
+Seguridad ciudadana & & & & & $\times$ \\
+Agua y desagüe & & & & & $\times$ \\
+Empleo & & & & & $\times$ \\
+Transporte & & & & $\times$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+Todo es importante. La respuesta es sincera, pero no sirve para decidir: el presupuesto obliga a elegir y la pregunta no obliga a elegir.
+\end{frame}
+
+
+\begin{frame}{Tres respondientes, tres formas de usar la escala}
+Las mismas seis prioridades, calificadas de 1 a 5:
+\begin{itemize}
+  \item Respondiente A: 5, 5, 5, 5, 5, 4.
+  \item Respondiente B: 5, 3, 4, 2, 4, 1.
+  \item Respondiente C: 3, 3, 3, 3, 3, 3.
+\end{itemize}
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item A y C casi no discriminan: sus respuestas no dicen qué preferirían si tuvieran que elegir.
+  \item El ``5'' de A y el ``5'' de B no significan lo mismo: A usa el extremo para casi todo, B lo reserva.
+  \item Al promediar, mezclamos preferencias con \textbf{estilos de respuesta}.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Estilos de respuesta}
+Patrones en el uso de la escala que no dependen del contenido de la pregunta:
+\begin{itemize}
+  \item \textbf{Aquiescencia}: tendencia a estar de acuerdo o a marcar el lado positivo.
+  \item \textbf{Respuesta extrema}: tendencia a usar los extremos de la escala.
+  \item \textbf{Respuesta media}: tendencia a quedarse en el centro.
+\end{itemize}
+
+\vspace{0.3cm}
+El problema se agrava al comparar grupos. Si los jóvenes de Lima usan la escala distinto que los adultos de Puno, una diferencia en promedios puede ser una diferencia en estilo y no en preferencias.
+\end{frame}
+
+
+\begin{frame}{Alternativas a la escala de calificación}
+\begin{itemize}
+  \item \textbf{Ranking completo}: ordenar los $K$ ítems de 1 a $K$. Obliga a discriminar, pero con más de 7 u 8 ítems la tarea es pesada y el medio del ranking es poco confiable.
+  \item \textbf{Suma constante}: repartir 100 puntos entre los ítems. Exige aritmética mental y mucho esfuerzo.
+  \item \textbf{Comparaciones de a pares}: ¿A o B? Simple, pero con 12 ítems hay 66 pares posibles.
+  \item \textbf{Mejor-peor (MaxDiff)}: mostrar pocos ítems a la vez y pedir solo el mejor y el peor.
+\end{itemize}
+
+\vspace{0.3cm}
+MaxDiff conserva la ventaja del ranking (obliga a elegir) con una tarea corta y repetible.
+\end{frame}
+
+
+% ============================================================
+\section{Qué es MaxDiff}
+% ============================================================
+
+\begin{frame}{La tarea}
+Se muestra un subconjunto de ítems y se pide marcar el más y el menos importante.
+
+\vspace{0.3cm}
+\begin{center}
+\small
+\begin{tabular}{ccc}
+\toprule
+Más importante & Prioridad & Menos importante \\
+\midrule
+$\bigcirc$ & Salud & $\bigcirc$ \\
+$\bigcirc$ & Seguridad ciudadana & $\bigcirc$ \\
+$\bigcirc$ & Agua y desagüe & $\bigcirc$ \\
+$\bigcirc$ & Transporte & $\bigcirc$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+La tarea se repite varias veces con distintas combinaciones de ítems. Cada persona responde, por ejemplo, 9 tareas de 4 ítems sobre una lista de 12.
+\end{frame}
+
+
+\begin{frame}{Cuánta información da una sola respuesta}
+Si en la tarea anterior alguien marca Salud como más importante y Transporte como menos importante, sabemos que:
+\begin{itemize}
+  \item Salud $>$ Seguridad, Salud $>$ Agua, Salud $>$ Transporte.
+  \item Seguridad $>$ Transporte, Agua $>$ Transporte.
+\end{itemize}
+
+\vspace{0.2cm}
+Con 4 ítems hay 6 comparaciones de a pares posibles. Una sola respuesta mejor-peor revela 5 de las 6. Solo queda sin resolver Seguridad frente a Agua.
+
+\vspace{0.3cm}
+Con $k$ ítems, el mejor le gana a los otros $k-1$ y el peor pierde con los $k-2$ restantes: se revelan $2k-3$ pares. Con 3 ítems son 3 de 3 (el orden completo); con 5 ítems, 7 de 10. Por eso los diseños usan entre 3 y 5 ítems por tarea.
+\end{frame}
+
+
+\begin{frame}{Origen: una pregunta de política pública}
+Finn \& Louviere (1992, \textit{Journal of Public Policy \& Marketing}) presentan el método con una aplicación a un problema de gobierno:
+\begin{itemize}
+  \item Las encuestas mostraban mucha preocupación ciudadana por la seguridad de los alimentos.
+  \item Pero saber que la gente está preocupada no dice qué acciones del Estado verían como solución.
+  \item El estudio usa el formato mejor-peor para identificar qué acciones de un organismo público los ciudadanos consideraban más apropiadas.
+\end{itemize}
+
+\vspace{0.3cm}
+La formalización estadística llega después, con Marley \& Louviere (2005).
+\end{frame}
+
+
+\begin{frame}{Tres casos de mejor-peor}
+Louviere, Flynn \& Marley (2015) distinguen tres formatos:
+\begin{itemize}
+  \item \textbf{Caso 1 (objetos)}: los ítems son objetos, temas o atributos sueltos. Se elige el más y el menos importante. Es MaxDiff en sentido estricto y es el que vemos esta semana.
+  \item \textbf{Caso 2 (perfil)}: se muestra un solo perfil con varios atributos (por ejemplo, un plan de salud) y se elige su mejor y su peor característica.
+  \item \textbf{Caso 3 (varios perfiles)}: se muestran varios perfiles completos y se elige el mejor y el peor. Es un experimento de elección como el del Bloque 6, con una pregunta extra.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Teoría}
+% ============================================================
+
+\begin{frame}{Lo que ya vimos en la clase 1}
+En la clase 1 presentamos el modelo de utilidad aleatoria de McFadden:
+\[
+  U_{nj} = V_{nj} + \varepsilon_{nj}
+\]
+\begin{itemize}
+  \item $V_{nj}$: la parte de la utilidad que el investigador puede modelar.
+  \item $\varepsilon_{nj}$: todo lo que no observa.
+  \item La persona $n$ elige la alternativa de mayor utilidad total.
+\end{itemize}
+
+\vspace{0.2cm}
+Si $\varepsilon$ sigue una distribución Gumbel (valor extremo tipo I), la probabilidad de elegir $j$ entre $J$ alternativas es el logit condicional:
+\[
+  P_n(j) = \frac{\exp(V_{nj})}{\sum_{l=1}^{J} \exp(V_{nl})}
+\]
+MaxDiff aplica esta misma idea a ítems en lugar de bienes.
+\end{frame}
+
+
+\begin{frame}{Utilidad de cada ítem}
+Cada ítem $i$ de la lista tiene una utilidad (o importancia) latente para la persona $n$:
+\[
+  U_{ni} = \mu_i + \varepsilon_{ni}
+\]
+\begin{itemize}
+  \item $\mu_i$: la importancia promedio del ítem $i$. Es lo que queremos estimar.
+  \item $\varepsilon_{ni}$: variación no observada (cómo se sintió ese día, cómo leyó el ítem).
+\end{itemize}
+
+\vspace{0.2cm}
+La diferencia con la clase 1 está en la parte observada:
+\begin{itemize}
+  \item \textbf{Clase 1}: la utilidad de una alternativa es función de sus atributos, $V_{nj} = \beta_1 x_{j1} + \beta_2 x_{j2} + \dots$, más el componente no observado.
+  \item \textbf{MaxDiff}: cada ítem tiene su propia utilidad, su componente observado $\mu_i$ más su componente no observado $\varepsilon_{ni}$. El ítem no se descompone en atributos: es la alternativa misma.
+\end{itemize}
+Con 12 ítems estimamos 12 importancias (11 libres, como veremos).
+\end{frame}
+
+
+\begin{frame}{La elección del mejor}
+Si la persona elige como mejor al ítem de mayor utilidad, la probabilidad de que $i$ sea el mejor dentro de la tarea $C$ es un logit:
+\[
+  P(\text{mejor} = i \mid C) = \frac{\exp(\mu_i)}{\sum_{l \in C} \exp(\mu_l)}
+\]
+
+\vspace{0.2cm}
+Ejemplo con 4 ítems y $\mu = (1.0,\ 0.5,\ 0,\ -1.5)$ para A, B, C, D:
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & A & B & C & D \\
+\midrule
+$P(\text{mejor})$ & 0.486 & 0.295 & 0.179 & 0.040 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Cálculo: $e^{1} = 2.72$, $e^{0.5} = 1.65$, $e^{0} = 1$, $e^{-1.5} = 0.22$; suman 5.59. Para A: $2.72 / 5.59 = 0.486$.
+
+\vspace{0.1cm}
+A no siempre gana: la parte aleatoria hace que B o C también sean elegidos a veces. Por eso necesitamos muchas tareas y muchas personas.
+\end{frame}
+
+
+\begin{frame}{La elección del peor}
+El peor es el ítem de menor utilidad. Elegir el de menor utilidad equivale a elegir el de mayor $-U$. Si se supone que ese error también es Gumbel, la probabilidad es un logit con el signo cambiado:
+\[
+  P(\text{peor} = i \mid C) = \frac{\exp(-\mu_i)}{\sum_{l \in C} \exp(-\mu_l)}
+\]
+
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & A & B & C & D \\
+\midrule
+$P(\text{peor})$ & 0.057 & 0.094 & 0.155 & 0.694 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Cálculo para D: $e^{1.5} = 4.48$ sobre $e^{-1} + e^{-0.5} + e^{0} + e^{1.5} = 6.45$, da 0.694.
+
+\vspace{0.1cm}
+El mismo parámetro $\mu_i$ explica las dos elecciones. Por eso el mejor y el peor se pueden combinar en una sola estimación.
+\end{frame}
+
+
+\begin{frame}{El modelo maxdiff: el par más distante}
+Marley \& Louviere (2005) formalizan una regla simple: entre todos los pares posibles $(i, j)$ de la tarea, la persona elige el par con la mayor diferencia de utilidad. Si el error de cada par sigue una Gumbel:
+\[
+  P(\text{mejor} = b,\ \text{peor} = w \mid C) = \frac{\exp(\mu_b - \mu_w)}{\sum_{i \in C} \sum_{j \in C,\, j \neq i} \exp(\mu_i - \mu_j)}
+\]
+
+\begin{itemize}
+  \item Con 4 ítems hay $4 \times 3 = 12$ pares ordenados posibles.
+  \item En el ejemplo, el par (A mejor, D peor) tiene $e^{1 - (-1.5)} = e^{2.5} = 12.18$. La suma de $e^{\mu_i - \mu_j}$ en los 12 pares es 32.09, así que su probabilidad es $12.18 / 32.09 = 0.38$. El par (B, D) tiene 0.23 y el par al revés (D mejor, A peor), 0.003.
+  \item De ahí el nombre: \emph{maximum difference}.
+\end{itemize}
+
+\vspace{0.1cm}
+Los $\mu$ del ejemplo son inventados, para ver qué implica el modelo. En un estudio real no se conocen: esta misma ecuación es la que se usa para estimarlos (sección Estimación).
+\end{frame}
+
+
+\begin{frame}{Solo importan las diferencias entre los $\mu$}
+Las probabilidades dependen solo de diferencias $\mu_i - \mu_j$. Si sumamos la misma constante a todos los $\mu$, nada cambia. Por eso se fija una normalización:
+\[
+  \sum_{i=1}^{K} \mu_i = 0
+  \qquad \text{o bien} \qquad
+  \mu_{\text{ref}} = 0
+\]
+
+\vspace{0.2cm}
+Consecuencias:
+\begin{itemize}
+  \item Con $K$ ítems se estiman $K-1$ parámetros libres.
+  \item Ejemplo: $(1.0,\ 0.5,\ 0,\ -1.5)$ suma cero. Si se fija A como referencia, queda $(0,\ -0.5,\ -1.0,\ -2.5)$: las diferencias y las probabilidades son las mismas.
+  \item Un $\mu_i$ negativo no significa que el ítem ``no importa''. Con suma cero, importa menos que el promedio de la lista; con referencia, importa menos que el ítem de referencia.
+  \item MaxDiff mide importancia \textbf{relativa a la lista}. Si cambia la lista, cambian los valores.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Cómo leer una diferencia de utilidades}
+Dentro de una misma pantalla, las probabilidades de elegir A y B como mejor tienen el mismo denominador $S$. Al dividirlas, $S$ se cancela:
+\[
+  \frac{P(A)}{P(B)} = \frac{e^{\mu_A} / S}{e^{\mu_B} / S} = e^{\mu_A - \mu_B}
+\]
+
+\begin{itemize}
+  \item En el ejemplo: $0.486 / 0.295 = e^{1 - 0.5} = e^{0.5} = 1.65$. A es elegido 1.65 veces lo que B, es decir, un 65\% más.
+  \item Regla para leer resultados: una diferencia de 1 equivale a 2.7 veces; una de 2, a 7.4 veces.
+  \item Error a evitar: dividir las utilidades. $\mu_A / \mu_B = 1 / 0.5 = 2$ no significa ``el doble de importante'', porque depende de dónde está el cero: con D como referencia, son 2.5 y 2.0. Lo que se interpreta es la resta de los $\mu$, nunca su división.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{De utilidades a porcentajes de preferencia}
+Para comunicar resultados, las utilidades se transforman en probabilidades de elección:
+\[
+  s_i = \frac{\exp(\hat{\mu}_i)}{\sum_{j=1}^{K} \exp(\hat{\mu}_j)}
+  \qquad\qquad
+  \text{preferencia}_i = 100 \cdot s_i
+\]
+
+\begin{itemize}
+  \item $s_i$: probabilidad de que $i$ sea elegido como mejor si se mostrara la lista completa. Está entre 0 y 1, y las $s_i$ suman 1.
+  \item $100 \cdot s_i$: lo mismo en porcentaje. Los $K$ ítems suman 100, y un ítem promedio tiene $100 / K$.
+\end{itemize}
+
+\vspace{0.2cm}
+En el ejemplo (A, B, C, D): $100 \times 0.486 = 48.6$, y luego 29.5, 17.9 y 4.0, que suman 100. Si se mostraran los cuatro, el 48.6\% elegiría A como el más importante. En esta escala sí tiene sentido hablar de ``el doble''. El cociente entre dos ítems es el mismo de la slide anterior: $48.6 / 29.5 = 1.65 = e^{0.5}$.
+\end{frame}
+
+
+% ============================================================
+\section{Diseño}
+% ============================================================
+
+\begin{frame}{Qué ítems incluir}
+La lista de ítems es la decisión más importante del estudio. Si un ítem relevante no está, ningún modelo lo recupera.
+\begin{itemize}
+  \item \textbf{Cobertura}: todas las dimensiones del dominio deben estar representadas.
+  \item \textbf{Exclusividad}: ítems que no se superpongan. Si hay tres ítems sobre salario, esa dimensión queda sobrerrepresentada.
+  \item \textbf{Especificidad}: ``atención en menos de 15 minutos'' en lugar de ``buen servicio''.
+  \item \textbf{Mismo nivel}: no mezclar metas generales (``bienestar'') con medios concretos (``un hospital nuevo'').
+  \item \textbf{Redacción pareja}: largo y tono parecidos, sin ítems que suenen obviamente mejores.
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{De dónde salen los ítems}
+\begin{itemize}
+  \item \textbf{Literatura y estudios previos} sobre el tema.
+  \item \textbf{Entrevistas o grupos focales} con la población objetivo, para usar sus palabras y no las del investigador.
+  \item \textbf{Fuentes administrativas}: por ejemplo, los motivos de reclamo más frecuentes en un servicio público.
+  \item \textbf{Prueba cognitiva}: pedir a 5 a 10 personas que piensen en voz alta mientras responden. Revela ítems ambiguos o que se entienden de dos maneras.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Cuántos ítems por tarea y cuántas tareas}
+Tres números definen el diseño:
+\begin{itemize}
+  \item $K$: ítems en la lista.
+  \item $k$: ítems por tarea. Lo habitual es 4 o 5.
+  \item $r$: veces que cada ítem aparece ante cada persona. La recomendación usual es 3 (Orme 2005, citado en Chrzan \& Peitz 2019), para poder estimar preferencias individuales.
+\end{itemize}
+
+El número de tareas por persona sale de esos tres. Cada persona ve $r \cdot K$ apariciones de ítems, y cada tarea tiene espacio para $k$:
+\[
+  T = \frac{r \cdot K}{k}
+\]
+
+Con $K = 12$, $k = 4$ y $r = 3$: $T = 9$ tareas. Con $K = 30$, $k = 5$ y $r = 3$: $T = 18$, ya cerca del límite de cansancio.
+\end{frame}
+
+
+\begin{frame}{Balance del diseño}
+El diseño decide qué ítems aparecen juntos en cada tarea. Un buen diseño busca:
+\begin{itemize}
+  \item \textbf{Balance de frecuencia}: cada ítem aparece el mismo número de veces.
+  \item \textbf{Balance de pares}: cada par de ítems aparece junto el mismo número de veces.
+  \item \textbf{Balance de posición}: cada ítem aparece arriba, al medio y abajo con la misma frecuencia.
+\end{itemize}
+
+\vspace{0.3cm}
+¿Por qué importa? Si Salud aparece siempre junto a ítems débiles, gana más veces como ``mejor'' sin ser más importante. El balance evita que el diseño contamine la medición.
+\end{frame}
+
+
+\begin{frame}{El diseño ideal: bloques incompletos balanceados (BIBD)}
+Un BIBD cumple balance de frecuencia y de pares a la vez. Se describe con cinco números:
+\begin{itemize}
+  \item $v$ ítems, $b$ bloques (tareas), $k$ ítems por bloque.
+  \item $r$ apariciones de cada ítem, $\lambda$ apariciones de cada par.
+\end{itemize}
+Deben cumplir:
+\[
+  b \cdot k = v \cdot r \qquad\qquad \lambda (v - 1) = r (k - 1)
+\]
+\begin{itemize}
+  \item La primera cuenta los espacios: $b$ tareas de $k$ ítems son $v$ ítems que aparecen $r$ veces cada uno.
+  \item La segunda mira un ítem: aparece en $r$ tareas con $k-1$ compañeros cada vez, y debe juntarse $\lambda$ veces con cada uno de los otros $v-1$.
+\end{itemize}
+
+\vspace{0.2cm}
+Ejemplo: $v = 13$, $k = 4$, $r = 4$. Entonces $b = 13 \cdot 4 / 4 = 13$ y $\lambda = 4 \cdot 3 / 12 = 1$: trece tareas de cuatro ítems en las que cada par aparece junto exactamente una vez.
+\end{frame}
+
+
+\begin{frame}{Cuando el BIBD no alcanza}
+Con $v = 12$ y $k = 4$, la segunda condición exige $11\lambda = 3r$. Como 11 no divide a 3, $r$ tiene que ser múltiplo de 11: el menor caso es $r = 11$, $\lambda = 3$ y $b = 12 \cdot 11 / 4 = 33$ tareas. Demasiadas para una persona.
+
+\vspace{0.3cm}
+En la práctica:
+\begin{itemize}
+  \item Se usan \textbf{diseños casi balanceados}, generados por algoritmo, que garantizan balance de frecuencia y se acercan al de pares.
+  \item Se reparten \textbf{versiones} distintas del diseño entre respondientes, para que en el agregado todos los pares aparezcan.
+  \item En R, el paquete \texttt{support.BWS} genera diseños a partir de BIBD; Sawtooth y Qualtrics los generan automáticamente.
+  \item En la PD4 y en la app del experimento: se barajan los 12 ítems y se cortan en 3 tareas de 4, tres veces (9 tareas). Cada ítem aparece 3 veces, nunca dos en la misma tarea. Cada persona recibe barajadas distintas: en el agregado aparecen todos los pares.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{La pantalla}
+\begin{itemize}
+  \item Una tarea por pantalla, sin necesidad de desplazarse.
+  \item Etiquetas claras y fijas: ``más importante'' a un lado, ``menos importante'' al otro.
+  \item Orden de los ítems aleatorio dentro de cada tarea.
+  \item Orden de las tareas aleatorio entre personas.
+  \item No permitir marcar el mismo ítem como mejor y peor.
+  \item Indicar el avance (``Tarea 3 de 9'').
+  \item Instrucción con un ejemplo antes de empezar.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Estimación}
+% ============================================================
+
+\begin{frame}{Los datos}
+Cada tarea se guarda como una fila: quién respondió, qué ítems vio, cuál marcó como mejor y cuál como peor, y cuánto demoró.
+
+\vspace{0.2cm}
+\begin{center}
+\scriptsize
+\begin{tabular}{cclllllc}
+\toprule
+persona & tarea & ítem 1 & ítem 2 & ítem 3 & ítem 4 & mejor / peor & segundos \\
+\midrule
+1 & 1 & Salud & Seguridad & Agua & Transporte & Salud / Transporte & 12 \\
+1 & 2 & Educación & Empleo & Vivienda & Cultura & Educación / Cultura & 9 \\
+$\vdots$ & $\vdots$ & & & & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+Es el formato del Google Sheet del experimento en vivo y de la base de la PD4. Con 300 personas y 9 tareas son 2700 filas.
+
+\vspace{0.2cm}
+La PD4 es la base simulada de esta clase: 300 personas ordenan 12 áreas de gasto de un gobierno regional. Como es simulada, conocemos las importancias verdaderas. Sus resultados aparecen en las slides que siguen.
+\end{frame}
+
+
+\begin{frame}{Primer estimador: contar}
+Para cada ítem $i$ se cuentan:
+\begin{itemize}
+  \item $B_i$: veces que fue elegido como mejor.
+  \item $W_i$: veces que fue elegido como peor.
+  \item $n_i$: veces que apareció.
+\end{itemize}
+
+\vspace{0.2cm}
+Y se calcula el puntaje mejor-menos-peor, normalizado por las veces que apareció:
+\[
+  \text{BW}_i = \frac{B_i - W_i}{n_i}
+\]
+
+\begin{itemize}
+  \item Va de $-1$ (siempre el peor) a $+1$ (siempre el mejor).
+  \item Normalizar por $n_i$ es indispensable si los ítems no aparecieron el mismo número de veces.
+  \item No es solo un atajo: Marley \& Louviere (2005) muestran que los conteos mejor-menos-peor son estadísticos suficientes del logit condicional (Louviere et al.\ 2013). Es decir, el modelo usa las respuestas solo a través de $B_i - W_i$: dos bases con el mismo diseño y los mismos conteos dan las mismas estimaciones.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Una variante: la raíz de mejores sobre peores}
+Louviere et al.\ (2013) proponen también, para datos agregados de toda la muestra:
+\[
+  \sqrt{B_i / W_i}
+\]
+\begin{itemize}
+  \item Es una escala de razón: un ítem con 4 vale el doble que uno con 2.
+  \item Su logaritmo aproxima la utilidad del ítem en la escala del logit condicional. Intuición: $B_i$ crece con $e^{\mu_i}$ y $W_i$ con $e^{-\mu_i}$, así que $B_i / W_i$ crece con $e^{2\mu_i}$ y la raíz con $e^{\mu_i}$. En el ejemplo de la siguiente slide, Salud: $\ln 4.69 = 1.55$.
+  \item Solo se usa en datos agregados: con una persona, $W_i$ suele ser 0.
+\end{itemize}
+
+\vspace{0.2cm}
+Los mismos autores advierten que los puntajes individuales son poco precisos: con pocas tareas por persona, los ítems del medio no se distinguen.
+\end{frame}
+
+
+\begin{frame}{Ejemplo de conteo}
+Datos ilustrativos: 100 personas, 3 tareas cada una (300 tareas), 6 prioridades, tareas de 3 ítems. Son 900 apariciones: cada ítem visto 150 veces.
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Prioridad & $B_i$ & $W_i$ & $B_i - W_i$ & $\text{BW}_i$ & $\sqrt{B_i/W_i}$ \\
+\midrule
+Salud & 110 & 5 & 105 & 0.70 & 4.69 \\
+Educación & 80 & 15 & 65 & 0.43 & 2.31 \\
+Seguridad ciudadana & 60 & 30 & 30 & 0.20 & 1.41 \\
+Agua y desagüe & 30 & 50 & $-20$ & $-0.13$ & 0.77 \\
+Empleo & 15 & 80 & $-65$ & $-0.43$ & 0.43 \\
+Transporte & 5 & 120 & $-115$ & $-0.77$ & 0.20 \\
+\midrule
+Total & 300 & 300 & 0 & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+Hubo 300 tareas, así que hay 300 ``mejores'' y 300 ``peores''. Las diferencias siempre suman cero.
+\end{frame}
+
+
+\begin{frame}{Qué hace bien y qué no hace el conteo}
+Ventajas:
+\begin{itemize}
+  \item Se calcula en una hoja de cálculo y se explica en una oración.
+  \item Con un diseño balanceado, suele ordenar los ítems igual que el modelo.
+  \item Sirve como verificación del modelo: si el conteo y el modelo ordenan distinto, hay un problema en los datos o en el código.
+\end{itemize}
+
+\vspace{0.2cm}
+Limitaciones:
+\begin{itemize}
+  \item No da errores estándar: no sabemos si 0.43 (Educación) y 0.20 (Seguridad) son realmente distintos.
+  \item No corrige por los ítems con los que compitió cada uno cuando el diseño no está balanceado.
+  \item No permite agregar variables de la persona ni modelar diferencias entre grupos.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Cómo se estiman los $\mu$}
+\begin{enumerate}
+  \item \textbf{Datos}: en cada pantalla $C_{nt}$ (persona $n$, tarea $t$) se observa el par elegido $(b_{nt}, w_{nt})$.
+  \item \textbf{Probabilidad de cada respuesta}: con la ecuación del modelo maxdiff se escribe $P(b_{nt}, w_{nt} \mid C_{nt})$ en función de los $\mu$ desconocidos. Los $\mu$ son los mismos para todas las personas.
+  \item \textbf{Verosimilitud}: se multiplican esas probabilidades sobre todas las pantallas de todas las personas,
+  \[
+    L(\mu) = \prod_{n=1}^{N} \prod_{t=1}^{T} P(b_{nt}, w_{nt} \mid C_{nt})
+  \]
+  \item \textbf{Maximizar}: se buscan los $\mu$ que hacen $L(\mu)$ lo más grande posible, con uno fijado en 0. Esos son los $\mu$ estimados.
+\end{enumerate}
+
+\vspace{0.1cm}
+La probabilidad de los pares no es el resultado: es la herramienta para llegar a los $\mu$. El ranking final sale de ordenar los $\mu$ estimados.
+\end{frame}
+
+
+\begin{frame}{Un ejemplo con 3 ítems}
+Tres ítems (A, B, C), todos en cada pantalla, 10 respuestas: (A, C) 5 veces, (B, C) 2, (A, B) 2 y (C, A) 1.
+
+\vspace{0.2cm}
+Se prueban distintos $\mu$ y se calcula $\ln L$ (más cerca de 0 es mejor):
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+$\mu = (\mu_A, \mu_B, \mu_C)$ & $P(A,C)$ & $P(B,C)$ & $P(A,B)$ & $P(C,A)$ & $\ln L$ \\
+\midrule
+$(0,\ 0,\ 0)$ & 0.167 & 0.167 & 0.167 & 0.167 & $-17.9$ \\
+$(1,\ 0,\ -1)$ & 0.539 & 0.198 & 0.198 & 0.010 & $-14.2$ \\
+$(2,\ 0,\ -2)$ & 0.784 & 0.106 & 0.106 & 0.0003 & $-18.4$ \\
+$(0.76,\ 0,\ -0.76)$ & 0.457 & 0.214 & 0.214 & 0.022 & $\mathbf{-13.9}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.1cm}
+$\ln L = 5 \ln P(A,C) + 2 \ln P(B,C) + 2 \ln P(A,B) + 1 \ln P(C,A)$. El máximo está en $\mu = (0.76,\ 0,\ -0.76)$: son los $\mu$ estimados, y el ranking es A $>$ B $>$ C. El programa hace esta búsqueda automáticamente.
+\end{frame}
+
+
+\begin{frame}{Segundo estimador: logit condicional}
+Estimamos directamente el modelo maxdiff. Cada tarea se convierte en una elección entre los $k(k-1)$ pares ordenados posibles; el par elegido es (mejor, peor).
+
+\vspace{0.2cm}
+Cada par $(i, j)$ se describe con un vector de $K$ variables:
+\[
+  x_{ij,\ell} =
+  \begin{cases}
+    +1 & \text{si } \ell = i \ \text{(el ítem elegido como mejor)} \\
+    -1 & \text{si } \ell = j \ \text{(el ítem elegido como peor)} \\
+    \phantom{+}0 & \text{en otro caso}
+  \end{cases}
+\]
+Así, la utilidad del par es $\sum_\ell \mu_\ell \, x_{ij,\ell} = \mu_i - \mu_j$, exactamente el numerador del modelo maxdiff. Es el mismo logit condicional de la clase 1, con los pares como alternativas.
+\end{frame}
+
+
+\begin{frame}{Los pares de una tarea}
+Tarea con Salud (S), Seguridad (G), Agua (A) y Transporte (T). La persona eligió S como mejor y T como peor.
+
+\vspace{0.1cm}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{ccrrrrc}
+\toprule
+par (mejor, peor) & tarea & $x_S$ & $x_G$ & $x_A$ & $x_T$ & elegido \\
+\midrule
+(S, G) & 1 & $+1$ & $-1$ & 0 & 0 & 0 \\
+(S, A) & 1 & $+1$ & 0 & $-1$ & 0 & 0 \\
+\textbf{(S, T)} & 1 & $+1$ & 0 & 0 & $-1$ & \textbf{1} \\
+(G, S) & 1 & $-1$ & $+1$ & 0 & 0 & 0 \\
+(G, A) & 1 & 0 & $+1$ & $-1$ & 0 & 0 \\
+(G, T) & 1 & 0 & $+1$ & 0 & $-1$ & 0 \\
+(A, S) & 1 & $-1$ & 0 & $+1$ & 0 & 0 \\
+(A, G) & 1 & 0 & $-1$ & $+1$ & 0 & 0 \\
+(A, T) & 1 & 0 & 0 & $+1$ & $-1$ & 0 \\
+(T, S) & 1 & $-1$ & 0 & 0 & $+1$ & 0 \\
+(T, G) & 1 & 0 & $-1$ & 0 & $+1$ & 0 \\
+(T, A) & 1 & 0 & 0 & $-1$ & $+1$ & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.1cm}
+Son $4 \times 3 = 12$ pares, porque el orden importa: (S, T) no es lo mismo que (T, S). \texttt{elegido} vale 1 solo en el par que la persona marcó completo, S como mejor \emph{y} T como peor. Con 100 personas y 9 tareas son 10\,800 filas.
+\end{frame}
+
+
+\begin{frame}[fragile]{Estimación en R}
+\begin{lstlisting}
+library(survival)
+
+# datos_pares: una fila por par (i, j) de cada tarea
+# elegido: 1 si el par es (mejor, peor), 0 si no
+# tarea_id: identifica cada tarea de cada persona
+# x2 ... xK: codificacion +1 / -1 / 0; el item 1 queda como referencia
+# (aqui con K = 6; en la PD4, K = 12 y van de x2 a x12)
+
+fit <- clogit(elegido ~ x2 + x3 + x4 + x5 + x6 + strata(tarea_id),
+              data = datos_pares)
+summary(fit)
+\end{lstlisting}
+
+\begin{itemize}
+  \item La base de pares se arma con la función \texttt{armar\_pares()} del script de la PD4.
+  \item \texttt{strata(tarea\_id)}: cada tarea es un conjunto de elección distinto.
+  \item Hay un $x$ menos que ítems: el ítem de referencia tiene $\mu = 0$ y cada coeficiente es la diferencia frente a él.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{La salida de \texttt{summary(fit)}}
+Primeras filas en la PD4 (referencia: Salud; x2 Educación, x3 Seguridad, x4 Agua):
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+ & \texttt{coef} & \texttt{exp(coef)} & \texttt{se(coef)} & \texttt{z} & \texttt{Pr(>|z|)} \\
+\midrule
+x2 & $-0.303$ & 0.738 & 0.076 & $-4.01$ & 0.000 \\
+x3 & $-0.200$ & 0.819 & 0.076 & $-2.63$ & 0.009 \\
+x4 & $-0.592$ & 0.553 & 0.076 & $-7.78$ & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item \texttt{coef}: $\hat{\mu}_i - \hat{\mu}_{\text{Salud}}$. Educación está 0.30 por debajo de Salud.
+  \item \texttt{exp(coef)}: el cociente de la slide ``Cómo leer una diferencia''. Educación es elegida 0.74 veces lo que Salud (Salud, $1 / 0.738 = 1.35$ veces más).
+  \item \texttt{z} y \texttt{Pr(>|z|)}: prueban si el ítem es distinto de la referencia, no si es distinto de cero en algún sentido absoluto.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{De la referencia a la suma cero}
+Para reportar, se pasa a la normalización de suma cero: se resta a cada $\hat{\mu}$ el promedio de todos, incluido el 0 de la referencia.
+\[
+  \hat{\mu}^{c} = M \hat{\mu}, \qquad M = I - \tfrac{1}{K}\mathbf{1}\mathbf{1}'
+\]
+
+\begin{itemize}
+  \item Los errores estándar también cambian. No sirven los de \texttt{summary(fit)}: se calculan con $M V M'$, donde $V$ es \texttt{vcov(fit)} con una fila y una columna de ceros para la referencia.
+  \item Es lo que hace la función \texttt{resultados\_md()} del script de la PD4.
+  \item Ahora la referencia ya no es Salud sino el promedio de la lista: un $\hat{\mu}^{c}$ con un IC que no incluye el 0 es un ítem distinto del promedio.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Leer la salida}
+Con los coeficientes estimados se reporta, para cada ítem:
+\begin{itemize}
+  \item $\hat{\mu}_i$ centrado (suma cero) y su intervalo de confianza al 95\%.
+  \item El porcentaje de preferencia ($100 \cdot s_i$).
+  \item El puntaje de conteo $\text{BW}_i$, como verificación.
+\end{itemize}
+
+\vspace{0.3cm}
+Para saber si dos ítems son distintos no basta con mirar el orden: se compara la diferencia con su error estándar,
+\[
+  z = \frac{\hat{\mu}_i - \hat{\mu}_j}{\sqrt{\text{Var}(\hat{\mu}_i) + \text{Var}(\hat{\mu}_j) - 2\,\text{Cov}(\hat{\mu}_i, \hat{\mu}_j)}}
+\]
+Si $|z| > 1.96$, los dos ítems son distintos al 5\%. Varianzas y covarianza salen de \texttt{vcov(fit)}. En la PD4, Seguridad frente a Educación: diferencia 0.10, $z = 1.38$, $p = 0.17$. Están 2.º y 3.º, pero no se distinguen. Es frecuente que los ítems vecinos de la lista no se distingan entre sí.
+\end{frame}
+
+
+\begin{frame}{Resultados de la PD4}
+\begin{center}
+\scriptsize
+\begin{tabular}{lrcrr}
+\toprule
+Prioridad & $\hat{\mu}^{c}$ & IC 95\% & Preferencia (\%) & $\text{BW}_i$ \\
+\midrule
+Salud & 0.84 & [0.74; 0.94] & 16.7 & 0.39 \\
+Seguridad ciudadana & 0.64 & [0.54; 0.74] & 13.7 & 0.30 \\
+Educación & 0.54 & [0.44; 0.64] & 12.3 & 0.25 \\
+Lucha contra la corrupción & 0.43 & [0.33; 0.53] & 11.1 & 0.21 \\
+Agua y desagüe & 0.25 & [0.15; 0.35] & 9.2 & 0.12 \\
+Empleo & 0.16 & [0.06; 0.26] & 8.5 & 0.08 \\
+Vivienda & $-0.04$ & [$-0.14$; 0.06] & 6.9 & $-0.03$ \\
+Transporte público & $-0.25$ & [$-0.35$; $-0.15$] & 5.6 & $-0.12$ \\
+Medio ambiente & $-0.35$ & [$-0.45$; $-0.25$] & 5.1 & $-0.17$ \\
+Programas sociales & $-0.43$ & [$-0.53$; $-0.33$] & 4.7 & $-0.21$ \\
+Conectividad digital & $-0.65$ & [$-0.75$; $-0.55$] & 3.8 & $-0.31$ \\
+Cultura y deporte & $-1.14$ & [$-1.25$; $-1.03$] & 2.3 & $-0.52$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.1cm}
+\small
+$K = 12$, $k = 4$, $T = 9$, $N = 256$ tras la limpieza; diseño casi balanceado. Salud es elegida $e^{0.84 - 0.25} = 1.8$ veces lo que Agua ($16.7 / 9.2 = 1.8$). Un ítem promedio tiene $100 / 12 = 8.3$. Vivienda no se distingue del promedio (su IC incluye el 0). El conteo ordena igual que el modelo.
+\end{frame}
+
+
+\begin{frame}{¿Dos ítems son distintos? No basta con mirar los intervalos}
+Que dos intervalos se toquen no significa que los ítems sean iguales. En la PD4:
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Comparación & Intervalos 95\% & $z$ de la diferencia & ¿Distintos? \\
+\midrule
+Salud vs Seguridad & [0.74; 0.94] y [0.54; 0.74] & 2.63 & Sí ($p = 0.009$) \\
+Corrupción vs Agua & [0.33; 0.53] y [0.15; 0.35] & 2.47 & Sí ($p = 0.013$) \\
+Seguridad vs Educación & [0.54; 0.74] y [0.44; 0.64] & 1.38 & No ($p = 0.17$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Si los intervalos no se tocan, los ítems son distintos. Si se tocan, no se puede concluir nada: hay que hacer la prueba de la diferencia (el $z$ de la slide ``Leer la salida'').
+  \item La prueba usa la covarianza entre los dos $\hat{\mu}$; mirar los intervalos por separado la ignora.
+  \item Los intervalos de la tabla sirven para otra cosa: comparar cada ítem con el promedio de la lista (el 0).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Cómo mostrar los resultados}
+\begin{itemize}
+  \item Barras horizontales ordenadas de mayor a menor, con intervalos de confianza.
+  \item Porcentaje de preferencia, con una línea de referencia en $100 / K$ (el ítem promedio).
+  \item Nombre completo de cada ítem, tal como lo vio el respondiente.
+  \item Junto al gráfico: $K$, $k$, $T$, $N$ y el tipo de diseño.
+\end{itemize}
+
+\vspace{0.3cm}
+Evitar gráficos de radar o de torta: no permiten comparar magnitudes con precisión.
+\end{frame}
+
+
+% ============================================================
+\section{Calidad de los datos}
+% ============================================================
+
+\begin{frame}{Decidir a quién se excluye}
+En toda encuesta en línea hay respuestas que no reflejan preferencias: personas que marcan al azar, que avanzan sin leer, que abandonan o que envían dos veces.
+
+\vspace{0.2cm}
+Tres reglas:
+\begin{enumerate}
+  \item Los criterios se fijan \textbf{antes} de ver los resultados, idealmente en el plan de análisis.
+  \item Se reporta cuántas personas excluye cada criterio.
+  \item Se muestran los resultados con y sin exclusiones. Si las conclusiones cambian, hay que decirlo.
+\end{enumerate}
+
+\vspace{0.2cm}
+Excluir de menos deja ruido; excluir de más también sesga, porque puede sacar a quienes simplemente piensan distinto.
+
+\vspace{0.2cm}
+Los criterios C1 a C4 se aplican antes de estimar. El C5 necesita el modelo estimado.
+\end{frame}
+
+
+\begin{frame}{Criterios que no necesitan un modelo}
+\begin{itemize}
+  \item \textbf{C1. Duplicados}: la misma persona y tarea registradas dos veces (recarga, doble clic). Se conserva el primer registro.
+  \item \textbf{C2. Incompletos}: menos tareas que las del diseño. Sin todas las tareas se pierde el balance por persona.
+  \item \textbf{C3. Velocidad}: mediana de tiempo por tarea por debajo de lo que toma leer los ítems. En la PD4, 3 segundos para cuatro ítems.
+  \item \textbf{C4. Patrón de posición}: la misma posición en pantalla como mejor en todas las tareas y la misma como peor. Es responder por ubicación, no por contenido.
+\end{itemize}
+
+\vspace{0.2cm}
+Cada umbral debe justificarse con el diseño concreto: el tiempo mínimo depende del largo de los ítems y del número por tarea.
+\end{frame}
+
+
+\begin{frame}{Criterio basado en el modelo: el ajuste individual (RLH)}
+Con el modelo estimado, se calcula para cada persona la probabilidad que el modelo asignaba a lo que eligió en cada tarea, y su media geométrica:
+\[
+  \text{RLH}_n = \Big( \prod_{t=1}^{T} \hat{P}(b_{nt}, w_{nt}) \Big)^{1/T}
+\]
+\begin{itemize}
+  \item Es el promedio de las probabilidades, pero multiplicando: una tarea con probabilidad muy baja lo hunde.
+  \item Con 4 ítems hay 12 pares posibles: quien responde al azar tiene un RLH cercano a $1/12 \approx 0.083$. Un modelo que acierta siempre daría 1.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{RLH: un ejemplo y el umbral}
+Probabilidad que el modelo de la PD4 daba a lo elegido en las 9 tareas:
+\begin{itemize}
+  \item Persona válida: 0.04, 0.08, 0.08, 0.09, 0.20, 0.14, 0.13, 0.11, 0.11. RLH = 0.100.
+  \item Persona que respondió al azar: 0.03, 0.04, 0.05, 0.01, 0.07, 0.06, 0.03, 0.01, 0.08. RLH = 0.036.
+\end{itemize}
+
+\vspace{0.1cm}
+¿Dónde poner el corte? Se simula (Orme 2019):
+\begin{enumerate}
+  \item 1000 personas que marcan al azar, con el mismo diseño ($k = 4$, $T = 9$).
+  \item Se calcula su RLH con el modelo estimado.
+  \item \textbf{Umbral conservador}: la mediana de esos RLH (0.065). Excluye a quien ajusta peor que un respondiente al azar típico: 17 personas en la PD4.
+  \item \textbf{Umbral estricto}: el percentil 95 (0.097). Excluye a quien no se distingue de casi ningún respondiente al azar: 94 personas.
+\end{enumerate}
+
+\vspace{0.1cm}
+Con un modelo agregado (una sola $\mu$ para todos), una persona válida típica apenas supera el umbral estricto (mediana 0.11 frente a 0.097): quien piensa distinto al promedio ajusta mal sin responder al azar. Por eso aquí se usa el umbral conservador. El estricto es adecuado con estimaciones individuales (semana 11).
+\end{frame}
+
+
+\begin{frame}{Qué pasa al limpiar: la simulación de la PD4}
+300 personas simuladas: 84\% válidas y el resto al azar, demasiado rápidas o por posición; además hay incompletas y envíos duplicados. Comparamos lo estimado con las utilidades verdaderas.
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Base & Correlación de orden & Pendiente \\
+\midrule
+Cruda (sin duplicados) & 0.99 & 0.70 \\
+Limpia C1--C4 & 0.99 & 0.75 \\
+Limpia C1--C5, umbral conservador & 0.99 & 0.84 \\
+Limpia C1--C5, umbral estricto & 1.00 & 1.11 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\small
+Correlación de orden (Spearman): si el ranking estimado coincide con el verdadero. Pendiente: de la regresión de $\hat{\mu}$ sobre el $\mu$ verdadero; 1 significa que las distancias se recuperan bien.
+\begin{itemize}
+  \item El orden casi no cambia. Las magnitudes, sí: quien responde al azar reparte mejores y peores entre todos los ítems por igual y achica todas las diferencias hacia cero (pendiente $< 1$). Las diferencias entre personas también las achican en un modelo agregado: por eso ni la base limpia llega a 1.
+  \item El umbral estricto saca también a personas válidas que discrepan del promedio y exagera las diferencias (pendiente $> 1$).
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Casos}
+% ============================================================
+
+\begin{frame}{Prioridades de gasto: lo que pide la gente y lo que dice el presupuesto}
+Yemeke et al.\ (2020, \textit{PLoS ONE}): 432 personas del distrito de Mukono, Uganda, ordenan 16 sectores del presupuesto nacional (16 tareas de 4).
+\begin{itemize}
+  \item Estimación con conteo mejor-menos-peor y logit condicional.
+  \item Salud es el primer sector: el 82\% la elige como el más importante.
+  \item En el presupuesto real 2017--2018, salud ocupa el sexto lugar, con el 6.4\%.
+  \item Obras y transporte, educación, seguridad y justicia reciben más presupuesto del que su lugar en las preferencias sugeriría.
+\end{itemize}
+
+\vspace{0.2cm}
+Es el mismo tipo de pregunta que el ejemplo de esta clase, aplicado a un presupuesto real.
+\end{frame}
+
+
+\begin{frame}{Salud en Lima: cómo diagnosticar tuberculosis}
+Yuen et al.\ (2023, \textit{Public Health Action}): 150 adultos que empezaban tratamiento por tuberculosis pulmonar en Carabayllo, Lima.
+\begin{itemize}
+  \item 9 estrategias para ofrecer el diagnóstico, en 12 tareas de 3 ítems (BIBD: cada estrategia aparece 4 veces).
+  \item Puntaje: $(B - W)$ dividido entre las apariciones, de $-1$ a $+1$.
+  \item Las preferidas: una unidad móvil integrada, atención acelerada en el centro de salud y tamizaje en casa.
+  \item El 80\% prefería claramente al menos una de esas tres.
+\end{itemize}
+
+\vspace{0.2cm}
+El resultado orienta cómo organizar un servicio público según lo que valoran sus usuarios.
+\end{frame}
+
+
+\begin{frame}{Comparar países sin el problema de la escala}
+Auger, Devinney \& Louviere (2007, \textit{Journal of Business Ethics}): más de 600 personas en Alemania, España, Turquía, Estados Unidos, India y Corea.
+\begin{itemize}
+  \item Ordenan temas éticos de los productos (por ejemplo, empaques reciclados) y temas sociales generales (por ejemplo, derechos humanos).
+  \item Hay algunas diferencias entre países, pero los autores destacan las similitudes.
+  \item La variación entre individuos pesa más que el país y que las variables demográficas.
+\end{itemize}
+
+\vspace{0.2cm}
+Con escalas de calificación esta comparación sería dudosa: cada país usa la escala a su manera. Con MaxDiff, cada persona solo dice qué es más y qué es menos importante.
+\end{frame}
+
+
+% ============================================================
+\section{Cuándo usarlo}
+% ============================================================
+
+\begin{frame}{MaxDiff frente a otros métodos}
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Método & Discrimina & Comparable entre personas & Esfuerzo \\
+\midrule
+Escala de 1 a 5 & Poco & Poco & Bajo \\
+Ranking completo & Mucho & Sí & Alto si $K > 8$ \\
+Suma constante & Bastante & Sí & Muy alto \\
+MaxDiff & Mucho & Sí & Medio \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Cuándo no usar MaxDiff}
+\begin{itemize}
+  \item Cuando hay 5 ítems o menos: un ranking directo es más simple.
+  \item Cuando los ítems no son comparables entre sí (mezclan dimensiones distintas).
+  \item Cuando interesa la importancia absoluta (``¿esto le importa o no?''). MaxDiff solo ordena dentro de la lista.
+  \item Cuando la decisión real combina atributos (precio y calidad juntos): ahí corresponde un experimento de elección (Bloque 6).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Errores comunes}
+\begin{itemize}
+  \item Leer las utilidades como cocientes (``el doble de importante'').
+  \item Comparar valores entre estudios con listas distintas.
+  \item Reportar solo el ranking, sin magnitudes ni intervalos.
+  \item No normalizar el conteo cuando los ítems aparecieron distinto número de veces.
+  \item Una lista con ítems superpuestos o de distinto nivel.
+  \item Demasiadas tareas: las últimas respuestas se vuelven mecánicas.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Experimento en vivo}
+% ============================================================
+
+\begin{frame}{Experimento en vivo: ¿qué valoras en un trabajo al egresar?}
+12 características de un trabajo, 9 tareas de 4 ítems (cada característica aparece 3 veces) y una pregunta final: cuáles son imprescindibles. Esa pregunta sirve la próxima semana para anclar la escala: saber cuáles importan en sentido absoluto, no solo cuáles están arriba de la lista.
+
+\vspace{0.3cm}
+\begin{center}
+\small\texttt{https://surveylvl.shinyapps.io/experimento-vivo-1int46-s10/}
+\end{center}
+
+\vspace{0.3cm}
+\begin{itemize}
+  \item Respuestas anónimas.
+  \item Con estos datos aplicaremos la limpieza, el conteo y el logit condicional, y las extensiones del método.
+\end{itemize}
+\end{frame}
+
+
+\end{document}

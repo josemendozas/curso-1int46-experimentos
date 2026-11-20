@@ -1,0 +1,258 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Boadilla}
+\usecolortheme{seahorse}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\definecolor{negro}{HTML}{14181D}
+\definecolor{azul}{HTML}{1E4266}
+\definecolor{gris}{HTML}{5A6472}
+\definecolor{rojo}{HTML}{8B2E1F}
+
+\setbeamercolor{title}{fg=negro}
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{azul}\bfseries,
+  commentstyle=\color{gris}\itshape,
+  breaklines=true,
+  frame=single,
+  language=R
+}
+
+\title{Practica Dirigida 3}
+\subtitle{Diseño y analisis de un A/B test de recordatorios SMS}
+\author{Curso 1INT46. Bloque IV. Semana 6}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+
+\begin{frame}{Objetivos}
+\begin{itemize}
+  \item Analizar un A/B test operacional similar a Karlan et al. (2016) sobre una base ya cargada.
+  \item Estimar el efecto ITT con OLS y el TOT con IV/2SLS.
+  \item Analizar heterogeneidad por experiencia bancaria.
+  \item Calcular el tamaño de muestra necesario para detectar efectos pequeños.
+  \item Discutir la validez interna y externa del ejercicio.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Escenario}
+Una entidad microfinanciera peruana lanza un piloto:
+
+\begin{itemize}
+  \item 10\,000 clientes con cuenta de ahorro programado con meta declarada.
+  \item Aleatorizamos al 50\% a recibir un SMS mensual: \emph{``Faltan X dias para tu meta''}.
+  \item El outcome es alcanzar la meta al cabo de seis meses.
+  \item Compliance imperfecto: el 15\% de los asignados no recibe el SMS (numeros cambiados, bloqueos).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Base de datos}
+La base ya viene lista en \texttt{datos\_pd3.csv} (mismo directorio de la PD).
+
+\vspace{0.3cm}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Columna} & \textbf{Descripcion} \\
+\midrule
+\texttt{cliente\_id} & Identificador unico \\
+\texttt{edad, ingreso} & Covariables demograficas \\
+\texttt{ciudad} & Lima / Piura / Trujillo / Arequipa \\
+\texttt{experiencia\_bancaria} & nueva / media / alta \\
+\texttt{asignacion} ($Z$) & 0 = control, 1 = brazo tratamiento \\
+\texttt{recibio\_sms} ($D$) & 0 = no lo recibio, 1 = si lo recibio \\
+\texttt{logro\_meta} ($Y$) & 0 = no alcanzo meta, 1 = si \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3cm}
+El script \texttt{generar-datos.R} deja transparente como se construyo la base (efecto verdadero $\tau = 0.06$, con $+3$ pp adicional en experiencia bancaria nueva).
+\end{frame}
+
+
+\begin{frame}{Marco estadistico}
+Modelo de resultado potencial:
+\[
+  Y_i(0) = \alpha + \varepsilon_i, \quad Y_i(1) = \alpha + \tau + \varepsilon_i
+\]
+Comparacion de medias bajo aleatorizacion:
+\[
+  \hat{\tau}_{ITT} = \bar{Y}_{Z=1} - \bar{Y}_{Z=0}
+\]
+Con compliance imperfecto (asignacion $Z_i$ $\neq$ recepcion $D_i$):
+\[
+  \hat{\tau}_{TOT} = \frac{\hat{\tau}_{ITT}}{\hat{p}_{\text{compliance}}}
+\]
+o equivalentemente por IV/2SLS con $Z$ como instrumento de $D$.
+\end{frame}
+
+
+\begin{frame}[fragile]{Paso 1: cargar paquetes y datos}
+\begin{lstlisting}
+library(dplyr); library(tidyr); library(readr)
+library(broom); library(knitr); library(AER); library(ggplot2)
+
+set.seed(1946)
+
+datos <- read_csv("datos_pd3.csv", show_col_types = FALSE)
+glimpse(datos)
+\end{lstlisting}
+\end{frame}
+
+
+\begin{frame}[fragile]{Paso 2: balance por brazo}
+\begin{lstlisting}
+# Compliance en brazo tratamiento
+p_compliance <- datos %>%
+  filter(asignacion == 1) %>%
+  summarise(tasa = mean(recibio_sms)) %>%
+  pull(tasa)
+
+# Balance de covariables
+datos %>%
+  group_by(asignacion) %>%
+  summarise(n = n(),
+            edad_prom = mean(edad),
+            ingreso_prom = mean(ingreso),
+            pct_lima = mean(ciudad == "Lima"),
+            pct_nueva = mean(experiencia_bancaria == "nueva"))
+\end{lstlisting}
+\end{frame}
+
+
+\begin{frame}[fragile]{Paso 3: estimador ITT}
+\begin{lstlisting}
+mod_itt <- lm(logro_meta ~ asignacion + edad + log(ingreso) +
+                as.factor(ciudad) +
+                as.factor(experiencia_bancaria),
+              data = datos)
+tidy(mod_itt, conf.int = TRUE) %>%
+  filter(term == "asignacion")
+\end{lstlisting}
+Interpretacion: efecto promedio sobre \emph{todos los asignados}, independientemente de si recibieron el SMS.
+\end{frame}
+
+
+\begin{frame}[fragile]{Paso 4: estimador TOT (dos vias)}
+\textbf{Metodo Bloom (division simple):}
+\begin{lstlisting}
+itt_hat <- coef(mod_itt)["asignacion"]
+tot_bloom <- itt_hat / p_compliance
+\end{lstlisting}
+
+\vspace{0.2em}
+\textbf{Metodo IV/2SLS explicito:}
+\begin{lstlisting}
+mod_tot <- ivreg(logro_meta ~ recibio_sms + edad + log(ingreso) +
+                   as.factor(ciudad) +
+                   as.factor(experiencia_bancaria) |
+                   asignacion + edad + log(ingreso) +
+                   as.factor(ciudad) +
+                   as.factor(experiencia_bancaria),
+                 data = datos)
+tidy(mod_tot, conf.int = TRUE) %>% filter(term == "recibio_sms")
+\end{lstlisting}
+Interpretacion: efecto sobre los \emph{compliers}. Bajo monotonicidad de Imbens-Angrist, ambos metodos coinciden.
+\end{frame}
+
+
+\begin{frame}{Calculo de tamaño de muestra}
+Para detectar $\tau = 0.06$ sobre $p_0 = 0.30$ con $\alpha = 0.05$ y potencia $1-\beta = 0.80$:
+\[
+  n_{\text{por brazo}} = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot [p_0(1-p_0) + p_1(1-p_1)]}{(p_1 - p_0)^2}
+\]
+Con $p_1 = 0.36$, $p_0 = 0.30$:
+\[
+  n_{\text{por brazo}} \approx \frac{(1.96 + 0.84)^2 \cdot (0.21 + 0.2304)}{0.06^2} \approx 959
+\]
+Total $\approx 1918$ bajo compliance perfecto. Con compliance 85\%, el efecto ITT se reduce a $\approx 0.051$ y el $n$ requerido sube.
+\end{frame}
+
+
+\begin{frame}[fragile]{Calculo en R}
+\begin{lstlisting}
+power.prop.test(p1 = 0.30, p2 = 0.36,
+                sig.level = 0.05, power = 0.80)
+
+# Con compliance 85%, el efecto ITT baja
+power.prop.test(p1 = 0.30, p2 = 0.30 + 0.06 * p_compliance,
+                sig.level = 0.05, power = 0.80)
+\end{lstlisting}
+\begin{itemize}
+  \item Los efectos operacionales son menores que los academicos (DellaVigna \& Linos 2022).
+  \item Ajusta el $p_2$ esperado hacia abajo para tener margen.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Heterogeneidad}
+Estimamos por subgrupo con interaccion:
+\[
+  Y_i = \beta_0 + \beta_1 Z_i + \beta_2 X_i + \beta_3 (Z_i \times X_i) + \varepsilon_i
+\]
+donde $X_i$ es un indicador (por ejemplo experiencia bancaria nueva). $\beta_3$ captura la diferencia en el efecto entre subgrupos.
+
+\vspace{0.3cm}
+Regla practica: no analizar mas de 3 dimensiones de heterogeneidad pre-registradas para evitar $p$-hacking.
+\end{frame}
+
+
+\begin{frame}{Discusion (10 minutos)}
+Preguntas para la discusion:
+\begin{enumerate}
+  \item ?El compliance del 85\% es realista para un piloto de SMS en Peru?
+  \item ?Que pasaria si aleatorizaramos a nivel de agencia en lugar de individual?
+  \item ?El efecto verdadero de 6 pp es plausible en base a la evidencia de Karlan et al. (2016)?
+  \item ?Como cambiaria el analisis si tuvieramos un panel de tres olas en lugar de un cross-section al final?
+  \item ?Cual es la diferencia sustantiva entre reportar ITT o TOT en un informe al banco?
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Del script a la infraestructura real}
+La base \texttt{datos\_pd3.csv} viene precocinada, pero en un piloto real los datos los generas vos con el paquete de scripts en \texttt{sistema-ab-sms/}:
+
+\begin{itemize}
+  \item \texttt{02\_aleatorizar.R}: produce \texttt{base\_asignada.csv}.
+  \item \texttt{03\_enviar\_whatsapp.R}: llama Twilio o Meta Cloud API, produce \texttt{envios\_log.csv} (con $D$ real).
+  \item \texttt{04\_recopilar\_outcomes.R}: descarga outcomes.
+  \item \texttt{05\_analizar.R}: hace exactamente el analisis de esta PD.
+\end{itemize}
+
+\vspace{0.3em}
+Ver \texttt{sistema-ab-sms/README.md} para el paso a paso completo (setup Twilio Sandbox para clase, Meta Cloud API para TG1 con chip peruano, Twilio SMS para TG1 con presupuesto).
+\end{frame}
+
+
+\begin{frame}{Entregable}
+Cada alumno debe entregar un archivo \texttt{pd3\_apellido.R} con:
+\begin{enumerate}
+  \item Codigo comentado que reproduzca los pasos 1 al 4.
+  \item Reporte breve (2 paginas) con:
+  \begin{itemize}
+    \item Cuadro de balance por brazo (edad, ingreso, ciudad).
+    \item ITT y TOT con intervalos de confianza al 95\%.
+    \item Heterogeneidad por experiencia bancaria.
+    \item Calculo de tamaño de muestra requerido.
+  \end{itemize}
+  \item Un parrafo de discusion: ?que reportarias al gerente y por que?
+\end{enumerate}
+\end{frame}
+
+
+\end{document}

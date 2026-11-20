@@ -1,0 +1,419 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 2 - Ejercicio Information Provision
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=none,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keywordstyle=\color{acento}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{destaque},
+  language=R,
+  extendedchars=false
+}
+
+% ============================================================
+\title{Ejercicio \, Information Provision}
+\subtitle{Simulaci\'on de un experimento de provisi\'on de informaci\'on}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Bloque II \, Semana 3 \, sesi\'on pr\'actica}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+% ============================================================
+\section{C\'omo usar este ejercicio}
+% ============================================================
+
+\begin{frame}[fragile]{Instrucciones generales}
+  \begin{itemize}
+    \item Abre el archivo \texttt{ejercicio-info-provision.R} en RStudio.
+    \item El script conserva las mismas secciones que la versi\'on completa, pero varias l\'ineas est\'an reemplazadas por \verb|___| (tres guiones bajos).
+    \item Antes de cada blanco encontrar\'as un comentario \texttt{\# HINT:} que te dice qu\'e se espera y qu\'e funci\'on de R usar.
+    \item Al final de cada secci\'on hay un comentario \texttt{\# CHECK:} con lo que deber\'ias observar si lo hiciste bien.
+    \item Trabaja en parejas o de manera individual. Si te trabas m\'as de 5 minutos en un mismo blanco, avisa al docente.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Formato de los blancos}
+  Cada blanco se ve as\'i:
+  \begin{lstlisting}
+# HINT: aleatorizacion 0/1 con probabilidad 0.5.
+# Usa sample(c(0, 1), n(), replace = TRUE).
+tratamiento = ___
+  \end{lstlisting}
+  \vspace{0.4em}
+  Reemplaza el \verb|___| por el c\'odigo indicado. En este ejemplo la respuesta correcta ser\'ia \verb|sample(c(0, 1), n(), replace = TRUE)|.
+\end{frame}
+
+% ============================================================
+\section{Objetivo y contexto}
+% ============================================================
+
+\begin{frame}{Objetivo del ejercicio}
+  Al terminar los blancos vas a haber:
+  \begin{itemize}
+    \item Simulado un prior heterog\'eneo sobre pobreza.
+    \item Aleatorizado el suministro de la cifra oficial del INEI.
+    \item Estimado la actualizaci\'on de creencias (belief updating).
+    \item Estimado el ITT sobre una actitud de pol\'itica.
+    \item Estimado el efecto via cambio en la creencia con 2SLS.
+    \item Analizado heterogeneidad seg\'un distancia al valor oficial.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contexto: creencias sobre pobreza en el Per\'u}
+  Vas a simular un experimento estilo Haaland-Roth-Wohlfart (2023).
+  \vspace{0.5em}
+  \begin{block}{Pregunta de investigaci\'on}
+    \textquestiondown Cambian las personas sus creencias sobre la tasa de pobreza cuando reciben la cifra oficial del INEI? \textquestiondown Ese cambio se traduce en mayor apoyo a pol\'iticas redistributivas?
+  \end{block}
+  \vspace{0.4em}
+  \begin{block}{Hip\'otesis (H1)}
+    Quienes reciben la cifra oficial (29,0\%) actualizar\'an su creencia hacia ese valor. La magnitud de la actualizaci\'on ser\'a mayor entre quienes ten\'ian un prior m\'as alejado del valor oficial.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Par\'ametros del dise\~no}
+  \begin{itemize}
+    \item \textbf{Tama\~no de muestra}: $n = 800$.
+    \item \textbf{Valor oficial (INEI)}: $29{,}0\%$.
+    \item \textbf{Peso del prior en el posterior tratado}: $w = 0{,}5$.
+    \item \textbf{Efecto marginal creencia $\to$ pol\'itica}: $\beta = 0{,}03$.
+    \item \textbf{Ruido posterior}: $\sigma_b = 5$ puntos.
+    \item \textbf{Ruido policy}: $\sigma_p = 0{,}8$ puntos Likert.
+  \end{itemize}
+  \vspace{0.4em}
+  Como conocemos los par\'ametros, podemos medir qu\'e tan bien recupera el m\'etodo.
+\end{frame}
+
+% ============================================================
+\section{Paso 1: par\'ametros y prior}
+% ============================================================
+
+\begin{frame}[fragile]{Tu turno: fijar par\'ametros}
+  Secci\'on 1 del script, seis blancos:
+  \begin{lstlisting}
+n             <- ___
+valor_oficial <- ___
+w             <- ___
+beta_policy   <- ___
+sigma_belief  <- ___
+sigma_policy  <- ___
+  \end{lstlisting}
+  \vspace{0.3em}
+  \begin{itemize}
+    \item \textbf{Valores}: 800, 29, 0.5, 0.03, 5, 0.8 en ese orden.
+    \item \textbf{Sintaxis}: operador \verb|<-|.
+    \item \textbf{Output esperado}: cada nombre devuelve el valor al ejecutarlo en la consola.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Tu turno: simular el prior}
+  Secci\'on 2:
+  \begin{lstlisting}
+datos <- tibble(
+  id        = ___,
+  edad      = ___,
+  prior_raw = ___
+) %>%
+  mutate(
+    edad  = ___,
+    prior = ___
+  )
+  \end{lstlisting}
+  \vspace{0.3em}
+  \begin{itemize}
+    \item \verb|id|: \verb|1:n|.
+    \item \verb|edad|: \verb|round(rnorm(n, 40, 12))|.
+    \item \verb|prior_raw|: \verb|rnorm(n, 40, 20)|.
+    \item Truncar edad al rango 18-80 con \verb|pmax|/\verb|pmin|.
+    \item Truncar prior al rango 0-100 con \verb|pmax(0, pmin(100, prior_raw))|.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Qu\'e verificar}
+  \begin{itemize}
+    \item \texttt{summary(datos\$prior)} entre 0 y 100.
+    \item \texttt{mean(datos\$prior)} cerca de 40.
+    \item El histograma debe mostrar campana centrada cerca de 40 con cola visible en ambos extremos por la truncaci\'on.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Paso 2: aleatorizaci\'on y posterior}
+% ============================================================
+
+\begin{frame}[fragile]{Tu turno: aleatorizar y etiquetar}
+  Secci\'on 3:
+  \begin{lstlisting}
+datos <- datos %>%
+  mutate(
+    tratamiento = ___,
+    brazo       = ___
+  )
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{tratamiento}: \verb|sample(c(0, 1), n(), replace = TRUE)|.
+    \item \textbf{brazo}: \verb|if_else(tratamiento == 1, "Info INEI", "Control")|.
+    \item \textbf{Output esperado}: aproximadamente 400 en cada brazo.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Tu turno: simular el posterior}
+  Secci\'on 4:
+  \begin{lstlisting}
+datos <- datos %>%
+  mutate(
+    posterior_raw = ___,
+    posterior     = ___
+  )
+  \end{lstlisting}
+  \vspace{0.3em}
+  \begin{itemize}
+    \item Control: \verb|prior + rnorm(n(), 0, sigma_belief)|.
+    \item Tratamiento: \verb|w * prior + (1 - w) * valor_oficial + rnorm(n(), 0, sigma_belief)|.
+    \item Usa \verb|if_else(tratamiento == 1, formula_trat, formula_control)|.
+    \item Truncar \verb|posterior_raw| al rango 0-100.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Qu\'e verificar}
+  En el resumen agrupado por brazo debes ver:
+  \begin{itemize}
+    \item Control: \verb|posterior_m| cercano al \verb|prior_m| (aprox 40).
+    \item Info INEI: \verb|posterior_m| entre \verb|prior_m| y el valor oficial (aprox 33-36 con $w = 0{,}5$).
+    \item Ambas desviaciones alrededor de \verb|sigma_belief = 5|, m\'as la variabilidad del prior en el brazo tratado.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Paso 3: policy outcome}
+% ============================================================
+
+\begin{frame}[fragile]{Tu turno: simular la actitud de pol\'itica}
+  Secci\'on 5:
+  \begin{lstlisting}
+datos <- datos %>%
+  mutate(
+    policy_raw = ___,
+    policy     = ___
+  )
+  \end{lstlisting}
+  \vspace{0.3em}
+  \begin{itemize}
+    \item \verb|policy_raw|: \verb|4 + beta_policy * posterior + rnorm(n(), 0, sigma_policy)|.
+    \item \verb|policy|: \verb|pmax(1, pmin(7, round(policy_raw)))|.
+    \item \textbf{Output esperado}: diferencia por brazo peque\~na y negativa (el brazo Info tiene un posterior promedio m\'as bajo, y \verb|policy| sigue al posterior).
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Paso 4: belief updating (primera etapa)}
+% ============================================================
+
+\begin{frame}[fragile]{Tu turno: primera etapa}
+  Secci\'on 6:
+  \begin{lstlisting}
+modelo_belief <- ___
+
+tidy(modelo_belief, conf.int = TRUE) %>%
+  kable(digits = 3)
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{Modelo}: \verb|lm(posterior ~ tratamiento * prior, data = datos)|.
+    \item Expande a \verb|tratamiento + prior + tratamiento:prior|.
+    \item \textbf{Output esperado}: \verb|tratamiento| $\approx 14{,}5$ y \verb|tratamiento:prior| $\approx -0{,}5$.
+    \item Interpretaci\'on: el brazo tratado baja su posterior en promedio, y esa reducci\'on es mayor cuando el prior era m\'as alto.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Paso 5: ITT y 2SLS}
+% ============================================================
+
+\begin{frame}[fragile]{Tu turno: ITT sobre policy}
+  Secci\'on 7:
+  \begin{lstlisting}
+modelo_itt <- ___
+
+tidy(modelo_itt, conf.int = TRUE) %>%
+  filter(___) %>%
+  kable(digits = 3)
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{Modelo}: \verb|lm(policy ~ tratamiento, data = datos)|.
+    \item \textbf{Filtro}: \verb|term == "tratamiento"|.
+    \item \textbf{Output esperado}: coeficiente peque\~no y negativo (aprox $-0{,}15$). La $p$ puede ser marginal con $n = 800$; el efecto ITT en information provision suele ser modesto.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Tu turno: 2SLS (efecto via creencia)}
+  Secci\'on 8:
+  \begin{lstlisting}
+modelo_iv <- ___
+
+tidy(modelo_iv, conf.int = TRUE) %>%
+  filter(___) %>%
+  kable(digits = 4)
+  \end{lstlisting}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{Modelo}: \verb!ivreg(policy ~ posterior | tratamiento, data = datos)!.
+    \item \textbf{Filtro}: \verb|term == "posterior"|.
+    \item \textbf{Output esperado}: coeficiente de \verb|posterior| cerca de \verb|beta_policy = 0.03|. IC 95\% debe cubrir el valor verdadero.
+    \item El instrumento es \verb|tratamiento|; \verb|ivreg| corre autom\'aticamente la primera etapa.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Paso 6: heterogeneidad y gr\'afico}
+% ============================================================
+
+\begin{frame}[fragile]{Tu turno: heterogeneidad por distancia}
+  Secci\'on 9:
+  \begin{lstlisting}
+datos <- datos %>%
+  mutate(
+    distancia = ___,
+    gap       = ___,
+    alta_dist = ___
+  )
+
+modelo_het <- ___
+  \end{lstlisting}
+  \vspace{0.3em}
+  \begin{itemize}
+    \item \verb|distancia|: \verb|abs(prior - valor_oficial)|.
+    \item \verb|gap|: \verb|posterior - prior|.
+    \item \verb|alta_dist|: \verb|as.integer(distancia > 15)|.
+    \item \textbf{Modelo}: \verb|lm(gap ~ tratamiento * alta_dist, data = datos)|.
+    \item \textbf{Output esperado}: interacci\'on \verb|tratamiento:alta_dist| negativa grande ($-7$ a $-10$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Tu turno: gr\'afico de belief updating}
+  Secci\'on 10:
+  \begin{lstlisting}
+grafico <- ggplot(datos,
+    aes(x = ___, y = ___, color = ___)) +
+  geom_abline(...) +
+  geom_hline(yintercept = ___, ...) +
+  geom_point(alpha = ___, size = 1.6) +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = ___) +
+  labs(...)
+  \end{lstlisting}
+  \vspace{0.3em}
+  \begin{itemize}
+    \item \verb|aes|: \verb|x = prior|, \verb|y = posterior|, \verb|color = brazo|.
+    \item \verb|yintercept = valor_oficial|, \verb|alpha = 0.5|.
+    \item Colores: \verb|c("#5A6472", "#1E4266")|.
+    \item T\'itulo: \verb|"Belief updating por brazo"|.
+    \item Ejes: \verb|"Prior (%)"|, \verb|"Posterior (%)"|.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{C\'omo saber si terminaste bien}
+  Deber\'ias tener:
+  \begin{itemize}
+    \item Primera etapa con coeficiente \verb|tratamiento| positivo grande y \verb|tratamiento:prior| negativo.
+    \item ITT peque\~no con signo consistente con el modelo generador.
+    \item 2SLS con coeficiente de \verb|posterior| cerca de 0.03.
+    \item Heterogeneidad significativa por distancia al valor oficial.
+    \item Gr\'afico con nube de puntos donde el brazo Info INEI se aplana hacia la horizontal en 29.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Extensiones y cierre}
+% ============================================================
+
+\begin{frame}{Ejercicios opcionales (en casa)}
+  \begin{enumerate}
+    \item Cambiar $w$ a 0,2 (m\'as peso a la se\~nal informativa). El shift promedio deber\'ia crecer.
+    \item Subir $\sigma_p$ a 2 y ver c\'omo se pierde poder en el IV.
+    \item Incluir edad como covariable en la regresi\'on ITT y verificar que el coeficiente no cambia (aleatorizaci\'on).
+    \item Reemplazar el prior por una distribuci\'on bimodal y ver c\'omo cambia el patr\'on de actualizaci\'on.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Entrega}
+  \begin{itemize}
+    \item Guarda tu script completado como \texttt{ejercicio-info-provision-tu\_apellido.R}.
+    \item Al final de la sesi\'on el docente va a mostrar la versi\'on completa para que compares.
+    \item El script te sirve como plantilla si eliges information provision en el proyecto grupal.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Preguntas.
+  \vfill
+  \small \color{muted} Guarda tu script; te servir\'a para el proyecto grupal.
+  \vfill
+\end{frame}
+
+\end{document}

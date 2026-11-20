@@ -1,0 +1,676 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 2 - Slides de teoria - Semana 2
+% Split-ballot y framing
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{tikz}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+% ============================================================
+\title{Split-ballot y framing}
+\subtitle{Bloque II \, Semana 2 \, Experimentos de encuesta simples}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Facultad de Ciencias Sociales PUCP}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+% ============================================================
+\section{Recap y encuadre}
+% ============================================================
+
+\begin{frame}{Recap del Bloque I}
+  Tres ideas que quedaron de la semana pasada:
+  \begin{enumerate}
+    \item Las preferencias son sobre \textbf{atributos}, no sobre bienes (Lancaster).
+    \item La elecci\'on es \textbf{probabil\'istica}: utilidad sistem\'atica + estoc\'astica (McFadden).
+    \item La \textbf{aleatorizaci\'on} de est\'imulos permite identificaci\'on causal.
+  \end{enumerate}
+  \vspace{0.6em}
+  Hoy usamos esas ideas en su versi\'on m\'as sencilla: cambiar la forma de una pregunta y ver c\'omo cambia la respuesta.
+\end{frame}
+
+\begin{frame}{Puente conceptual}
+  En el bloque I trabajamos con una alternativa como vector de atributos. Hoy simplificamos:
+  \begin{itemize}
+    \item El \emph{atributo} que manipulamos es una \textbf{palabra} o una \textbf{formulaci\'on}.
+    \item El respondiente no elige entre perfiles; simplemente \emph{responde} una pregunta.
+    \item Sigue siendo un experimento de elecci\'on: elige entre categor\'ias de respuesta (apoyar / no apoyar, s\'i / no, apoyo 1 a 7).
+    \item Es el m\'inimo denominador com\'un de todos los m\'etodos del semestre.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Qu\'e es un experimento de encuesta simple}
+  Es un experimento donde:
+  \begin{itemize}
+    \item El \textbf{est\'imulo} es el texto de una pregunta o la informaci\'on que la precede.
+    \item La \textbf{aleatorizaci\'on} asigna a cada respondiente una versi\'on del est\'imulo.
+    \item El \textbf{outcome} es la respuesta que da el respondiente.
+    \item La comparaci\'on entre versiones estima el efecto causal del cambio.
+  \end{itemize}
+  \vspace{0.4em}
+  Todas las variantes que vemos esta semana (split-ballot, framing) y la pr\'oxima (information provision) son casos particulares de este esquema.
+\end{frame}
+
+\begin{frame}{Por qu\'e importa}
+  Los experimentos de encuesta simples son la puerta de entrada al mundo experimental:
+  \begin{itemize}
+    \item \textbf{Baratos}: se corren dentro de encuestas ya en curso.
+    \item \textbf{R\'apidos}: se implementan con pocas l\'ineas de c\'odigo en Qualtrics, Google Forms, Shiny.
+    \item \textbf{Limpios}: producen efectos causales cuando la aleatorizaci\'on es correcta.
+    \item \textbf{Interpretables}: los coeficientes tienen unidades directas (puntos porcentuales, escala de acuerdo).
+    \item \textbf{Escalables}: se pueden aplicar a muestras grandes y representativas.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contexto hist\'orico: George Gallup y los a\~nos 30}
+  \begin{itemize}
+    \item George Gallup funda el \emph{American Institute of Public Opinion} en 1935.
+    \item Populariza el muestreo probabil\'istico frente al muestreo por cuotas.
+    \item En su elecci\'on de 1936 predice correctamente la victoria de Roosevelt sobre Landon con una muestra chica y bien dise\~nada, mientras que el \emph{Literary Digest} falla con dos millones de encuestados.
+    \item Ese mismo periodo introduce los primeros \textbf{split-ballots} para probar si versiones alternativas de una pregunta cambian el resultado.
+    \item Schuman y Presser (1981), \emph{Questions and Answers in Attitude Surveys}, consolidan la metodolog\'ia.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Taxonom\'ia de est\'imulos posibles}
+  Todo el semestre trabajamos con variaciones sobre un solo esquema. La \'unica cosa que cambia es qu\'e forma toma el \emph{est\'imulo}:
+  \small
+  \begin{tabular}{@{}p{0.24\linewidth} p{0.36\linewidth} p{0.32\linewidth}@{}}
+    \toprule
+    \textbf{Est\'imulo} & \textbf{Qu\'e var\'ia} & \textbf{Bloque del curso} \\
+    \midrule
+    Palabra en pregunta      & \emph{welfare} vs \emph{assistance}          & II (hoy) \\
+    Marco de la pregunta     & p\'erdida vs ganancia                        & II (hoy) \\
+    Informaci\'on previa      & con dato vs sin dato                         & II (semana 3) \\
+    Lista de \'items          & con \'item sensible vs sin \'item             & III \\
+    Mensaje en canal digital & versi\'on A vs versi\'on B v\'ia WhatsApp        & IV \\
+    Subconjunto de opciones  & elegir mejor y peor entre 3 de 8             & V \\
+    Perfil multiatributo     & 5 atributos aleatorizados                    & VI y VII \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ============================================================
+\section{Split-ballot: definici\'on y ejemplos}
+% ============================================================
+
+\begin{frame}{Split-ballot: definici\'on}
+  \begin{block}{}
+    Un \textbf{split-ballot} es un experimento donde la muestra de una encuesta se divide aleatoriamente en dos (o m\'as) submuestras, y cada una recibe una versi\'on distinta de la misma pregunta.
+  \end{block}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Nombre viene de \emph{ballot} (papeleta): en los 30s se impriman dos boletas distintas y se reparta\'an al azar entre encuestadores.
+    \item Modernamente, se implementa con randomizaci\'on digital en la plataforma de encuesta.
+    \item Es el equivalente encuestal del \emph{ensayo cl\'inico randomizado}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Ejemplo 1: welfare vs assistance to the poor}
+  Rasinski (1989), \emph{Public Opinion Quarterly} 53(3), 388-394, sobre datos de la General Social Survey (EE.UU.):
+  \vspace{0.6em}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{Versi\'on A}:
+    \begin{block}{}
+      \small \textquestiondown Est\'a el gobierno gastando demasiado, la cantidad correcta, o muy poco en \emph{welfare}?
+    \end{block}
+    \vspace{0.4em}
+    \emph{Muy poco}: aprox.\ 20-25\%
+    \column{0.48\linewidth}
+    \textbf{Versi\'on B}:
+    \begin{block}{}
+      \small \textquestiondown Est\'a el gobierno gastando demasiado, la cantidad correcta, o muy poco en \emph{assistance to the poor}?
+    \end{block}
+    \vspace{0.4em}
+    \emph{Muy poco}: aprox.\ 60-70\%
+  \end{columns}
+  \vspace{0.6em}
+  Rangos t\'ipicos en la GSS a lo largo de d\'ecadas; el valor exacto var\'ia por a\~no. La brecha se ha sostenido en $\sim$ 40 puntos porcentuales.
+\end{frame}
+
+\begin{frame}{Qu\'e nos dice ese resultado}
+  \begin{itemize}
+    \item El apoyo al gasto p\'ublico no es una preferencia estable; es contingente al \textbf{lenguaje} usado.
+    \item \emph{Welfare} activa asociaciones negativas (fraude, dependencia, estereotipos raciales).
+    \item \emph{Assistance to the poor} activa asociaciones positivas (compasi\'on, deber social).
+    \item Sin split-ballot no podr\'iamos afirmar que el cambio en apoyo es \emph{causado} por la palabra: podr\'ia ser que las submuestras difieren.
+    \item Con split-ballot, la aleatorizaci\'on garantiza que las dos muestras son comparables en todo lo dem\'as.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Ejemplo 2: integraci\'on escolar en EE.UU.}
+  Schuman y Presser (1981) documentan que al preguntar sobre pol\'itica de \emph{busing} (transporte escolar para integrar razas):
+  \begin{itemize}
+    \item Preguntar \textquestiondown apoya usted el \emph{busing} para lograr integraci\'on? $\to$ apoyo m\'as bajo.
+    \item Preguntar \textquestiondown apoya usted que ni\~nos negros y blancos puedan asistir a la misma escuela cercana? $\to$ apoyo mucho m\'as alto.
+    \item Diferencia por c\'omo se enmarca la misma pol\'itica pr\'actica.
+  \end{itemize}
+  \vspace{0.4em}
+  Es un caso donde una palabra t\'ecnica (\emph{busing}) acumula significado pol\'itico que cambia la respuesta.
+\end{frame}
+
+\begin{frame}{Ejemplo 3: gasto militar}
+  En la GSS y otras encuestas de EE.UU. se ha probado la variaci\'on:
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textquestiondown Cu\'anto deber\'ia gastar el gobierno en \textbf{el ej\'ercito, armas y defensa}? $\to$ apoyo relativamente bajo.
+    \item \textquestiondown Cu\'anto deber\'ia gastar el gobierno en \textbf{la defensa nacional}? $\to$ apoyo m\'as alto.
+  \end{itemize}
+  \vspace{0.4em}
+  Nuevamente, mismo objeto sustantivo, distinta connotaci\'on. \emph{Defensa nacional} suena a algo que se protege; \emph{ej\'ercito, armas y defensa} suena a lista de compras.
+\end{frame}
+
+\begin{frame}{Aplicaciones latinoamericanas potenciales}
+  En Am\'erica Latina hay temas donde el mismo split-ballot ser\'ia informativo:
+  \begin{itemize}
+    \item Apoyo a \emph{transferencias condicionadas} vs. apoyo a \emph{Juntos} (el programa en el Per\'u).
+    \item Aumento del \emph{impuesto a las utilidades mineras} vs. aumento del \emph{canon minero}.
+    \item Regulaci\'on del \emph{aborto} vs. regulaci\'on de la \emph{interrupci\'on voluntaria del embarazo}.
+    \item Apoyo a la \emph{polic\'ia} vs. apoyo a las \emph{fuerzas del orden}.
+  \end{itemize}
+  \vspace{0.4em}
+  Ninguno de estos ha sido testeado sistem\'aticamente con split-ballot en el Per\'u. Es una oportunidad de investigaci\'on.
+\end{frame}
+
+\begin{frame}{Mecanismos: por qu\'e la palabra importa}
+  \begin{itemize}
+    \item \textbf{Asociaciones aprendidas}: cada palabra activa una red de conceptos previamente asociados en la memoria.
+    \item \textbf{Categor\'ia de referencia}: distintas palabras invocan grupos distintos (\emph{pobres} vs. \emph{familias en necesidad}).
+    \item \textbf{Deseabilidad social}: algunas palabras suenan m\'as prestigiosas o aceptables de apoyar.
+    \item \textbf{Neutralidad lingu\'istica}: no existe una redacci\'on perfectamente neutra; toda formulaci\'on activa algo.
+  \end{itemize}
+  \vspace{0.4em}
+  El split-ballot no busca eliminar el efecto de las palabras. Lo \emph{cuantifica}.
+\end{frame}
+
+% ============================================================
+\section{Split-ballot: mec\'anica y an\'alisis}
+% ============================================================
+
+\begin{frame}{C\'omo se implementa: tres pasos}
+  \begin{enumerate}
+    \item \textbf{Definir el est\'imulo}: identificar la o las palabras (o frases) que se van a variar. Fijar la redacci\'on exacta antes de recolectar datos.
+    \item \textbf{Programar la aleatorizaci\'on}: en Qualtrics, Google Forms o Shiny, cada respondiente recibe una asignaci\'on al azar (usualmente 50/50) al ingresar a la encuesta.
+    \item \textbf{Recoger la respuesta} en la misma variable, sin importar la versi\'on. La variable de tratamiento queda como una columna aparte, con el brazo asignado.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Aleatorizaci\'on en la pr\'actica}
+  Cuatro esquemas comunes:
+  \begin{itemize}
+    \item \textbf{Simple 50/50}: cada respondiente cara o sello. F\'acil y sesga\-do bajo muestras chicas.
+    \item \textbf{Bloques}: dentro de bloques de 10 respondientes, exactamente 5 en cada brazo. Reduce varianza.
+    \item \textbf{Estratificada}: aleatorizar dentro de estratos (por edad, regi\'on) para balancear covariables clave.
+    \item \textbf{Adaptativa}: ajustar probabilidad de asignaci\'on seg\'un lo ya recolectado. Rara vez necesaria en encuesta.
+  \end{itemize}
+  \vspace{0.4em}
+  Para 400 respondientes o m\'as, la 50/50 simple funciona bien.
+\end{frame}
+
+\begin{frame}{An\'alisis estad\'istico b\'asico}
+  Con outcome $Y$ y tratamiento $T \in \{0, 1\}$:
+  \begin{itemize}
+    \item \textbf{Comparar medias}: $\widehat{\text{ATE}} = \bar{Y}_{T=1} - \bar{Y}_{T=0}$.
+    \item \textbf{Test de diferencia}: $t$ para variables continuas, $\chi^2$ para categ\'oricas, $z$ para proporciones.
+    \item El error est\'andar del $\widehat{\text{ATE}}$ es
+    \[
+      \mathrm{SE}(\widehat{\text{ATE}}) = \sqrt{\dfrac{s^2_1}{n_1} + \dfrac{s^2_0}{n_0}}
+    \]
+    donde $s^2_k$ y $n_k$ son la varianza y el tama\~no del brazo $k$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{An\'alisis con covariables: dos usos}
+  Con covariables $\mathbf{X}$ (edad, g\'enero, educaci\'on):
+  \[
+    Y_i = \beta_0 + \beta_1 T_i + \gamma^\top \mathbf{X}_i + \varepsilon_i
+  \]
+  \begin{itemize}
+    \item \textbf{Bajo aleatorizaci\'on correcta}, $\hat{\beta}_1$ estima el efecto causal \emph{aunque no controles} por $\mathbf{X}$.
+    \item Agregar $\mathbf{X}$ sirve para \emph{reducir varianza} y por tanto ganar precisi\'on.
+    \item Tambi\'en sirve para explorar \textbf{heterogeneidad}: interacciones $T \times X$ dicen si el efecto cambia por subgrupo.
+    \item Cuidado con \emph{fishing}: preinscribir las interacciones que se van a testear.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Tama\~no de muestra y potencia}
+  Para detectar un efecto $\delta$ con potencia $1-\beta$ al nivel $\alpha$ y varianza $\sigma^2$ en cada brazo:
+  \[
+    n_{\text{por brazo}} \approx 2 \cdot \sigma^2 \cdot \dfrac{(z_{1-\alpha/2} + z_{1-\beta})^2}{\delta^2}
+  \]
+  \begin{itemize}
+    \item Para $\delta = 5$ puntos porcentuales, $\sigma = 0.5$, $\alpha = 0.05$, $\beta = 0.2$:
+    \[
+      n \approx 2 \cdot 0.25 \cdot \dfrac{(1.96 + 0.84)^2}{0.05^2} \approx 785
+    \]
+    \item En la pr\'actica, redondear a 800 por brazo.
+    \item Efectos m\'as chicos requieren muestras m\'as grandes r\'apidamente.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Balance y manipulation check}
+  Antes de reportar el efecto:
+  \begin{itemize}
+    \item \textbf{Balance}: verificar que las covariables observables tengan medias parecidas entre brazos. Diferencias grandes sugieren fallas en la aleatorizaci\'on.
+    \item \textbf{Manipulation check}: preguntas de control para verificar que el respondiente ley\'o el est\'imulo. Ejemplo: "en la pregunta anterior, \textquestiondown se ley\'o \emph{welfare} o \emph{assistance}?"
+    \item \textbf{Attention check}: preguntas trivialmente contestables para detectar respondientes que no est\'an prestando atenci\'on.
+    \item Si el manipulation check falla masivamente, el est\'imulo no se est\'a procesando; el efecto observado ser\'a atenuado.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pre-registro y buenas pr\'acticas}
+  \begin{itemize}
+    \item \textbf{Pre-registro}: declarar el an\'alisis principal antes de ver los datos.
+    \item Plataformas: \href{https://osf.io/}{OSF Registries}, \href{https://aspredicted.org/}{AsPredicted}, \href{https://egap.org/registry/}{EGAP} (para experimentos sociales).
+    \item Distinguir \emph{an\'alisis principal} (pre-registrado) de \emph{an\'alisis exploratorio} en el reporte.
+    \item \textbf{Poder de an\'alisis}: reportar el efecto m\'inimo detectable dado el $n$ efectivo.
+    \item \textbf{Efecto de deserci\'on}: reportar tasa de completitud y si difiere entre brazos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Variantes del split-ballot}
+  \begin{itemize}
+    \item \textbf{Split-half}: cl\'asico dos brazos 50/50.
+    \item \textbf{Split m\'ultiple}: tres o m\'as versiones (por ejemplo, \emph{welfare} vs. \emph{assistance} vs. \emph{aid to families}).
+    \item \textbf{Split factorial}: dos o m\'as manipulaciones cruzadas (framing y orden, por ejemplo). $2 \times 2$, $2 \times 3$, etc.
+    \item \textbf{Split con dosis}: variar la intensidad del est\'imulo (una menci\'on del costo vs. tres menciones).
+  \end{itemize}
+  \vspace{0.4em}
+  Las variantes factoriales anticipan el conjoint del bloque VI.
+\end{frame}
+
+% ============================================================
+\section{Framing: teor\'ia}
+% ============================================================
+
+\begin{frame}{Framing: definici\'on formal}
+  \begin{block}{}
+    Un \textbf{framing effect} ocurre cuando dos formulaciones l\'ogicamente equivalentes de la misma pregunta generan respuestas sistem\'aticamente distintas.
+  \end{block}
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Palabra clave: \textbf{l\'ogicamente equivalentes}. No es que se cambie el contenido; se cambia la forma.
+    \item Framing es una \emph{forma particular} de split-ballot: el dise\~no es el mismo (dos brazos aleatorizados), pero la manipulaci\'on son versiones matem\'aticamente equivalentes en vez de wordings sustantivamente distintos (tipo Rasinski).
+    \item Justo por esa equivalencia l\'ogica, un respondiente perfectamente racional \emph{no deber\'ia} cambiar de respuesta. Que en la pr\'actica s\'i cambie es lo que motiva las teor\'ias de decisi\'on con contenido conductual.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contexto: la revoluci\'on cognitiva de los 70}
+  \begin{itemize}
+    \item Antes de los 70, la econom\'ia asum\'ia expectativas racionales y utilidad esperada.
+    \item Tversky y Kahneman publican una serie de papers demostrando desviaciones sistem\'aticas: heur\'isticas, sesgos, framing.
+    \item El paper clave: Tversky y Kahneman (1974), \emph{Science}, sobre heur\'isticas y sesgos.
+    \item El paper que formaliza prospect theory: Kahneman y Tversky (1979), \emph{Econometrica}.
+    \item La s\'intesis para audiencia amplia: Kahneman y Tversky (1984), \emph{American Psychologist} (nuestra lectura).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Prospect theory: motivaci\'on}
+  En la clase 1 vimos la funci\'on de utilidad $u(z)$ sobre atributos (Lancaster): el decisor elige la alternativa $j^{*}$ que maximiza $u(z_j)$. Ese marco supone que el decisor sabe con certeza qu\'e recibe con cada opci\'on.
+  \vspace{0.3em}
+  Cuando la elecci\'on es entre \emph{loterias} (resultados con probabilidad), el modelo econ\'omico est\'andar extiende ese principio a la \textbf{utilidad esperada}: el decisor calcula $\sum_i p_i \cdot u(x_i)$ y elige la loter\'ia con el valor m\'as alto.
+  \vspace{0.3em}
+  Kahneman y Tversky documentan tres desviaciones sistem\'aticas de ese modelo:
+  \begin{enumerate}
+    \item El bienestar viene de \textbf{cambios} respecto a un punto de referencia, no de niveles absolutos.
+    \item Las \textbf{p\'erdidas} duelen m\'as que lo que agradan las ganancias equivalentes (\emph{loss aversion}).
+    \item La gente \textbf{sobreestima} probabilidades chicas y \textbf{subestima} probabilidades grandes.
+  \end{enumerate}
+  Estas tres desviaciones producen framing effects.
+\end{frame}
+
+\begin{frame}{Prospect theory: funci\'on de valor}
+  El primer cambio de prospect theory es reemplazar la funci\'on de utilidad $u(x)$ por una funci\'on de valor $v(x)$: en vez de asignar utilidad a niveles absolutos, asigna valor a \emph{cambios} respecto a un punto de referencia (ganancias si $x \geq 0$, p\'erdidas si $x < 0$). La forma param\'etrica m\'as usada es:
+  \[
+    v(x) = \begin{cases}
+      x^\alpha        & \text{si } x \geq 0 \\
+      -\lambda(-x)^\beta & \text{si } x < 0
+    \end{cases}
+  \]
+  \begin{itemize}
+    \item $\alpha, \beta < 1$: c\'oncava en ganancias, convexa en p\'erdidas.
+    \item $\lambda > 1$: las p\'erdidas pesan m\'as. Estimaciones t\'ipicas: $\lambda \approx 2.25$.
+    \item Estimaciones t\'ipicas para las curvaturas: $\alpha \approx \beta \approx 0.88$.
+    \item Consecuencia: aversi\'on al riesgo en ganancias, preferencia por riesgo en p\'erdidas.
+  \end{itemize}
+  \vspace{0.3em}
+  \emph{Ejemplo intuitivo}: con $\lambda \approx 2.25$, perder S/100 duele aproximadamente lo mismo que alegra ganar S/225. Eso es \emph{loss aversion}: las p\'erdidas pesan m\'as del doble que las ganancias equivalentes.
+\end{frame}
+
+\begin{frame}{Prospect theory: funci\'on de probabilidad}
+  El segundo cambio es reemplazar las probabilidades objetivas por pesos subjetivos: en vez de usar $p$ directamente en la suma de utilidad esperada, prospect theory aplica una funci\'on de peso $\pi(p)$ que las distorsiona:
+  \begin{itemize}
+    \item $\pi(p) > p$ para $p$ chica: los eventos raros pesan m\'as que su probabilidad real.
+    \item $\pi(p) < p$ para $p$ grande: los eventos comunes pesan menos que su probabilidad real.
+    \item $\pi(0) = 0$ y $\pi(1) = 1$, pero $\pi$ es discontinua cerca de esos extremos.
+  \end{itemize}
+  Con estos dos cambios, la decisi\'on bajo prospect theory se calcula como
+  \[
+    V = \sum_i \pi(p_i) \cdot v(x_i)
+  \]
+  en lugar del $\sum_i p_i \cdot u(x_i)$ de la utilidad esperada. Con la misma persona esto explica dos comportamientos aparentemente inconsistentes: pagar por un seguro (sobreestima riesgos bajos) y comprar un billete de loter\'ia (sobreestima chances de ganar). Falta un tercer ingrediente, el punto de referencia, que es lo que ata todo al framing.
+\end{frame}
+
+\begin{frame}{Punto de referencia}
+  El punto de referencia no es neutro:
+  \begin{itemize}
+    \item El framing manipula qu\'e resultado se toma como \emph{status quo}.
+    \item Si el marco dice "salvar 200 vidas", el status quo es "todos mueren" y el 200 son ganancias.
+    \item Si el marco dice "400 mueren", el status quo es "todos viven" y los 400 son p\'erdidas.
+    \item Cambiar el punto de referencia cambia la percepci\'on de riesgo y por tanto la elecci\'on.
+  \end{itemize}
+  \vspace{0.4em}
+  Este es el mecanismo cognitivo que hace posible el framing.
+\end{frame}
+
+\begin{frame}{El experimento de la enfermedad asi\'atica, parte 1}
+  Tversky y Kahneman (1981), \emph{Science}. Imagina que Estados Unidos se prepara para una enfermedad rara que matar\'ia a 600 personas. Se proponen dos programas.
+  \vspace{0.6em}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{Marco positivo (ganancias)}
+    \begin{itemize}
+      \item Programa A: se salvan 200 personas.
+      \item Programa B: 1/3 de probabilidad de salvar 600, 2/3 de salvar 0.
+    \end{itemize}
+    \emph{Elegido}: A (72\%). Aversi\'on al riesgo.
+    \column{0.48\linewidth}
+    \textbf{Marco negativo (p\'erdidas)}
+    \begin{itemize}
+      \item Programa C: mueren 400 personas.
+      \item Programa D: 1/3 de probabilidad de que nadie muera, 2/3 de que mueran 600.
+    \end{itemize}
+    \emph{Elegido}: D (78\%). Preferencia por riesgo.
+  \end{columns}
+  \vspace{0.4em}
+  \emph{A chequear en el siguiente slide}: A y C describen el mismo desenlace matem\'atico; B y D tambi\'en. Lo \'unico que cambia entre marcos es la palabra.
+\end{frame}
+
+\begin{frame}{Enfermedad asi\'atica, interpretaci\'on}
+  \begin{itemize}
+    \item A y C son \textbf{id\'enticos} matem\'aticamente: 200 vidas seguras.
+    \item B y D son \textbf{id\'enticos} matem\'aticamente: loter\'ia con la misma distribuci\'on.
+    \item Un decisor racional bajo utilidad esperada elegir\'ia la misma opci\'on en ambos marcos.
+    \item Lo que observamos es una \emph{reversi\'on de preferencias} inducida por el marco.
+    \item El mecanismo: en el marco positivo el status quo es "todos muertos", 200 son ganancias, aversi\'on al riesgo domina; en el marco negativo el status quo es "todos vivos", 400 son p\'erdidas, preferencia por riesgo domina.
+    \item Con las funciones de los slides anteriores: la aversi\'on al riesgo en ganancias viene de que $v(x)$ es \emph{c\'oncava} en $x \geq 0$; la preferencia por riesgo en p\'erdidas viene de que $v(x)$ es \emph{convexa} en $x < 0$. El framing decide de qu\'e lado de la funci\'on estamos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Prospect theory m\'as all\'a del laboratorio}
+  La enfermedad asi\'atica es una vi\~neta; el mismo mecanismo se documenta en decisiones consecuentes fuera del laboratorio (Kahneman y Tversky 1984):
+  \begin{itemize}
+    \item \textbf{Efecto disposici\'on} en finanzas: los inversores retienen acciones perdedoras y venden ganadoras. Vender la perdedora obligar\'ia a realizar la p\'erdida; loss aversion la posterga.
+    \item \textbf{Efecto dotaci\'on}: la gente valora un objeto que posee m\'as de lo que pagar\'ia por adquirirlo. Ceder algo propio se codifica como p\'erdida; adquirirlo, como ganancia; loss aversion crea la brecha.
+    \item \textbf{Marcos de consumo}: rebajas presentadas como \emph{descuento por pagar en efectivo} vs. \emph{recargo por pagar con tarjeta}. El mismo diferencial se acepta como descuento (renuncia a una ganancia) pero se rechaza como recargo (p\'erdida).
+    \item \textbf{Decisiones m\'edicas}: pacientes eligen distinto si el m\'edico presenta un tratamiento como "90\% de supervivencia" vs. "10\% de mortalidad". Es exactamente el mecanismo de la enfermedad asi\'atica en la consulta.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Chong y Druckman (2007): teor\'ia moderna del framing}
+  \footnotesize
+  Prospect theory da el mecanismo cognitivo del framing, pero solo cubre el caso en que las dos versiones son matem\'aticamente equivalentes. La \emph{teor\'ia moderna del framing} generaliza el marco a versiones no equivalentes y agrega condiciones para que un frame funcione. El review de Chong y Druckman, publicado en \emph{Annual Review of Political Science}, es la referencia can\'onica.
+  \vspace{0.4em}
+  Aportes principales del art\'iculo:
+  \begin{itemize}
+    \item Distinguen \textbf{equivalence framing} (versiones matem\'aticamente id\'enticas, tipo Kahneman-Tversky) de \textbf{issue framing} (versiones que enfatizan aspectos distintos del mismo tema).
+    \item Tres condiciones para que un frame funcione (falla en cualquiera anula el efecto):
+      \begin{enumerate}
+        \item \emph{Availability}: el respondiente conoce el frame, entiende de qu\'e est\'a hablando (no puede activarse algo que uno no reconoce).
+        \item \emph{Accessibility}: el frame est\'a activo en la memoria en el momento del juicio (leer un titular reciente sobre migraci\'on lo hace accesible).
+        \item \emph{Applicability}: el respondiente percibe el frame como pertinente para la decisi\'on concreta (aunque est\'e disponible y accesible, si no le parece relevante para la pregunta, no lo usa).
+      \end{enumerate}
+    \item Los frames no operan aislados: en debates p\'ublicos hay contramarcos.
+    \item El efecto depende de la \emph{fuente} (frame de un partido opuesto pesa menos) y del \emph{expertise} del respondiente.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Tipos de framing y efectos moderados}
+% ============================================================
+
+\begin{frame}{Equivalence framing vs. issue framing}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{Equivalence framing}
+    \begin{itemize}
+      \item Versiones l\'ogicamente id\'enticas.
+      \item Ej: 200 salvadas vs 400 muertas.
+      \item Tradici\'on: prospect theory.
+      \item Interpretaci\'on: fallo de racionalidad.
+    \end{itemize}
+    \column{0.48\linewidth}
+    \textbf{Issue framing}
+    \begin{itemize}
+      \item Aspectos distintos del mismo tema.
+      \item Ej: migraci\'on como econom\'ia vs. cultura.
+      \item Tradici\'on: ciencia pol\'itica.
+      \item Interpretaci\'on: cambio de considerandos.
+    \end{itemize}
+  \end{columns}
+  \vspace{0.4em}
+  El equivalence framing implica que el respondiente est\'a siendo irracional. El issue framing no requiere ese supuesto: pesa distintos considerandos leg\'itimos. M\'as all\'a de esa dicotom\'ia, la literatura ha refinado subtipos m\'as finos que conviene tener a mano al dise\~nar un est\'imulo.
+\end{frame}
+
+\begin{frame}{Tabla de tipos de framing}
+  \small
+  \begin{tabular}{@{}p{0.24\linewidth} p{0.36\linewidth} p{0.32\linewidth}@{}}
+    \toprule
+    \textbf{Tipo} & \textbf{Qu\'e var\'ia} & \textbf{Ejemplo} \\
+    \midrule
+    Equivalence framing & Versiones matem\'aticamente equivalentes & Salvar 200 vs. morir 400 \\
+    Issue framing       & Aspectos que se destacan del mismo tema & Migraci\'on como problema econ\'omico vs. cultural \\
+    Valence framing     & Enfoque en atributos positivos vs. negativos & 95\% de \'exito vs. 5\% de fallo \\
+    Attribute framing   & Descripci\'on de un atributo espec\'ifico & Carne 75\% magra vs. 25\% grasa \\
+    Goal framing        & Ganancia por hacer algo vs. p\'erdida por no hacerlo & Ahorros al aislar la casa vs. p\'erdidas por no aislarla \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Frame competition}
+  En el mundo real casi nunca hay un solo frame:
+  \begin{itemize}
+    \item El migrante llega y la prensa activa marcos econ\'omicos, culturales y de seguridad simult\'aneamente.
+    \item Cuando los marcos compiten, los efectos individuales se atenu\'an o cancelan.
+    \item Chong y Druckman (2007) muestran que un marco \emph{fuerte} puede ganar a marcos \emph{d\'ebiles} pero cede frente a otros marcos fuertes.
+    \item Implicaci\'on de dise\~no: si vas a estudiar framing, dise\~na el experimento con marcos que competir\'ian en el mundo real, no marcos aislados.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Efectos moderados: expertise, fuente, partisanship}
+  \begin{itemize}
+    \item \textbf{Expertise}: los expertos suelen ser \emph{menos} susceptibles a framing sobre su tema. Los novatos, m\'as.
+    \item \textbf{Fuente}: Druckman (2001) muestra que el mismo mensaje persuade m\'as si viene de una fuente cre\'ible.
+    \item \textbf{Partisanship}: Slothuus y De Vreese (2010) documentan que los partidarios aceptan marcos de su partido y rechazan los del contrario.
+    \item \textbf{Motivational reasoning} (Kunda 1990, \emph{Psychological Bulletin}): el respondiente no procesa la informaci\'on de manera neutra sino que la interpreta selectivamente para llegar a la conclusi\'on que le conviene (defender su identidad, su grupo o su decisi\'on previa). Es un mecanismo detr\'as de partisanship: no es solo que rechacen el marco opuesto, es que activamente contra-argumentan.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Framing en la pr\'actica}
+% ============================================================
+
+\begin{frame}{C\'omo dise\~nar un experimento de framing, paso a paso}
+  \begin{enumerate}
+    \item \textbf{Definir dos marcos}: verosimilmente equivalentes (equivalence) o rivalmente v\'alidos (issue).
+    \item \textbf{Verificar equivalencia log\'ica} (equivalence) o \textbf{pl\'ausibilidad p\'ublica} (issue).
+    \item \textbf{Aleatorizar} qu\'e marco ve cada respondiente.
+    \item \textbf{Medir el outcome} directamente relacionado (apoyo, disposici\'on, elecci\'on).
+    \item \textbf{Incluir manipulation check}: verificar que el respondiente ley\'o y proces\'o el marco.
+    \item \textbf{Analizar} con OLS o logit; reportar efecto en escala natural (puntos porcentuales, no coeficientes crudos).
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Manipulation check para framing}
+  Preguntas que verifican que el marco fue procesado:
+  \begin{itemize}
+    \item \emph{Recall}: "en la pregunta anterior, \textquestiondown se te describi\'o el programa como salvar vidas o como reducir muertes?"
+    \item \emph{Interpretaci\'on}: "\textquestiondown c\'omo consideraste el punto de partida al pensar en los programas?"
+    \item \emph{Confianza}: "\textquestiondown cu\'anto est\'as seguro de tu respuesta?"
+  \end{itemize}
+  \vspace{0.4em}
+  Si el manipulation check falla masivamente, el est\'imulo no est\'a llegando al respondiente. Reportar la tasa y considerar an\'alisis solo con quienes pasaron el check (con caveats).
+\end{frame}
+
+\begin{frame}{Aplicaciones en ciencia pol\'itica}
+  Estudios can\'onicos:
+  \begin{itemize}
+    \item \textbf{Nelson, Clawson y Oxley} (1997), \emph{APSR} 91(3), 567-583: tolerancia a marchas del KKK, marco de libertad de expresi\'on vs. orden p\'ublico.
+    \item \textbf{Druckman} (2001), \emph{Journal of Politics} 63(4), 1041-1066: el mismo mensaje tiene distinto efecto seg\'un la fuente que lo emite.
+    \item \textbf{Slothuus y De Vreese} (2010), \emph{Journal of Politics}: efectos m\'as fuertes cuando el marco viene del partido propio del respondiente.
+    \item Aplicaciones latinoamericanas: apoyo a pol\'iticas de seguridad, migraci\'on, gasto social.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aplicaciones en comunicaci\'on, marketing, salud}
+  \begin{itemize}
+    \item \textbf{Marketing}: mismo producto descrito como \emph{95\% libre de grasa} vs. \emph{5\% grasa}, altera preferencia (Levin y Gaeth 1988).
+    \item \textbf{Salud}: Rothman y Salovey (1997), \emph{Psychological Bulletin} 121(1), 3-19, proponen que en comportamientos preventivos funciona mejor el marco de ganancia; en comportamientos de detecci\'on temprana, el marco de p\'erdida.
+    \item \textbf{Matizado}: meta-an\'alisis posteriores (Gallagher y Updegraff 2012, \emph{Annals of Behavioral Medicine}) encuentran efectos m\'as chicos y muy contexto-dependientes.
+    \item \textbf{Comportamiento fiscal}: Hallsworth, List, Metcalfe y Vlaev (2017), \emph{Journal of Public Economics}: mensajes de norma social aumentan el cumplimiento tributario en el Reino Unido.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aplicaciones peruanas potenciales}
+  Ideas de framing testeables en el Per\'u:
+  \begin{itemize}
+    \item Apoyo a la reforma de pensiones: \emph{"impuesto adicional"} vs. \emph{"solidaridad intergeneracional"}.
+    \item Apoyo al canon minero: \emph{"regal\'ia"} vs. \emph{"participaci\'on ciudadana en la renta"}.
+    \item Percepci\'on del delito: \emph{"tasa de homicidios"} vs. \emph{"tasa de muertes violentas por cada 100 mil"}.
+    \item Actitud hacia migrantes venezolanos: marco econ\'omico (competencia laboral) vs. humanitario (refugio).
+  \end{itemize}
+  \vspace{0.4em}
+  Todas son oportunidades de investigaci\'on con datos primarios recolectables en un mes.
+\end{frame}
+
+\begin{frame}{Limitaciones y cr\'iticas}
+  \begin{itemize}
+    \item Los efectos son \textbf{sensibles al contexto}: medio, momento, competencia con contramarcos.
+    \item \textbf{Replicaciones} muestran efectos m\'as chicos que los originales de los 80.
+    \item \textbf{Validez ecol\'ogica}: en el mundo real, la gente est\'a expuesta a m\'ultiples marcos simult\'aneamente.
+    \item Riesgo de \textbf{sobregeneralizar} de laboratorio a decisiones consecuentes.
+    \item Debate: \textquestiondown son efectos "reales" o artefactos de encuesta?
+    \item La \textbf{crisis de replicaci\'on} en psicolog\'ia afect\'o algunos hallazgos cl\'asicos de framing.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Framing y crisis de replicaci\'on}
+  \begin{itemize}
+    \item El \emph{Reproducibility Project: Psychology} (Open Science Collaboration 2015, \emph{Science}) replic\'o 39\% de los efectos publicados con resultado significativo consistente.
+    \item El framing effect cl\'asico de Tversky-Kahneman \emph{se replica}, pero con tama\~no de efecto menor al reportado originalmente.
+    \item Efectos de framing m\'as sutiles o dependientes de contexto fueron los que m\'as frecuentemente fallaron en replicar.
+    \item Buenas pr\'acticas actuales: pre-registro, muestras grandes, an\'alisis pre-especificado.
+    \item Para este curso, esa disciplina es lo que exigiremos en los proyectos grupales.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Cierre}
+% ============================================================
+
+\begin{frame}{Recap de la sesi\'on}
+  \begin{enumerate}
+    \item El \textbf{split-ballot} es la implementaci\'on m\'inima del experimento de encuesta: divide la muestra, aplica versiones distintas, compara.
+    \item El \textbf{framing} es el fen\'omeno estudiado: la forma afecta la sustancia de la respuesta.
+    \item Ambos tienen la misma l\'ogica causal del bloque I: aleatorizar el est\'imulo, medir el outcome, estimar el efecto.
+    \item \textbf{Prospect theory} da el mecanismo cognitivo del framing en su versi\'on cl\'asica.
+    \item \textbf{Chong y Druckman} (2007) generalizan a issue framing y agregan condiciones para que un marco funcione.
+    \item La semana que viene: \textbf{information provision}, agregando complejidad al est\'imulo.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lecturas de esta semana}
+  \small
+  \begin{enumerate}
+    \item \textbf{Kahneman, D., y Tversky, A. (1984)}. Choices, values, and frames. \emph{American Psychologist}, 39(4), 341-350.
+    \begin{itemize}
+      \item Corto (10 p\'aginas), muy citado. El paper que consolida prospect theory para audiencia amplia.
+      \item Emp\'iezalo con la enfermedad asi\'atica; el resto agrega ilustraciones.
+    \end{itemize}
+    \item \textbf{Chong, D., y Druckman, J. N. (2007)}. Framing theory. \emph{Annual Review of Political Science}, 10, 103-126.
+    \begin{itemize}
+      \item Cap\'itulo de review. Ideal para tener el mapa mental completo del campo.
+      \item Presta atenci\'on a la secci\'on de \emph{limitations} y a las tres condiciones (availability, accessibility, applicability).
+    \end{itemize}
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Complementario si tienes tiempo}
+  \begin{itemize}
+    \item \textbf{Tversky, A., y Kahneman, D. (1981)}. The framing of decisions and the psychology of choice. \emph{Science}, 211(4481), 453-458. El paper original con el experimento de la enfermedad asi\'atica.
+    \item \textbf{Kahneman, D., y Tversky, A. (1979)}. Prospect theory: An analysis of decision under risk. \emph{Econometrica}, 47(2), 263-291. La formalizaci\'on matem\'atica de prospect theory.
+    \item \textbf{Entman, R. M. (1993)}. Framing: Toward clarification of a fractured paradigm. \emph{Journal of Communication}, 43(4), 51-58.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Para la sesi\'on pr\'actica de hoy}
+  \textbf{Pr\'actica Dirigida 1}: dise\~no de un experimento con datos simulados.
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Vamos a construir el est\'imulo, aleatorizar en R, simular respuestas y estimar el efecto causal.
+    \item Trabajaremos sobre un tema local para probar que el m\'etodo aterriza en preguntas relevantes para el Per\'u.
+    \item Vas a salir de la sesi\'on con: (i) un script R que corres tal cual; (ii) el an\'alisis del efecto; (iii) el reporte b\'asico.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Preguntas.
+  \vfill
+  \small \color{muted} Sesi\'on pr\'actica: dise\~no de un split-ballot con datos simulados.
+  \vfill
+\end{frame}
+
+\end{document}

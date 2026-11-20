@@ -1,0 +1,242 @@
+{
+  "name": "03 - Follow-up outcome (¿lograste tu meta?)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f3a11111-1111-1111-1111-111111111111",
+      "name": "Trigger manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "vista_analisis",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "nodo",
+              "condition": "eq",
+              "keyValue": "completo"
+            }
+          ]
+        }
+      },
+      "id": "f3a22222-2222-2222-2222-222222222222",
+      "name": "Get participantes con onboarding OK",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        460,
+        400
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Preparar mensaje de follow-up numerico (fiel a Karlan).\n// Pregunta cuanto ahorro efectivamente para calcular ratio y binario.\n// Mensaje libre dentro de ventana 24h (mismo dia).\n\nfor (const item of $input.all()) {\n  const p = item.json;\n  const meta = p.meta_ahorro || 0;\n  item.json.mensaje_outcome = `Hola de nuevo. Momento de revisar tu meta de S/. ${meta}. ¿Cuanto lograste ahorrar este mes? Responde solo el numero en soles (ejemplo: 320).`;\n  item.json.to_whatsapp = `whatsapp:${p.telefono}`;\n}\n\nreturn $input.all();"
+      },
+      "id": "f3a33333-3333-3333-3333-333333333333",
+      "name": "Preparar follow-up",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC_TU_ACCOUNT_SID_AQUI/Messages.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "twilioApi",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "From",
+              "value": "whatsapp:+51[TU_NUMERO_TWILIO]"
+            },
+            {
+              "name": "To",
+              "value": "={{ $json.to_whatsapp }}"
+            },
+            {
+              "name": "Body",
+              "value": "={{ $json.mensaje_outcome }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f3a44444-4444-4444-4444-444444444444",
+      "name": "Twilio: mandar follow-up",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        400
+      ],
+      "credentials": {
+        "twilioApi": {
+          "id": "REEMPLAZAR_TWILIO",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "mensajes",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $('Preparar follow-up').item.json.cliente_id }}"
+            },
+            {
+              "fieldId": "direccion",
+              "fieldValue": "out"
+            },
+            {
+              "fieldId": "cuerpo",
+              "fieldValue": "={{ $('Preparar follow-up').item.json.mensaje_outcome }}"
+            },
+            {
+              "fieldId": "nodo",
+              "fieldValue": "esperando_outcome"
+            }
+          ]
+        }
+      },
+      "id": "f3a55555-5555-5555-5555-555555555555",
+      "name": "Log follow-up enviado",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        300
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "estado",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cliente_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar follow-up').item.json.cliente_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "nodo",
+              "fieldValue": "esperando_outcome"
+            }
+          ]
+        }
+      },
+      "id": "f3a66666-6666-6666-6666-666666666666",
+      "name": "Estado esperando_outcome",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        500
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Trigger manual": {
+      "main": [
+        [
+          {
+            "node": "Get participantes con onboarding OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get participantes con onboarding OK": {
+      "main": [
+        [
+          {
+            "node": "Preparar follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar follow-up": {
+      "main": [
+        [
+          {
+            "node": "Twilio: mandar follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twilio: mandar follow-up": {
+      "main": [
+        [
+          {
+            "node": "Log follow-up enviado",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Estado esperando_outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "instanceId": "curso-1int46"
+  },
+  "tags": [
+    {
+      "name": "1INT46-semana6-karlan"
+    }
+  ]
+}

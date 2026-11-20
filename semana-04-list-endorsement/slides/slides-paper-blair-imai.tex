@@ -1,0 +1,331 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 3 - Slides del paper (semana 4)
+% Discusion de Blair & Imai (2012)
+% "Statistical analysis of list experiments"
+% Political Analysis 20(1), 47-77
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{array}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+% ============================================================
+\title{Statistical analysis of list experiments}
+\subtitle{Blair y Imai (2012) \, Discusi\'on de lectura}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Bloque III \, Facultad de Ciencias Sociales PUCP}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Sobre esta discusi\'on}
+  \begin{itemize}
+    \item Comentamos Blair, G.\ y Imai, K.\ (2012). \emph{Statistical analysis of list experiments}. \emph{Political Analysis}, 20(1), 47-77.
+    \item Es el paper fundacional para el an\'alisis moderno de list experiments.
+    \item Combina teor\'ia estad\'istica, tests de diagn\'ostico y software listo para usar.
+    \item Es el paper que us\'a el paquete de R \texttt{list}, que aparece en la sesi\'on pr\'actica de hoy.
+  \end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Contexto y motivaci\'on}
+% ============================================================
+
+\begin{frame}{Los autores}
+  \begin{itemize}
+    \item \textbf{Graeme Blair}: en 2012 en el Department of Politics de Princeton University. Actualmente en UCLA. Especialista en encuestas sensibles y trabajo en contextos de conflicto.
+    \item \textbf{Kosuke Imai}: politologo y estad\'istico. En 2012 en Princeton, actualmente en Harvard. Autor de varios paquetes de R (\texttt{Matching}, \texttt{list}, \texttt{mediation}, \texttt{endorse}) que la comunidad usa a diario.
+    \item Combinan agenda emp\'irica con desarrollo metodol\'ogico; el paper de 2012 sale de esa colaboraci\'on en Princeton.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Por qu\'e este paper importa}
+  \begin{itemize}
+    \item Antes de este paper, la mayor\'ia de aplicaciones usaba solo la diferencia de medias, aunque exist\'ian antecedentes de estimadores de m\'axima verosimilitud (Corstange 2009, Glynn 2010, Imai 2011).
+    \item Blair e Imai unifican y extienden esos enfoques con:
+      \begin{itemize}
+        \item Estimadores multivariados eficientes con covariables.
+        \item Tests formales para detectar violaciones del \emph{no design effect}.
+        \item Correcciones por ceiling y floor effects.
+        \item Software abierto (\texttt{list} en CRAN).
+      \end{itemize}
+    \item Es el paper que estandariza la pr\'actica moderna de an\'alisis de list experiments.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{El problema que resuelve}
+  Con la aritm\'etica b\'asica solo se puede decir:
+  \[
+    \widehat{\pi} = \bar{Y}_{T=1} - \bar{Y}_{T=0}
+  \]
+  Es un promedio simple. No dice nada sobre:
+  \begin{itemize}
+    \item C\'omo cambia la prevalencia con el ingreso, la educaci\'on, la regi\'on.
+    \item Si el diseño se rompi\'o por ceiling o floor.
+    \item Si algunos respondientes mintieron sistem\'aticamente.
+    \item Cu\'antos respondientes se necesitan para detectar un efecto pequeño.
+  \end{itemize}
+  \vspace{0.4em}
+  El paper responde a las cuatro preguntas.
+\end{frame}
+
+% ============================================================
+\section{Modelo estad\'istico}
+% ============================================================
+
+\begin{frame}{Notaci\'on}
+  \begin{itemize}
+    \item $Y_i$: n\'umero total de \'items que el respondiente $i$ reporta.
+    \item $T_i \in \{0, 1\}$: brazo (control o tratamiento).
+    \item $Z_i^*$: variable latente. Vale 1 si al respondiente le aplica el \'item sensible, 0 si no.
+    \item $Y_i^{(0)}$: n\'umero de \'items no sensibles que aplican. Nunca se observa directamente.
+  \end{itemize}
+  \vspace{0.4em}
+  Modelo:
+  \[
+    Y_i = Y_i^{(0)} + T_i \cdot Z_i^*
+  \]
+  \vspace{0.2em}
+  Solo se observa $Y_i$; no se puede distinguir si el aumento vino del \'item sensible o del ruido.
+\end{frame}
+
+\begin{frame}{Regresi\'on con covariables}
+  Modelan la probabilidad del \'item sensible como funci\'on de covariables $X_i$:
+  \[
+    \Pr(Z_i^* = 1 \mid X_i) = f(X_i^\top \beta)
+  \]
+  \vspace{0.2em}
+  \begin{itemize}
+    \item $f$ suele ser log\'istica.
+    \item $\beta$ dice c\'omo la prevalencia var\'ia con caracter\'isticas del respondiente.
+    \item Modelo similar para $Y_i^{(0)}$.
+    \item Ambos se estiman simult\'aneamente por m\'axima verosimilitud.
+    \item El paquete \texttt{list} implementa el estimador (\texttt{ictreg}).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Ventaja de estimar con covariables}
+  \begin{itemize}
+    \item Reducci\'on de varianza: intervalos m\'as apretados con el mismo tamaño de muestra.
+    \item Heterogeneidad: se puede reportar prevalencia por subgrupo (por ejemplo, hombres vs mujeres, urbano vs rural).
+    \item Interacciones: se puede testear si un factor moderador aumenta o reduce la prevalencia del \'item sensible.
+    \item Diagn\'ostico: si los coeficientes tienen signos raros, es señal de problema con el diseño.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Estimador bayesiano}
+  \begin{itemize}
+    \item Blair e Imai proponen tambi\'en una versi\'on bayesiana con priors debilmente informativos.
+    \item \'Util cuando la muestra es pequeña o la prevalencia es cerca de los l\'imites (0 o 1).
+    \item Los intervalos de credibilidad son m\'as robustos que los intervalos de confianza frecuentistas cuando el modelo est\'a mal identificado.
+    \item Implementado en \texttt{ictregBayes}.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Diagn\'osticos: ceiling y floor}
+% ============================================================
+
+\begin{frame}{Ceiling effects}
+  \begin{itemize}
+    \item \textbf{Ceiling}: cuando todos los \'items no sensibles aplican al respondiente.
+    \item En el brazo tratamiento, reportar $Y = J$ (m\'aximo control) delata que el \'item sensible NO le aplica; reportar $Y = J+1$ delata que S\'i le aplica.
+    \item El respondiente que quiere ocultar el sensible responder\'a $Y = J$, no $J+1$.
+    \item Esto sesga la prevalencia estimada hacia abajo.
+    \item Blair e Imai proponen un test estad\'istico basado en la distribuci\'on de $Y$ en el brazo tratamiento.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Floor effects}
+  \begin{itemize}
+    \item \textbf{Floor}: cuando ning\'un \'item no sensible aplica al respondiente.
+    \item En el brazo tratamiento, reportar $Y = 0$ delata que el sensible tampoco le aplica; reportar $Y = 1$ delata que S\'i le aplica.
+    \item El respondiente que quiere ocultar el sensible responder\'a $Y = 0$.
+    \item Nuevamente sesga la estimaci\'on hacia abajo.
+    \item Blair e Imai proponen tests y correcciones para floor tambi\'en.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Correcci\'on por ceiling y floor}
+  El paper propone dos estrategias:
+  \begin{enumerate}
+    \item \textbf{Modelo estad\'istico corregido}: incorpora expl\'icitamente la probabilidad de que un respondiente en ceiling o floor mienta. Requiere supuestos.
+    \item \textbf{Diseño revisado}: elegir \'items para minimizar la probabilidad de ceiling y floor.
+      \begin{itemize}
+        \item Mezclar \'items muy comunes con \'items muy raros.
+        \item Usar $J \geq 4$ items no sensibles.
+        \item Piloto para verificar la distribuci\'on de $Y$ en control.
+      \end{itemize}
+  \end{enumerate}
+\end{frame}
+
+% ============================================================
+\section{Tamaño de muestra y poder}
+% ============================================================
+
+\begin{frame}{C\'omo dimensionar la muestra}
+  Blair e Imai derivan f\'ormulas para el tamaño de muestra necesario:
+  \begin{itemize}
+    \item Depende de la prevalencia esperada ($\pi$).
+    \item Depende de la varianza de $Y$ en el brazo control ($\sigma_0^2$).
+    \item Depende del nivel de significancia ($\alpha$) y potencia ($1-\beta$).
+    \item F\'ormula aproximada por brazo:
+    \[
+      n \approx \frac{2 \sigma_0^2 (z_{1-\alpha/2} + z_{1-\beta})^2}{\pi^2 (1 - \pi)}
+    \]
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Consecuencias pr\'acticas para el $n$}
+  De la f\'ormula anterior se sigue que:
+  \begin{itemize}
+    \item Cuando la prevalencia $\pi$ es baja, $n$ crece r\'apidamente (el denominador $\pi^2(1-\pi)$ tiende a cero).
+    \item Un list experiment es una herramienta \emph{ineficiente} respecto a la pregunta directa (el estimador tiene mucha m\'as varianza); solo vale la pena cuando la pregunta directa produce sesgo grande.
+    \item Blair e Imai muestran que el error est\'andar t\'ipico del list experiment puede ser 5 a 10 veces mayor que el de la pregunta directa con la misma muestra.
+    \item Recomendaci\'on: si esperas prevalencia menor a 5\% o dispones de menos de 500 casos por brazo, considera diseños alternativos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Potencia por subgrupos}
+  \begin{itemize}
+    \item Estimar por subgrupo (por ejemplo, prevalencia por regi\'on) requiere aproximadamente el mismo $n$ dentro de cada subgrupo.
+    \item Con 5 regiones, el $n$ total se multiplica por 5.
+    \item En la pr\'actica, disenar para heterogeneidad requiere muestras $\sim$ 3000-5000 total.
+    \item Los proyectos grupales del curso no llegar\'an a esos tamaños: se debe declarar la limitaci\'on de poder al reportar.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Aplicaci\'on empirica del paper}
+% ============================================================
+
+\begin{frame}{El caso emp\'irico del paper}
+  Blair e Imai aplican su metodolog\'ia a dos datasets sobre prejuicio racial en EE.UU.:
+  \begin{itemize}
+    \item \textbf{1991 National Race and Politics Survey} (Sniderman, Tetlock y Piazza 1992): el primer list experiment publicado en ciencia pol\'itica. \'Item sensible: ``a black family moving next door to you.'' Items de control: impuesto a la gasolina, salarios de deportistas, corporaciones contaminantes.
+    \item \textbf{1994 Multi-Investigator Survey}: incluye un list experiment sobre affirmative action, permite comparar respuestas directas vs.\ indirectas.
+    \item Los autores muestran que el modelo con covariables revela heterogeneidad que la aritm\'etica simple no capta.
+    \item Los tests que proponen detectan efectos de diseño que pasar\'ian desapercibidos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Hallazgo metodol\'ogico central}
+  Al aplicar el modelo con covariables a datos reales:
+  \begin{itemize}
+    \item La prevalencia agregada da una lectura promedio.
+    \item El modelo con covariables revela variaciones grandes por subgrupo.
+    \item El detalle regional o demogr\'afico era invisible en la aritm\'etica simple.
+    \item Los tests de diseño detectan problemas en algunos subgrupos que pasar\'ian desapercibidos con el estimador ingenuo.
+    \item Es una muestra de por qu\'e el modelo formal aporta: no solo confirma, refina.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Software y recomendaciones}
+% ============================================================
+
+\begin{frame}[fragile]{El paquete \texttt{list}}
+  Funciones principales del paquete de R:
+  \begin{itemize}
+    \item \texttt{ictreg(y $\sim$ x, treat = "T", J = 4, data = df)}: estimaci\'on ML con covariables.
+    \item \texttt{ictregBayes(...)}: versi\'on bayesiana.
+    \item \texttt{ictSample(pi, sigma, alpha, beta)}: c\'alculo de $n$ requerido.
+    \item \texttt{ictHypothesis(...)}: tests de diseño.
+    \item \texttt{combinedListDirect(y $\sim$ x, direct, data)}: combina list experiment con pregunta directa.
+  \end{itemize}
+  \vspace{0.4em}
+  Todo esto se cubre en la sesi\'on pr\'actica de hoy (PD2).
+\end{frame}
+
+\begin{frame}{Recomendaciones pr\'acticas del paper}
+  Blair e Imai cierran con recomendaciones que hoy son est\'andar:
+  \begin{enumerate}
+    \item Pilotar el instrumento antes de escalar.
+    \item Usar $J \geq 4$ \'items no sensibles.
+    \item Incluir tanto \'items comunes como raros para evitar ceiling / floor.
+    \item Preguntar directamente el mismo \'item a otro brazo, para comparar.
+    \item Reportar prevalencia agregada, por subgrupos, y con tests de diagn\'ostico.
+    \item Pre-registrar el an\'alisis.
+  \end{enumerate}
+\end{frame}
+
+% ============================================================
+\section{Qu\'e nos llevamos}
+% ============================================================
+
+\begin{frame}{Qu\'e llevamos al resto del curso}
+  \begin{itemize}
+    \item La \textbf{aritm\'etica b\'asica} de list experiments es solo el punto de partida.
+    \item Modelos con covariables permiten mucho m\'as: heterogeneidad, tests de diseño, potencia.
+    \item Los ceiling y floor effects son la amenaza principal; hay que diseñarlos para evitarlos.
+    \item El paquete \texttt{list} de R hace el an\'alisis accesible sin escribir el modelo desde cero.
+    \item Estas ideas se generalizan: aparecen conceptos parecidos en el bloque VI (conjoint) y VII (mixed logit).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Puntos de discusi\'on para la clase}
+  \begin{enumerate}
+    \item \textquestiondown En qu\'e tema peruano usar\'ias un list experiment mañana?
+    \item Los list experiments requieren muestras grandes. \textquestiondown C\'omo balancear\'ias eso con presupuesto limitado en un proyecto de tesis?
+    \item Si hubiera pregunta directa y list experiment en la misma encuesta, y dieran resultados muy distintos, \textquestiondown cu\'al reportar\'ias? \textquestiondown Ambas?
+    \item Los ceiling effects sesgan hacia abajo. \textquestiondown Se te ocurre un diseño alternativo que los evite completamente?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Discusi\'on abierta.
+  \vfill
+  \small \color{muted} Pasamos a la PD2: an\'alisis de un list experiment simulado.
+  \vfill
+\end{frame}
+
+\end{document}

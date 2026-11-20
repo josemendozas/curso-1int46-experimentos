@@ -1,0 +1,1024 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Boadilla}
+\usecolortheme{seahorse}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+
+\definecolor{negro}{HTML}{14181D}
+\definecolor{azul}{HTML}{1E4266}
+\definecolor{gris}{HTML}{5A6472}
+\definecolor{rojo}{HTML}{8B2E1F}
+
+\setbeamercolor{title}{fg=negro}
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+
+\title{Cuando el A/B no alcanza}
+\subtitle{Diseños experimentales de las plataformas digitales}
+\author{Curso 1INT46. Bloque VII. Semana 14}
+\date{}
+
+\begin{document}
+
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+
+\begin{frame}{Plan de hoy}
+\begin{enumerate}
+  \item \textbf{Por qué las plataformas experimentan tanto} y dónde falla el A/B del bloque 4.
+  \item \textbf{Experimento en vivo}: buscan departamento en Habita, un portal de alquileres.
+  \item Seis diseños, cada uno para un problema distinto:
+  \begin{itemize}
+    \item \textbf{Puerta pintada}: el producto todavía no existe.
+    \item \textbf{Interleaving}: comparar dos rankings con poca gente.
+    \item \textbf{Switchback}: los usuarios se quitan recursos entre sí.
+    \item \textbf{Holdout}: el efecto de la primera semana no dura.
+    \item \textbf{Bandits}: no queremos gastar gente en las versiones malas.
+    \item \textbf{Degradación}: medir cuánto vale algo que ya existe.
+  \end{itemize}
+  \item \textbf{Construir la plataforma}: cuando la plataforma real no deja sortear, se hace una (MusicLab).
+  \item \textbf{Cómo elegir el diseño}, un ejercicio y la exposición del TG2.
+\end{enumerate}
+
+\vspace{0.2cm}
+Archivos en Paideia: \texttt{analisis-s14.R} y su base \texttt{plataformas-s14-simulado.xlsx}. La página de hoy está en \texttt{josemendozas.github.io/habita}.
+\end{frame}
+
+
+% ============================================================
+\section{Por qué experimentan tanto}
+% ============================================================
+
+\begin{frame}{Las buenas ideas son pocas}
+Kohavi, Tang y Xu (2020) dirigieron la experimentación en Microsoft, Google y LinkedIn. Su libro es la referencia de esta clase.
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item En Microsoft, solo \textbf{un tercio} de las ideas probadas mejoró la métrica que buscaba mejorar. En Bing y Google, para algunas métricas, entre \textbf{10\% y 20\%} (p.~13).
+  \item Un ejemplo: en 2012, en Bing, alguien propuso alargar el título de los anuncios. La idea estuvo más de seis meses esperando. Cuando por fin se probó, el ingreso subió 12\%, más de 100 millones de dólares al año solo en EE.~UU. (p.~3).
+\end{itemize}
+
+\vspace{0.2cm}
+Conclusión de las plataformas: no se puede adivinar qué funciona, así que se prueba todo. Bing corre más de 10,000 experimentos al año (p.~5).
+\end{frame}
+
+
+\begin{frame}{El vocabulario de las plataformas}
+Kohavi et al.\ (2020, cap.~1) usan estos términos. Los vamos a usar toda la clase:
+\begin{itemize}
+  \item \textbf{Variante}: cada versión que se prueba. El control es la versión actual (p.~7).
+  \item \textbf{OEC} (\emph{Overall Evaluation Criterion}): ``A quantitative measure of the experiment's objective'' (p.~6). Por ejemplo, días activos por usuario. Es la métrica con la que se decide.
+  \item \textbf{Unidad de aleatorización}: qué se sortea. Lo usual es el usuario: su identificador pasa por una función (\emph{hashing}) que lo manda siempre a la misma variante (p.~7).
+  \item \textbf{Métricas de resguardo} (\emph{guardrail}): lo que no se puede empeorar aunque mejore la OEC, como el tiempo de carga de la página (p.~92).
+  \item \textbf{Rampa}: no se lanza de golpe. Se empieza con poca gente para detectar fallas y se sube a 50\%, que es donde se mide con más precisión; el libro recomienda quedarse ahí al menos una semana (pp.~172-174).
+\end{itemize}
+
+\vspace{0.2cm}
+Hoy vemos qué hacer cuando ``sortear usuarios 50/50 y comparar la OEC'' no funciona.
+\end{frame}
+
+
+\begin{frame}{El A/B del bloque 4 y sus límites}
+En el bloque 4: se sortean \textbf{personas} en dos grupos, cada grupo ve una versión y se comparan los resultados. Funciona muy bien, pero no siempre se puede o no siempre basta:
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{p{5.2cm}p{4.6cm}l}
+\toprule
+Problema & Por qué falla el A/B & Diseño \\
+\midrule
+El producto todavía no existe & No hay nada que mostrar & Puerta pintada \\
+Comparar dos rankings o recomendadores & Necesita muchísima gente & Interleaving \\
+Los usuarios comparten recursos (choferes) & El tratado le quita al control & Switchback \\
+El efecto de la primera semana no dura & Mide la novedad & Holdout \\
+Probar varias versiones cuesta gente & La mitad va a lo peor & Bandit \\
+Saber cuánto vale algo que ya existe & No se puede ``agregar'' lo que ya está & Degradación \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+
+% ============================================================
+\section{Experimento en vivo}
+% ============================================================
+
+\begin{frame}{Experimento en vivo: Habita}
+\begin{center}
+\Large\texttt{josemendozas.github.io/habita}
+\end{center}
+
+\vspace{0.3cm}
+\begin{itemize}
+  \item Habita es un portal de alquileres ficticio. Harán 5 búsquedas; en cada una verán 8 departamentos.
+  \item Hagan clic en \textbf{``Quiero visitarlo''} en el que más les interese. Al final hay dos preguntas cortas.
+  \item Toma unos 4 minutos. Respondan como si de verdad buscaran departamento.
+\end{itemize}
+
+\vspace{0.3cm}
+No les cuento todavía qué estamos probando: en esa visita corren \textbf{seis experimentos a la vez}. Los vamos destapando durante la clase, con sus datos en el panel en vivo.
+\end{frame}
+
+
+% ============================================================
+\section{Puerta pintada}
+% ============================================================
+
+\begin{frame}{Puerta pintada (\emph{painted door} o \emph{fake door})}
+\textbf{Problema:} ¿vale la pena construir algo? Construirlo es caro y preguntar ``¿lo usarías?'' tiene sesgo hipotético (lo vimos en conjoint).
+
+\vspace{0.2cm}
+\textbf{Idea:} se pinta una puerta en la pared y se cuenta cuántos intentan abrirla. Se pone el botón de una función que no existe; al hacer clic, la persona ve ``pronto disponible''.
+
+\vspace{0.2cm}
+\textbf{Qué mide:} demanda \textbf{revelada}. Es una conducta, no una opinión.
+
+\vspace{0.2cm}
+\textbf{En Habita:} cada aviso tenía un botón \textbf{``Tour 360°''}. Ese tour no existe.
+\end{frame}
+
+
+\begin{frame}{El caso del libro: un campo de cupón}
+Kohavi et al.\ (2020, cap.~2) usan una tienda online \textbf{ficticia}. La tienda piensa enviar cupones. Antes de construir el sistema, solo agrega el \textbf{campo} para escribir un cupón en la página de pago. Escriba lo que escriba, responde ``Invalid Coupon Code'' (p.~27).
+
+\vspace{0.15cm}
+\textbf{Qué se mide:} ingreso por usuario = dinero que dejó, en promedio, cada usuario que empezó a pagar.
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Grupo sorteado & Ingreso por usuario & Diferencia con el control & IC 95\% \\
+\midrule
+Control (sin campo) & \$3.21 & & \\
+Versión 1 (campo en la página) & \$3.12 & $-\$0.09$ \; ($-2.8\%$) & $[-4.3\%; -1.3\%]$ \\
+Versión 2 (ventana emergente) & \$2.96 & $-\$0.25$ \; ($-7.8\%$) & $[-9.3\%; -6.3\%]$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.05cm}
+{\footnotesize Fuente: Tabla 2.1, p.~35. El \% es la diferencia dividida entre el control: $-0.09/3.21 = -2.8\%$.}
+\end{center}
+
+\begin{itemize}
+  \item Con el campo, cada usuario deja menos dinero, porque \textbf{menos gente termina la compra} (p.~35): se distraen buscando un cupón que no tienen.
+  \item La idea se descarta sin haber construido nada: ``A/B testing with a painted door saved us a large effort!'' (p.~36).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Cómo se analiza}
+Es una proporción con su intervalo:
+\[
+  \hat p = \frac{\text{personas que hicieron clic}}{\text{personas que vieron el botón}}
+\]
+
+\begin{itemize}
+  \item Por \textbf{persona}, no por clic: alguien que hace clic cinco veces cuenta una vez.
+  \item Si se quiere comparar dos versiones de la puerta (por ejemplo, dos nombres del botón), se sortea cuál ve cada persona y se comparan las proporciones: es un A/B sobre la puerta.
+  \item Se compara contra un umbral fijado \textbf{antes}: ``lo construimos si al menos 20\% hace clic''.
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Con sus datos:} sección 3 de \texttt{analisis-s14.R}. Con la base simulada, 77.5\% de las personas hizo clic en el tour (IC 95\%: 62\% a 89\%).
+\end{frame}
+
+
+\begin{frame}{¿Cuánta gente necesita una puerta pintada?}
+Si se quiere estimar la proporción $p$ con un margen de error $m$ (IC 95\%):
+\[
+  n = \frac{1.96^2 \, p\,(1-p)}{m^2}
+\]
+
+\begin{itemize}
+  \item Si se espera que alrededor de 20\% haga clic y se quiere $\pm 5$ puntos: $n = 1.96^2 \times 0.2 \times 0.8 / 0.05^2 \approx 246$ personas.
+  \item Con $\pm 10$ puntos bastan unas 62.
+  \item Hoy, con unas 30 personas, el margen es de casi $\pm 15$ puntos. Sirve para la clase, no para decidir una inversión.
+\end{itemize}
+
+\vspace{0.2cm}
+La ventaja de la puerta pintada es que es barata: en una plataforma con miles de visitas al día, 246 personas se juntan en horas.
+\end{frame}
+
+
+\begin{frame}{Cuando la puerta es una página web entera}
+A veces lo que se pinta no es un botón sino una \textbf{página completa}: una página de un producto que no existe, para ver si la gente deja su correo. En la industria se le llama \emph{smoke test} o MVP (producto mínimo viable).
+
+\vspace{0.2cm}
+\textbf{Buffer} (Gascoigne 2011), una app para programar tuits, antes de escribir el programa:
+\begin{enumerate}
+  \item Una página de dos pantallas que explicaba la idea y pedía el correo. Objetivo: ``check whether people would even consider using the app''.
+  \item Luego agregó una página de precios entre las dos: ``One extra click before they gave me their email''. Así medía si la gente estaba dispuesta a pagar, ``by detecting which plan they click on''.
+  \item Resultado: la gente seguía dejando su correo y ``a small number of people were clicking on paid plans''. Recién ahí construyó el producto, en 7 semanas. Tuvo su primer cliente que pagaba ``within 4 days'' del lanzamiento.
+\end{enumerate}
+
+\vspace{0.2cm}
+El clic en un plan de pago es una medida \textbf{revelada} de disposición a pagar, como la WTP del conjoint pero con una conducta. El post no da cifras: es un caso para entender la idea, no evidencia.
+\end{frame}
+
+
+\begin{frame}{Cómo se diseña una puerta pintada}
+\begin{enumerate}
+  \item \textbf{La acción que revela demanda}: un clic, dejar el correo, elegir un plan. Mientras más costosa la acción, más creíble la demanda (Buffer agregó un clic más a propósito).
+  \item \textbf{El umbral, antes de ver los datos}: ``construimos si al menos 20\% hace clic''.
+  \item \textbf{El tamaño de muestra} para ese margen de error.
+  \item \textbf{El mensaje después del clic}: decir la verdad (``todavía no está disponible'') y, si se puede, ofrecer avisar cuando exista.
+  \item \textbf{Si hay versiones} (dos precios, dos nombres), sortear cuál ve cada persona.
+  \item \textbf{Medir el costo}: el caso del cupón muestra que la puerta misma puede bajar las ventas.
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{¿Es ético pintar puertas?}
+Kohavi et al.\ (2020, cap.~9) separan dos tipos de experimentos:
+\begin{itemize}
+  \item \textbf{Probar cambios del producto}, incluso para empeorarlo a propósito, con riesgo mínimo: ``there is no deception of users in these cases'' (p.~119).
+  \item \textbf{Experimentos de engaño}: ``Deception experiments carry higher ethical risk and raise questions about whether participants are respected'' (p.~120). Ejemplo: OKCupid dijo a parejas que eran 30\%, 60\% o 90\% compatibles, sin que fuera cierto (p.~117).
+\end{itemize}
+
+\vspace{0.2cm}
+El libro \textbf{no discute} la ética de la puerta pintada. Para pensar:
+\begin{itemize}
+  \item ¿Mostrar un botón de algo que no existe es engañar?
+  \item ¿Cambia si al hacer clic se dice la verdad (``pronto disponible'')?
+  \item ¿Y en una encuesta académica? Hoy les avisamos al inicio que al final explicaríamos el diseño.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Interleaving}
+% ============================================================
+
+\begin{frame}{Interleaving: el problema}
+Las plataformas viven de \textbf{ordenar}: qué departamentos aparecen primero, qué película, qué resultado de búsqueda.
+
+\vspace{0.2cm}
+¿Cómo saber si un ranking nuevo es mejor?
+\begin{itemize}
+  \item \textbf{Con un A/B}: la mitad ve el ranking A y la mitad el B, y se mide algo ``absoluto'' (en qué posición hacen clic, cuántos clics, cuánto tardan).
+  \item Problema: dos buenos rankings producen diferencias pequeñas, y la gente varía mucho entre sí. Se necesita muchísima gente.
+\end{itemize}
+
+\vspace{0.2cm}
+Radlinski, Kurup y Joachims (2008) lo probaron en el buscador de arXiv.org (unas 700 búsquedas al día). Empeoraron el ranking a propósito, así que sabían cuál era mejor. Resultado: ``none of the eight absolute usage metrics we explore (e.g., number of clicks, frequency of query reformulations, abandonment) reliably reflect retrieval quality for the sample sizes we consider'' (p.~43). El diseño \textbf{pareado} sí acertó (p.~51).
+\end{frame}
+
+
+\begin{frame}{Interleaving: la idea}
+\textbf{Cada persona compara los dos rankings sin saberlo.} Ve \textbf{una sola lista} que mezcla los resultados de A y de B. Se mira de cuál ranking vino lo que eligió.
+
+\vspace{0.2cm}
+Es la misma lógica de los diseños \textbf{dentro de la persona} que vimos en conjoint y MaxDiff: cada persona es su propio control, así que las diferencias entre personas no meten ruido.
+
+\vspace{0.2cm}
+\textbf{Método \emph{team draft}} (como cuando dos capitanes eligen jugadores):
+\begin{enumerate}
+  \item En cada ronda se tira una moneda para ver qué ranking elige primero.
+  \item Cada ranking agrega a la lista su mejor resultado que aún no esté en ella.
+  \item Se repite hasta llenar la lista. Cada resultado queda ``del equipo'' que lo eligió.
+  \item Si la persona elige un resultado del equipo B, la búsqueda la gana B.
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{\emph{Team draft} paso a paso}
+Dos rankings ordenan los mismos departamentos (D1, D2, \ldots). Se arma una lista de 6.
+
+\vspace{0.1cm}
+\begin{center}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Puesto en el ranking & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+Ranking A (más barato) & D1 & D2 & D3 & D4 & D5 & D6 \\
+Ranking B (recomendado) & D3 & D7 & D1 & D8 & D2 & D9 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.25cm}
+\begin{tabular}{llll}
+\toprule
+Ronda & Moneda & Elige primero & Elige segundo \\
+\midrule
+1 & B & B: D3 & A: D1 \\
+2 & A & A: D2 & B: D7 (D3 y D1 ya están) \\
+3 & A & A: D4 (D3 ya está) & B: D8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.1cm}
+Lista que ve la persona: \textbf{D3 (B), D1 (A), D2 (A), D7 (B), D4 (A), D8 (B)}. Cada ranking puso 3.
+\begin{itemize}
+  \item Si elige D7 o D8, gana B. Si elige D1, D2 o D4, gana A.
+  \item D3 está primero en B y tercero en A: los dos rankings lo querían. Lo ``ganó'' B porque la moneda le dio el primer turno.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Lo que vieron hoy}
+En cada búsqueda había 20 departamentos disponibles. Dos rankings los ordenaban:
+\begin{itemize}
+  \item \textbf{Ranking A, ``el más barato primero''}: lo que hace un portal al ordenar por precio.
+  \item \textbf{Ranking B, ``recomendado''}: ordena por la utilidad estimada con el conjoint de las semanas 12 y 13 (alquiler, distrito, metraje, antigüedad y transporte).
+\end{itemize}
+
+\vspace{0.2cm}
+Los 8 avisos que vieron eran la mezcla \emph{team draft} de los dos.
+
+\vspace{0.2cm}
+La pregunta es si el recomendador basado en el conjoint ayuda a encontrar lo que la gente quiere mejor que ordenar por precio. Así se cierra el arco: \textbf{el conjoint estima preferencias, las preferencias alimentan un producto y un experimento online evalúa el producto}.
+\end{frame}
+
+
+\begin{frame}{Cómo se analiza}
+\textbf{Paso 1. Cada búsqueda tiene un ganador.} Gana el ranking que puso el aviso elegido: si la persona eligió un aviso que puso B, gana B.
+
+\vspace{0.15cm}
+\textbf{Paso 2. La hipótesis nula.} Si A y B fueran igual de buenos, cada uno ganaría la mitad de las búsquedas, como una moneda: $H_0$: B gana el 50\%.
+
+\vspace{0.15cm}
+\textbf{Paso 3. Prueba binomial.} ¿El \% de búsquedas que gana B está lejos del 50\%? Es como preguntar si una moneda está cargada: 117 caras en 200 tiros, ¿es azar?
+
+\vspace{0.15cm}
+\textbf{Paso 4. Revisar por persona.} Las 5 búsquedas de una persona no son independientes, así que se cuenta también cuántas \textbf{personas} eligieron B en la mayoría de sus búsquedas.
+
+\vspace{0.2cm}
+Con la base simulada (40 personas, 200 búsquedas; sección 2 del script):
+\begin{itemize}
+  \item B gana 117 de 200 búsquedas = 58.5\%, IC 95\% [51.3\%; 65.4\%], $p = 0.019$: no es azar.
+  \item 30 de 40 personas eligen más veces de B.
+\end{itemize}
+
+\vspace{0.15cm}
+\textbf{Sesgo de posición:} 30\% elige el primer aviso y 6\% el octavo. Por eso la moneda de cada ronda es clave: cada ranking ocupa el primer lugar la mitad de las veces.
+\end{frame}
+
+
+\begin{frame}[fragile]{En R}
+Sección 2 de \texttt{analisis-s14.R}. Una fila por aviso mostrado; nos quedamos con el elegido.
+\begin{verbatim}
+elecciones <- base %>% filter(elegido == 1)
+table(elecciones$equipo)                    # búsquedas que gana cada uno
+
+binom.test(sum(elecciones$equipo == "B"),   # ¿B gana más de 50%?
+           nrow(elecciones), p = 0.5)
+
+por_persona <- elecciones %>% group_by(session_id) %>%
+  summarise(prop_b = mean(equipo == "B"))
+sum(por_persona$prop_b > 0.5)               # personas que prefieren B
+
+prop.table(table(elecciones$posicion))      # sesgo de posición
+\end{verbatim}
+Es todo: el diseño hace el trabajo y el análisis es una proporción.
+\end{frame}
+
+
+\begin{frame}{La evidencia de la industria}
+\begin{itemize}
+  \item \textbf{Chapelle, Joachims, Radlinski y Yue (2012)}, con datos de arXiv, Bing y Yahoo!: el interleaving coincide con la dirección que indican los evaluadores expertos, y ``requires approximately 1--2 orders of magnitude less data than absolute metrics'' (p.~6:37). Es decir, entre 10 y 100 veces menos datos.
+  \item \textbf{Netflix} (Parks, Aurisset y Ramm 2017): ``interleaving is very sensitive: it requires $>$100$\times$ fewer users than our most sensitive A/B metric to achieve 95\% power''.
+\end{itemize}
+
+\vspace{0.2cm}
+La analogía de Netflix: para saber si la gente prefiere Coca-Cola o Pepsi, un A/B da solo Coca-Cola a un grupo y solo Pepsi al otro. Es mejor ofrecer \textbf{las dos a cada persona} y ver cuál toma: se elimina la diferencia entre personas que toman mucha y poca gaseosa.
+\end{frame}
+
+
+\begin{frame}{Límites del interleaving}
+\begin{itemize}
+  \item \textbf{Solo sirve para listas}: rankings, recomendaciones, resultados de búsqueda. No sirve para comparar, por ejemplo, dos precios.
+  \item \textbf{Dice cuál es mejor, no cuánto mejor} en la métrica que importa al negocio (ventas, retención). Por eso Netflix lo usa en dos etapas: interleaving para descartar rápido entre muchas ideas, ``a matter of days'', y luego un A/B con las pocas que quedan para medir el efecto en retención.
+  \item Depende de que el clic refleje preferencia. Si la gente hace clic por curiosidad, se mide curiosidad.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Switchback}
+% ============================================================
+
+\begin{frame}{Switchback: cuando los usuarios se contagian}
+Una app de delivery quiere probar un \textbf{descuento}. Hace un A/B: la mitad de usuarios tiene descuento.
+\begin{itemize}
+  \item Los usuarios con descuento piden más. Pero los \textbf{choferes son los mismos} para todos.
+  \item Los tratados ocupan choferes que habrían atendido a usuarios del control. El control empeora \textbf{por culpa del tratamiento}.
+  \item La diferencia entre grupos mezcla dos cosas: lo que ganan los tratados y lo que pierde el control. El A/B \textbf{exagera} el efecto.
+\end{itemize}
+
+\vspace{0.2cm}
+En términos del curso: se rompe el supuesto de que el resultado de una persona depende solo de su propio tratamiento (SUTVA, en el bloque 1). Kohavi et al.\ dedican el cap.~22 a esta \emph{interferencia}: pasa en mercados de dos lados (taxis, hoteles, anuncios) y en redes sociales.
+\end{frame}
+
+
+\begin{frame}{Un ejemplo con números}
+Una zona con \textbf{10 choferes} en una franja y dos grupos de usuarios del mismo tamaño. Sin descuento, cada grupo pide 6 viajes; con descuento, 9. Si hay más pedidos que choferes, se atienden 10 y se reparten en proporción a lo pedido.
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & Pedidos & Atendidos grupo 1 & Atendidos grupo 2 \\
+\midrule
+Nadie con descuento & 6 + 6 = 12 & 5 & 5 \\
+Todos con descuento & 9 + 9 = 18 & 5 & 5 \\
+A/B: grupo 1 con descuento & 9 + 6 = 15 & 6 & 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item \textbf{El A/B dice}: el descuento sube los viajes atendidos de 4 a 6 por grupo.
+  \item \textbf{La verdad}: con o sin descuento para todos, se atienden 5 por grupo. Faltan choferes, no clientes. El efecto real sobre viajes es \textbf{cero}.
+  \item El ``efecto'' del A/B son viajes que el grupo tratado le quitó al control.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Switchback: la idea}
+\textbf{En vez de sortear personas, se sortea el tiempo.} Todos tienen descuento de 2:00 a 2:30, nadie de 2:30 a 3:00, y así, con el orden sorteado.
+
+\vspace{0.2cm}
+Kohavi et al.\ (2020, p.~232): ``At any time t, you could flip a coin and decide whether to give all users Treatment or all users Control''. El libro lo llama \emph{time-based randomization}; en la industria se conoce como \emph{switchback}.
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item Dentro de cada franja no hay contagio: todos están en la misma condición.
+  \item Se comparan franjas tratadas contra franjas control.
+  \item \textbf{Costo}: la unidad es la franja, no la persona, así que hay muchas menos unidades. Si la unidad fuera el día, ``you can only collect seven sample points in a week'' (p.~232).
+  \item \textbf{Arrastre}: lo que pasa en una franja afecta a la siguiente (por ejemplo, el efecto de una tarifa dinámica en una app de taxis ``typically dissipates after one or two hours'', Bojinov et al.\ 2023, p.~7).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{¿Cada cuánto cambiar?}
+Bojinov, Simchi-Levi y Zhao (2023) resuelven el diseño óptimo:
+\begin{itemize}
+  \item En cada cambio, \textbf{50\% de probabilidad} de tratamiento y 50\% de control.
+  \item \textbf{Ni muy seguido ni muy poco}: si se cambia en cada periodo, casi nunca hay periodos seguidos con el mismo tratamiento y el arrastre contamina todo; si se cambia poco, hay pocas observaciones independientes (p.~13).
+  \item Regla: si el arrastre dura unas dos horas, sortear cada dos horas (ejemplo 7, p.~14).
+  \item Su ejemplo: una app de taxis prueba un nuevo algoritmo de tarifas en una ciudad. Periodos de 1 a 2 horas durante dos semanas (p.~5).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Simulación: un mercado de delivery}
+Sección 4 del script: 60 franjas de 30 minutos, 200 usuarios y 66 choferes por franja. El descuento sube la intención de pedir de 30\% a 36\%.
+
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\includegraphics[width=\textwidth]{figuras/switchback.pdf}
+\end{column}
+\begin{column}{0.43\textwidth}
+\small
+Efecto en \% de usuarios atendidos (500 simulaciones):
+
+\vspace{0.1cm}
+\begin{tabular}{lcc}
+\toprule
+ & Promedio & Desv.\ est. \\
+\midrule
+Verdadero & 2.96 & \\
+A/B por usuario & 5.80 & 0.87 \\
+Switchback & 2.95 & 0.50 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+El A/B dice que el descuento casi duplica su efecto real. El switchback acierta.
+\end{column}
+\end{columns}
+\end{frame}
+
+
+\begin{frame}{Cómo se analiza un switchback}
+\begin{itemize}
+  \item \textbf{La unidad es la franja.} Se calcula el resultado de cada franja (por ejemplo, \% de usuarios atendidos) y se comparan los promedios de las franjas tratadas y las de control.
+  \item \textbf{El error estándar se calcula con el número de franjas}, no con el de usuarios. En la simulación hay 60 franjas, no 12,000 personas: por eso el switchback, aun sin sesgo, tiene que juntar suficientes franjas.
+  \item \textbf{Arrastre}: si lo que pasa en una franja contamina el inicio de la siguiente, una salida práctica es no usar los primeros minutos de cada franja. Bojinov et al.\ (2023) lo resuelven eligiendo el largo de la franja.
+  \item \textbf{Ciclos}: la demanda cambia por hora y por día. Conviene que el sorteo cubra todas las horas y días de la semana, para que no caigan todas las franjas tratadas en la hora punta.
+\end{itemize}
+
+\vspace{0.2cm}
+Es el mismo razonamiento de los conglomerados del bloque 4: se sortea el grupo y se analiza con tantas observaciones como grupos.
+\end{frame}
+
+
+\begin{frame}{El switchback de Habita}
+\textbf{Lo que pasó sin que lo notaran:} el reloj de la clase estaba partido en franjas de 30 segundos. En la mitad de las franjas, sorteadas, \textbf{todos} (salvo el holdout) veían en cada aviso ``N personas lo están viendo''.
+\begin{itemize}
+  \item Pregunta: ¿el aviso de demanda hace que la gente decida más rápido?
+  \item Unidad: la franja. Se promedia el tiempo para decidir en cada franja y se comparan franjas con y sin aviso (sección 7a del script).
+  \item Base simulada: 22 franjas (11 con aviso y 11 sin aviso); 17.5 segundos con aviso y 18.2 sin aviso, $p = 0.54$. La prueba usa 22 franjas, no 200 búsquedas: con tan pocas unidades no se detecta nada.
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Para discutir:} el número de personas mirando era \textbf{inventado}. Es un patrón oscuro (\emph{dark pattern}) común en sitios de reservas. ¿Se puede probar algo así con usuarios reales? Compárenlo con el criterio de Kohavi sobre experimentos de engaño (p.~120).
+\end{frame}
+
+
+\begin{frame}{Otras formas de evitar el contagio}
+Kohavi et al.\ (2020, pp.~232-234):
+\begin{itemize}
+  \item \textbf{Por región (geo)}: una ciudad con el cambio y otra sin él. Pocas unidades, poca potencia.
+  \item \textbf{Por grupos de la red}: se sortean grupos de amigos enteros. En LinkedIn, aun al dividir toda la red en 10,000 grupos, más de 80\% de las conexiones quedaban entre grupos distintos (p.~233).
+  \item \textbf{Ego y sus contactos}: se trata a una persona y se mira a sus contactos, para medir el efecto directo y el derrame.
+\end{itemize}
+
+\vspace{0.2cm}
+Es la misma idea de los conglomerados del bloque 4: si los individuos se afectan entre sí, se sortea el grupo que los contiene.
+\end{frame}
+
+
+% ============================================================
+\section{Holdout}
+% ============================================================
+
+\begin{frame}{Holdout: el efecto de la primera semana engaña}
+\begin{itemize}
+  \item \textbf{Efecto novedad}: algo nuevo llama la atención y luego se gasta. En MSN, un cambio en el enlace a Outlook tuvo 28\% más clics en el tratamiento; la causa era que los usuarios, confundidos, hacían clic varias veces (p.~50).
+  \item \textbf{Efecto de primacía}: lo contrario. Al inicio la gente se resiste a lo nuevo y después lo adopta.
+\end{itemize}
+
+\vspace{0.2cm}
+Un A/B de una semana mide la novedad, no el efecto que se queda. Soluciones (Kohavi et al.\ caps.~15 y 23):
+\begin{itemize}
+  \item \textbf{Holdout}: se lanza el cambio a casi todos, pero ``a small fraction (e.g., 5-10\%) of users do not receive the new Treatment for a period of time (e.g., two months)'' (p.~173).
+  \item \textbf{Experimento reverso}: después de lanzar a todos, se devuelve a un grupo al control y se mide la diferencia (p.~176).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Simulación: un rediseño con efecto novedad}
+Sección 5 del script. Semana 1: A/B 50/50 con 10,000 personas. Desde la semana 2: se lanza a 90\% y 10\% queda como holdout. La línea punteada es el efecto verdadero.
+
+\begin{center}
+\includegraphics[width=0.56\textwidth]{figuras/holdout.pdf}
+\end{center}
+
+La semana 1 dice +15 puntos. El efecto que se queda es +2. Con solo el A/B se habría sobrestimado siete veces.
+\end{frame}
+
+
+\begin{frame}{Cómo se detecta la novedad}
+\textbf{Primer paso, el más simple}: graficar el efecto \textbf{día por día}. Kohavi et al.\ (p.~51): ``An important check for primacy and novelty effects is to plot usage over time and see whether it's increasing or decreasing''.
+\begin{itemize}
+  \item Si el efecto baja con los días, hay novedad. Si sube, hay primacía.
+  \item El análisis estándar supone un efecto constante en el tiempo; una tendencia es ``a red flag'' (p.~51).
+  \item Truco: tomar solo a los usuarios que llegaron el primer o segundo día y seguir su efecto en el tiempo (p.~51). Así no se mezcla el desgaste con la llegada de gente nueva.
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Análisis post-período} (Kohavi et al., p.~242): se corre el experimento hasta el día $T$, luego se pone a \textbf{todos} en la misma versión y se compara a los que estuvieron en tratamiento con los que estuvieron en control. Si siguen distintos aunque ahora ven lo mismo, el tratamiento cambió su conducta: un efecto \textbf{aprendido}.
+\end{frame}
+
+
+\begin{frame}{Un efecto aprendido: más anuncios}
+Hohnhold, O'Brien y Tang (2015), en Google, citados por Kohavi et al.\ (p.~243):
+\begin{itemize}
+  \item Estudian qué pasa con los clics en anuncios cuando se \textbf{aumenta la cantidad de anuncios} que ve cada usuario.
+  \item Encuentran un efecto aprendido: los usuarios se adaptan con el tiempo, y ``user learning is considered the key reason'' de la diferencia que aparece en el post-período (p.~243).
+  \item Kohavi lo explica en general: ``Users may adjust the rate they click on ads if they realize the ads' quality is poor'' (p.~236). Un A/B corto mide la conducta de antes de que la gente aprenda.
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Lección}: cuando el tratamiento es algo que la gente puede ``aprender'' (anuncios, notificaciones, mensajes de cobranza), el A/B corto es sospechoso. Ahí se justifica un holdout.
+\end{frame}
+
+
+\begin{frame}{El costo del holdout}
+\begin{itemize}
+  \item Un 10\% de usuarios se queda meses sin una mejora. Kohavi et al.\ (p.~175): ``it could also be unethical when we know there is a superior experience but deliberately delay the delivery of such experience, especially when customers are paying equally''.
+  \item Con 10\% en el control, los intervalos son más anchos (en el gráfico, semanas 2 a 12).
+  \item En meses cambian otras cosas: la gente que entra y sale, la temporada. Por eso se compara con el holdout de la \textbf{misma} semana, no con la semana 1.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{El holdout de Habita}
+A 20\% de las personas, sorteadas, \textbf{nunca} se les mostró el aviso ``N personas lo están viendo''. Es un holdout en miniatura: en vez de semanas, cinco búsquedas.
+\begin{itemize}
+  \item Pregunta: ¿el aviso acelera la decisión siempre, o solo las primeras veces que se ve?
+  \item Se compara, en cada búsqueda, el tiempo de quienes vieron el aviso con el del holdout (sección 7d).
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Búsqueda & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+Con aviso (segundos) & 15.3 & 18.4 & 17.4 & 17.6 & 20.0 \\
+Holdout (segundos) & 19.8 & 20.0 & 22.4 & 15.5 & 19.5 \\
+Diferencia & $-4.5$ & $-1.6$ & $-5.0$ & $+2.1$ & $+0.5$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Base simulada, donde el efecto se gasta a propósito: al inicio el aviso acelera; en las búsquedas 4 y 5 ya no.
+  \item Con 12 de 40 personas en el holdout, cada número tiene mucho ruido. Por eso las plataformas usan holdouts de miles de usuarios por meses.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Bandits}
+% ============================================================
+
+\begin{frame}{Bandits: no desperdiciar gente en lo peor}
+Se prueban cuatro mensajes para invitar a vacunarse. En un experimento normal, cada uno recibe 25\% de la gente hasta el final, aunque a mitad de camino ya se vea que uno es malo.
+
+\vspace{0.2cm}
+\textbf{Bandit} (como las máquinas tragamonedas, \emph{one-armed bandits}): el experimento se hace por \textbf{olas} y en cada ola se reasigna la gente según cómo van los mensajes.
+
+\vspace{0.2cm}
+\textbf{Thompson sampling}, en palabras simples:
+\begin{enumerate}
+  \item Con los datos hasta ahora, se calcula la probabilidad de que cada mensaje sea el mejor.
+  \item En la ola siguiente, cada mensaje recibe gente en esa proporción. Si el mensaje 3 tiene 70\% de probabilidad de ser el mejor, recibe 70\% de la ola.
+  \item Se repite. Los malos van recibiendo cada vez menos gente, pero nunca cero mientras haya duda.
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Thompson a mano: dos mensajes}
+Primera ola: 100 personas, 50 en cada mensaje.
+
+\vspace{0.1cm}
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & Respondieron & Tasa & Intervalo 95\% \\
+\midrule
+Mensaje 1 & 6 de 50 & 12\% & [6\%; 24\%] \\
+Mensaje 2 & 10 de 50 & 20\% & [11\%; 33\%] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Los intervalos se cruzan: todavía no sabemos cuál es mejor.
+  \item Thompson pregunta: ¿qué probabilidad hay de que el mensaje 2 sea mejor? Se sortean muchas veces tasas posibles para cada mensaje (con su incertidumbre) y se cuenta en cuántas gana el 2. Resultado: \textbf{86\%}.
+  \item En la segunda ola: \textbf{86\% de la gente al mensaje 2 y 14\% al mensaje 1}.
+  \item Si en la ola 2 el mensaje 1 se recupera, su probabilidad sube y recibe más gente en la ola 3. Nadie queda fuera mientras haya duda.
+\end{itemize}
+
+\vspace{0.1cm}
+\footnotesize En R: \texttt{mean(rbeta(1e6, 11, 41) > rbeta(1e6, 7, 45))}. Los números son respuestas + 1 y no respuestas + 1 (distribución beta).
+\end{frame}
+
+
+\begin{frame}{Simulación: cuatro mensajes}
+Sección 6 del script. Tasas de respuesta verdaderas: 10\%, 12\%, \textbf{15\%} y 11\%. 2,000 personas en 20 olas de 100. Promedio de 500 experimentos:
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Reparto fijo & Thompson \\
+\midrule
+Personas que respondieron & 240 & 270 \\
+\% de gente en el mejor mensaje & 25\% & 59\% \\
+\% de veces que identifica el mejor & 88\% & 93\% \\
+Personas en el peor mensaje & 499 & 199 \\
+Error al estimar el peor mensaje (puntos) & $0.0$ & $-1.4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+El bandit consigue 30 respuestas más con la misma gente y encuentra el mejor al menos igual de bien. A cambio, sabe poco de los mensajes malos, y lo que sabe está \textbf{sesgado}: los deja de usar justo cuando tuvieron mala suerte.
+\end{frame}
+
+
+\begin{frame}{Bandits en ciencias sociales: consultas populares}
+\begin{itemize}
+  \item \textbf{Offer-Westort, Coppock y Green (2021)}, \emph{American Journal of Political Science}. 1,000 personas en MTurk, asignadas con Thompson. ¿Qué redacción de una consulta popular (referéndum) logra más apoyo? Probaron 10 redacciones para subir el salario mínimo y 8 para una ley de ``derecho al trabajo'' (pp.~834-835).
+  \begin{itemize}
+    \item Derecho al trabajo: una redacción salió con 0.906 de probabilidad de ser la mejor. Salario mínimo: sin ganador claro (la mejor, con 0.219).
+    \item En simulaciones, el diseño adaptativo eligió la mejor redacción 47\% y 65\% de las veces, frente a 37\% y 58\% del diseño fijo (p.~837).
+  \end{itemize}
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Cuándo conviene un bandit:} muchas versiones, resultado que se observa rápido (un clic, una respuesta) y una sola métrica clara. Kohavi et al.\ (p.~25) advierten justamente eso: necesita una métrica única que se pueda medir entre olas, y puede introducir sesgo.
+\end{frame}
+
+
+\begin{frame}{Bandits en una política pública}
+\textbf{Kasy y Sautmann (2021)}, \emph{Econometrica}. Una ONG quiere inscribir a agricultores de arroz de un estado de la India en un servicio de asesoría por teléfono. ¿Qué tipo de llamada funciona mejor? (pp.~122-123)
+\begin{itemize}
+  \item 6 versiones: llamada a las 10 am o a las 6:30 pm, sin SMS, con SMS una hora antes o con SMS un día antes.
+  \item 10,000 números en 17 olas.
+  \item Ganadora: llamar a las 10 am con un SMS una hora antes, con 19.3\% de éxito y más de 75\% de probabilidad de ser la mejor.
+  \item Casi 40\% de los agricultores recibió la mejor llamada y menos de 4\% la peor. La tasa de éxito dentro del experimento fue 18.04\%, frente a 17.15\% estimada con reparto igual.
+\end{itemize}
+
+\vspace{0.2cm}
+Usan \emph{exploration sampling}, una variante de Thompson pensada para \textbf{elegir una política al final}: no deja de comparar al favorito con sus rivales cercanos y nunca le da más de la mitad de la muestra (p.~114).
+
+\end{frame}
+
+
+\begin{frame}{El bandit de Habita}
+Al final, Habita ofrecía activar alertas de avisos nuevos (otra puerta pintada: las alertas no existen). Había \textbf{cuatro textos}:
+\begin{enumerate}
+  \item ``¿Te avisamos cuando aparezca un depa como este?''
+  \item ``Activa tus alertas gratis''
+  \item ``Los buenos depas se alquilan rápido''
+  \item ``Avisos nuevos en [el distrito que eligieron]''
+\end{enumerate}
+
+\vspace{0.1cm}
+Cada persona que llegaba recibía un texto con \textbf{Thompson sampling}, usando los ``sí'' de quienes respondieron antes. El panel en vivo muestra cómo fue cambiando el reparto.
+
+\vspace{0.1cm}
+Base simulada (sección 7c): el texto 4 recibió 17 de 40 personas y el 1 solo 4. Lo que se sabe del texto 1 es poco y sesgado, como vimos en la simulación.
+\end{frame}
+
+
+% ============================================================
+\section{Degradación}
+% ============================================================
+
+\begin{frame}{Degradación: empeorar a propósito}
+\textbf{Problema:} ¿cuánto vale que la página cargue más rápido? No se puede ``agregar'' velocidad para probarlo sin antes invertir en lograrla.
+
+\vspace{0.2cm}
+\textbf{Idea:} hacer lo contrario. Se hace la página más \textbf{lenta} a propósito para un grupo, y se supone que el efecto de acelerar es el mismo, con signo opuesto.
+\begin{itemize}
+  \item Amazon: ``a 100 msec slowdown experiment decreased sales by 1\%'' (p.~82).
+  \item Bing probó dos retrasos, 100 y 250 milisegundos, para comprobar que el efecto es lineal: el de 250 fue unas 2.5 veces el de 100 (p.~84).
+  \item Con eso, cada mejora de velocidad tiene un valor en dinero. En 2017, cada décima de segundo valía 18 millones de dólares al año para Bing (p.~81).
+\end{itemize}
+
+\vspace{0.2cm}
+Kohavi lo considera aceptable porque el riesgo es mínimo y no hay engaño (p.~119). Lo mismo vale para apagar una función, como las recomendaciones, para medir cuánto aportan.
+\end{frame}
+
+
+\begin{frame}{El supuesto clave: la línea recta}
+Kohavi et al.\ (p.~83): ``the metric (e.g., revenue) graph vs. performance is well approximated by a linear line around the point matching today's performance''.
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item Si 100 ms más lento baja las ventas 1\%, se supone que 100 ms más rápido las sube 1\%. Solo vale \textbf{cerca} de la velocidad actual.
+  \item Cómo se comprueba: degradar en \textbf{dos} niveles. Si la línea es recta, el efecto de 250 ms debe ser 2.5 veces el de 100 ms. En Bing lo fue, ``within the confidence intervals'' (p.~84).
+  \item Con un solo nivel no se puede saber si la relación es recta o curva.
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{La misma lógica sirve fuera de la web}: para saber cuánto vale un recordatorio por SMS que ya se envía a todos, se deja de enviar a un grupo sorteado. Se ``degrada'' el servicio para medirlo, y por eso hay que justificar que el daño es mínimo y temporal.
+\end{frame}
+
+
+\begin{frame}{La degradación de Habita}
+A cada persona se le sorteó un retraso al cargar los avisos: \textbf{0, 1 o 2.5 segundos}, con la animación de ``cargando'' de cualquier página. Al final respondieron qué tan fácil fue encontrar un depa (1 a 5).
+\begin{itemize}
+  \item Tres niveles, no dos: así se puede ver si la relación es una línea recta, como hizo Bing con 100 y 250 ms.
+  \item Base simulada (sección 7b del script):
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Retraso & 0 s & 1 s & 2.5 s \\
+\midrule
+Personas & 5 & 20 & 15 \\
+Facilidad promedio & 3.80 & 4.00 & 2.93 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Regresión: cada segundo de retraso baja la facilidad en 0.50 puntos ($p = 0.005$). Ojo: el sorteo dejó solo 5 personas sin retraso, y su promedio queda por debajo del de 1 s. Con pocas personas por grupo pasa.
+  \item Nadie supo que su página era más lenta a propósito. La pregunta de facilidad no menciona la velocidad.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Construir la plataforma}
+% ============================================================
+
+\begin{frame}{Cuando el investigador construye la página: MusicLab}
+¿Por qué unas canciones son éxitos y otras no? En un mercado real no se puede sortear el pasado. Salganik, Dodds y Watts (2006, \emph{Science}) \textbf{crearon su propio mercado}: una página web de música (musiclab.columbia.edu).
+\begin{itemize}
+  \item 14,341 participantes, ``recruited mostly from a teen-interest World Wide Web site'' (p.~854). 48 canciones de bandas desconocidas. Podían escucharlas, calificarlas y descargarlas gratis.
+  \item Cada persona que llegaba se sorteaba: 20\% a la condición \textbf{independiente} (sin información de los demás) y 10\% a cada uno de \textbf{ocho ``mundos''} con influencia social, donde veía cuántas veces se había descargado cada canción \textbf{en su mundo} (material suplementario).
+  \item Experimento 1: canciones en una grilla de $16 \times 3$, en orden al azar. Experimento 2: en una columna, ordenadas por descargas. La señal social es más visible en el 2 (pp.~854-855).
+\end{itemize}
+
+\vspace{0.1cm}
+Los ocho mundos son \textbf{ocho historias paralelas} con las mismas canciones y el mismo punto de partida: algo imposible de observar fuera de un experimento.
+\end{frame}
+
+
+\begin{frame}{MusicLab: qué encontraron y por qué importa aquí}
+\begin{itemize}
+  \item En los dos experimentos, los ocho mundos con influencia social fueron \textbf{más desiguales} que el independiente: las canciones populares fueron más populares y las impopulares, menos (p.~855).
+  \item El éxito fue \textbf{más impredecible}: la misma canción podía ir bien en un mundo y mal en otro. Más aún en el experimento 2, donde la señal social era más fuerte.
+  \item ``The `best' songs never do very badly, and the `worst' songs never do extremely well, but almost any other result is possible'' (p.~855).
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Por qué está en esta clase:}
+\begin{itemize}
+  \item Es la misma idea que Habita: cuando la plataforma real no deja sortear lo que interesa, se construye una que sí deja.
+  \item El orden de la lista (experimento 2) cambió los resultados. Es el sesgo de posición que vimos en el interleaving.
+  \item Costo: muchísima gente y una página que tiene que funcionar meses (de octubre de 2004 a marzo de 2005).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{¿Quién controla la página?}
+Solo se puede sortear y medir \textbf{lo que el código de la página permite}. Antes de la pregunta de investigación: ¿quién controla ese código?
+
+\vspace{0.15cm}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.9cm}}
+\toprule
+Control & Ejemplos & Qué se puede hacer \\
+\midrule
+Total & Código propio en GitHub Pages, Vercel o Netlify; WordPress en servidor propio & Sortear cualquier cosa, medir cada clic, guardar los datos donde uno quiera. Habita está aquí. \\
+Parcial & Wix, Squarespace, WordPress.com, Shopify & Lo que permitan los plugins o el código insertable, según el plan (en Shopify, el checkout a fondo es solo del plan Plus). \\
+Lo que da el dueño & Amazon (\emph{Manage Your Experiments}), Meta (A/B de anuncios) & Solo el experimento que la plataforma ofrece, con sus métricas. \\
+Ninguno & La página de otro, sin acuerdo & Observar desde fuera. Ya no es un experimento. \\
+\bottomrule
+\end{tabular}
+
+\small
+\vspace{0.2cm}
+Alojar la página (\emph{hosting}) no es controlarla. Las reglas de cada plan cambian seguido: revisarlas antes de diseñar.
+\end{frame}
+
+
+\begin{frame}{Medir: qué registra la página y dónde queda}
+\small
+En Habita: \textbf{celular} (registra cada clic) $\rightarrow$ \textbf{Apps Script} (intermediario) $\rightarrow$ \textbf{Google Sheet} $\rightarrow$ panel en vivo y R.
+\begin{itemize}
+  \item \textbf{Nada secreto va en la página.} Todo lo que corre en el celular es público. La clave para escribir en el Sheet vive en el intermediario.
+  \item \textbf{Registrar del lado del usuario o del servidor.} El celular ve lo que la persona ve y hace (clics, tiempos, errores); el servidor, lo que hace el sistema. Kohavi et al.\ (2020, cap.~13, pp.~162-164).
+  \item \textbf{Lo que se registra en el celular se pierde.} Si la persona cierra o cambia de página antes del envío, la fila no llega (p.~163). Habita reintenta tres veces y avisa si falla.
+  \item \textbf{No restar horas de relojes distintos.} El reloj del celular puede estar mal; ``never subtract client and server times'' (p.~164). Habita mide el tiempo de decisión solo con el reloj del celular.
+  \item \textbf{Una llave para unir todo.} Cada fila lleva el mismo \texttt{session\_id} de la persona (pp.~164-165).
+  \item \textbf{Probar de punta a punta antes de abrir.} Una visita de prueba completa, revisar que lleguen las filas y borrarlas.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Cierre}
+% ============================================================
+
+\begin{frame}{Habita: seis experimentos en una visita}
+\begin{center}
+\small
+\begin{tabular}{lp{4.4cm}p{3.4cm}l}
+\toprule
+Diseño & Qué se sorteó & Qué se midió & Script \\
+\midrule
+Interleaving & Quién elige primero en cada ronda de la lista & Qué ranking aportó el elegido & Secc.~2 \\
+Puerta pintada & Nada: todos ven el botón & \% que hace clic en el tour & Secc.~3 \\
+Switchback & Franjas de 30 s con o sin aviso de demanda & Segundos para decidir & Secc.~8a \\
+Degradación & Retraso de 0, 1 o 2.5 s por persona & Facilidad (1 a 5) & Secc.~8b \\
+Bandit & Texto de la alerta, con Thompson & \% que dice ``sí'' & Secc.~8c \\
+Holdout & 20\% que nunca ve el aviso de demanda & Tiempo por búsqueda & Secc.~8d \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+Seis sorteos en la misma página, como las plataformas que corren cientos de experimentos a la vez sobre los mismos usuarios. Lo que no cabe en una clase es el contagio entre usuarios del switchback (necesita cientos compitiendo por algo escaso) y un holdout de meses: eso lo vemos con las simulaciones.
+\end{frame}
+
+
+\begin{frame}{Cómo elegir el diseño}
+\begin{center}
+\small
+\begin{tabular}{p{6.3cm}l}
+\toprule
+Pregunta & Diseño \\
+\midrule
+¿La gente quiere algo que todavía no existe? & Puerta pintada \\
+¿Cuál de dos rankings funciona mejor, con poca gente? & Interleaving \\
+¿El tratado le quita recursos al control? & Switchback, geo o grupos \\
+¿El efecto se mantiene después de la novedad? & Holdout o reverso \\
+¿Cuál de muchas versiones, sin desperdiciar gente? & Bandit \\
+¿Cuánto vale algo que ya tengo? & Degradación \\
+Ninguna de las anteriores & El A/B de siempre \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+Todos comparten la idea del curso: \textbf{sortear} para que la diferencia se deba solo al tratamiento. Lo que cambia es \textbf{qué se sortea} (personas, posiciones en una lista, franjas de tiempo, olas) y \textbf{cuándo}.
+\end{frame}
+
+
+\begin{frame}{Ejercicio: ¿qué diseño usarían?}
+En grupos, 10 minutos. Para cada caso: el diseño, qué se sortea y qué se mide.
+\begin{enumerate}
+  \item Una app de delivery quiere cobrar un recargo en hora punta para atraer más repartidores.
+  \item Un banco piensa crear una función de ahorro automático en su app, pero construirla cuesta seis meses.
+  \item Un portal de empleo cambió el orden en que muestra las ofertas y quiere saber si el nuevo orden es mejor.
+  \item Una campaña de vacunación tiene cinco textos de SMS para recordar la cita y envía mensajes cada semana.
+  \item Una app rediseñó su pantalla de inicio: en la primera semana los clics subieron 12\%.
+  \item Un diario digital quiere saber cuánto tráfico le traen sus recomendaciones de ``notas relacionadas''.
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Ejercicio: una respuesta posible}
+\begin{center}
+\small
+\begin{tabular}{lp{3cm}p{3.6cm}p{4.3cm}}
+\toprule
+ & Diseño & Qué se sortea & Qué se mide \\
+\midrule
+1 & Switchback o geo & Franjas horarias o zonas & Pedidos atendidos, tiempo de espera \\
+2 & Puerta pintada & Ver o no el botón (o dos versiones) & \% que hace clic o deja su correo \\
+3 & Interleaving & Quién elige primero en cada ronda & \% de búsquedas que gana cada orden \\
+4 & Bandit & Texto, en cada ola & \% que se vacuna \\
+5 & Holdout o reverso & Quién se queda con la versión vieja & Efecto semana a semana \\
+6 & Degradación & Quién no ve las recomendaciones & Páginas vistas, tiempo en el sitio \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+Hay otras respuestas defendibles. Lo que importa es poder explicar por qué el A/B simple fallaría en cada caso.
+\end{frame}
+
+
+\begin{frame}{Antes de correr cualquiera de estos diseños}
+\begin{enumerate}
+  \item \textbf{La pregunta y la decisión}: ¿qué haremos si sale a favor y qué si sale en contra?
+  \item \textbf{La OEC y las métricas de resguardo}, definidas antes.
+  \item \textbf{La unidad de aleatorización}: persona, posición, franja, ola, grupo. Ella define cómo se analiza.
+  \item \textbf{¿Hay contagio entre unidades?} Si sí, subir de nivel (franja, región, grupo).
+  \item \textbf{Duración}: al menos una semana completa; más si se sospecha novedad.
+  \item \textbf{Tamaño de muestra}: con el número de unidades, no de clics.
+  \item \textbf{Ética}: riesgo mínimo, sin engaño innecesario, explicar al final y no retener mejoras más de lo necesario.
+  \item \textbf{Control y registro}: ¿quién controla la página?, ¿qué se registra y dónde queda? Probar de punta a punta.
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Errores comunes}
+\begin{itemize}
+  \item Contar clics en vez de personas en la puerta pintada.
+  \item Tratar las búsquedas de una misma persona como independientes en el interleaving.
+  \item Hacer un A/B por usuario en un mercado con recursos compartidos: el efecto sale inflado.
+  \item Decidir con la primera semana sin mirar si el efecto baja con el tiempo.
+  \item Reportar las tasas de los mensajes que el bandit dejó de usar como si fueran tan confiables como las del ganador.
+  \item Olvidar la ética: avisar, explicar al final y no retener una mejora más tiempo del necesario.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Exposición del TG2: jueves 26 de noviembre}
+\begin{itemize}
+  \item Experimento de elección propio (MaxDiff o conjoint), con datos reales recogidos por el grupo.
+  \item 20 minutos por grupo en total, entre exposición y preguntas. Todos exponen.
+  \item Entrega por Paideia hasta las 17:59, una sola por grupo: las diapositivas, la base de datos (CSV) y el código de la encuesta y del análisis.
+  \item Se califican el proceso y las decisiones, no si el resultado sale significativo.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Lecturas}
+\footnotesize
+\begin{itemize}
+  \item Kohavi, R., Tang, D. y Xu, Y. (2020). \emph{Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing}. Cambridge University Press. Caps.~1, 2, 3, 5, 9, 15, 22 y 23.
+  \item Radlinski, F., Kurup, M. y Joachims, T. (2008). How does clickthrough data reflect retrieval quality? \emph{Proceedings of CIKM 2008}, 43-52.
+  \item Chapelle, O., Joachims, T., Radlinski, F. y Yue, Y. (2012). Large-scale validation and analysis of interleaved search evaluation. \emph{ACM Transactions on Information Systems}, 30(1), 6.
+  \item Parks, J., Aurisset, J. y Ramm, M. (2017). Innovating faster on personalization algorithms at Netflix using interleaving. \emph{Netflix Technology Blog}.
+  \item Bojinov, I., Simchi-Levi, D. y Zhao, J. (2023). Design and analysis of switchback experiments. \emph{Management Science}, 69(7), 3759-3777.
+  \item Offer-Westort, M., Coppock, A. y Green, D. P. (2021). Adaptive experimental design: Prospects and applications in political science. \emph{American Journal of Political Science}, 65(4), 826-844.
+  \item Kasy, M. y Sautmann, A. (2021). Adaptive treatment assignment in experiments for policy choice. \emph{Econometrica}, 89(1), 113-132.
+  \item Salganik, M. J., Dodds, P. S. y Watts, D. J. (2006). Experimental study of inequality and unpredictability in an artificial cultural market. \emph{Science}, 311(5762), 854-856.
+  \item Gascoigne, J. (2011). Idea to paying customers in 7 weeks: how we did it. \emph{Buffer blog}.
+\end{itemize}
+\end{frame}
+
+
+\end{document}

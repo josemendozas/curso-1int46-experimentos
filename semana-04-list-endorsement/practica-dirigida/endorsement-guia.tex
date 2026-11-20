@@ -1,0 +1,198 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 3 - Guia docente endorsement (semana 4)
+% Analisis de un endorsement experiment simulado
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=none,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keywordstyle=\color{acento}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{destaque},
+  language=R,
+  extendedchars=false
+}
+
+\title{Endorsement experiment}
+\subtitle{Gu\'ia docente de la sesi\'on pr\'actica}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Bloque III \, Semana 4}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Objetivo}
+  Al final del bloque los alumnos deben poder:
+  \begin{itemize}
+    \item Simular un endorsement experiment con par\'ametros conocidos.
+    \item Estimar el efecto promedio del endoso (ATE) con t-test y regresi\'on.
+    \item Estimar heterogeneidad del efecto por covariable (ideolog\'ia).
+    \item Calcular efectos marginales por subgrupo con el m\'etodo delta.
+    \item Discutir cu\'ando un endoso es \emph{polarizador} vs.\ \emph{unificador}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contexto del experimento simulado}
+  \begin{block}{Pregunta de investigaci\'on}
+    \textquestiondown Qu\'e efecto tiene mencionar el respaldo del MEF sobre el apoyo a una propuesta de reducir el subsidio al gas dom\'estico? \textquestiondown Es homog\'eneo o depende de la posici\'on ideol\'ogica?
+  \end{block}
+  \vspace{0.4em}
+  Al ser un tema fiscalmente controvertido, se espera que mencionar al MEF module el apoyo. En derecha (favorable al ajuste fiscal) sumar\'ia; en izquierda (protectora del subsidio) restar\'ia. Este patr\'on es lo que llamamos \emph{polarizaci\'on por endoso}.
+\end{frame}
+
+\begin{frame}{Par\'ametros del dise\~no}
+  Para la simulaci\'on:
+  \begin{itemize}
+    \item \textbf{Muestra}: $n = 600$ respondientes.
+    \item \textbf{Escala del outcome}: Likert 1-7 (apoyo a la propuesta).
+    \item \textbf{Apoyo base} $\mu_0 = 3.5$ (control, sin endoso).
+    \item \textbf{Efecto promedio del endoso} $\tau = 0.5$.
+    \item \textbf{Efecto de ideolog\'ia} $\beta_{\text{ideo}} = 0.3$ (derecha m\'as favorable al ajuste).
+    \item \textbf{Interacci\'on endoso $\times$ ideolog\'ia} $\beta_{\text{int}} = 0.4$ (endoso amplifica en la derecha).
+    \item \textbf{Ruido} $\sigma = 1.2$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Los diez pasos del script}
+  \begin{enumerate}
+    \item Paquetes y semilla.
+    \item Simular covariables (edad, ideolog\'ia).
+    \item Aleatorizaci\'on 50/50.
+    \item Simular apoyo Likert 1-7 con modelo lineal + interacci\'on.
+    \item Manipulation check simulado (85\% correcto).
+    \item An\'alisis principal: t-test + regresi\'on con covariables.
+    \item ATE restringido a check\_ok (\emph{solo informativo}).
+    \item Heterogeneidad con \texttt{lm(apoyo $\sim$ trat * ideo + edad)}.
+    \item Efectos por subgrupo con m\'etodo delta.
+    \item Forest plot e interpretaci\'on polarizador vs.\ unificador.
+  \end{enumerate}
+  \vspace{0.4em}
+  Archivo con blancos: \texttt{ejercicio-endorsement.R}. Soluci\'on docente: \texttt{endorsement-script.R}.
+\end{frame}
+
+\begin{frame}[fragile]{Modelo generador (paso 4)}
+  \begin{lstlisting}
+apoyo = mu_0
+      + tau       * tratamiento
+      + beta_ideo * ideologia
+      + beta_int  * tratamiento * ideologia
+      + N(0, sigma^2)
+  \end{lstlisting}
+  \vspace{0.4em}
+  El termino de interacci\'on es la clave del experimento: sin \'el, el endoso mueve por igual a toda la muestra. Con $\beta_{\text{int}} > 0$, el endoso favorece a los de derecha m\'as que a los de izquierda.
+\end{frame}
+
+\begin{frame}[fragile]{Efectos por subgrupo (paso 9)}
+  \begin{lstlisting}
+efecto_endoso <- function(ideo) {
+  coefs["tratamiento"] +
+    coefs["tratamiento:ideologia"] * ideo
+}
+
+se_efecto <- function(ideo) {
+  va  <- vcov_het["tratamiento", "tratamiento"]
+  vb  <- vcov_het["tratamiento:ideologia",
+                  "tratamiento:ideologia"]
+  cab <- vcov_het["tratamiento",
+                  "tratamiento:ideologia"]
+  sqrt(va + ideo^2 * vb + 2 * ideo * cab)
+}
+  \end{lstlisting}
+  \vspace{0.4em}
+  El m\'etodo delta: si $\theta(x) = a + b\,x$, entonces $\text{Var}(\theta) = \text{Var}(a) + x^2\text{Var}(b) + 2x\,\text{Cov}(a,b)$.
+\end{frame}
+
+\begin{frame}{Chequeo r\'apido}
+  Con \texttt{set.seed(1946)} y los par\'ametros del script, deber\'ias observar aproximadamente:
+  \begin{itemize}
+    \item ATE promedio ($\tau$): $0.70 \pm 0.10$ (parte por el ruido de simulaci\'on).
+    \item Coeficiente interacci\'on: $0.45 \pm 0.10$.
+    \item Efecto en izquierda ($\text{ideo} = -2$): $-0.26$, IC 95\% cruza cero.
+    \item Efecto en centro ($\text{ideo} = 0$): $0.69$, significativo.
+    \item Efecto en derecha ($\text{ideo} = +2$): $1.64$, significativo.
+  \end{itemize}
+  \vspace{0.4em}
+  Interpretaci\'on: patr\'on de \emph{polarizaci\'on por endoso}.
+\end{frame}
+
+\begin{frame}{Puntos t\'ipicos donde los alumnos se traban}
+  \begin{itemize}
+    \item El modelo latente con interacci\'on: confunden $\tau$ con el efecto en cada subgrupo.
+    \item M\'etodo delta: no saben que la varianza cambia con $\text{ideo}$.
+    \item Manipulation check: quieren condicionar el an\'alisis principal en \'el (Aronow-Baron-Pinson 2019 lo desaconseja).
+    \item Forest plot con \texttt{geom\_errorbar} y \texttt{orientation = "y"}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Cierre}
+  \begin{itemize}
+    \item El endorsement identifica el \textbf{efecto del endoso}, no el apoyo absoluto al actor.
+    \item La heterogeneidad por covariable es el hallazgo m\'as rico de un endorsement: revela qui\'en modifica su apoyo al ver la firma del actor.
+    \item El script \texttt{endorsement-script.R} es la soluci\'on completa; \texttt{ejercicio-endorsement.R} tiene los mismos bloques con blancos para que el alumno los complete.
+    \item En la sesi\'on \emph{en vivo} desplegamos el mismo dise\~no en Shiny para que los alumnos vivan la experiencia de respondiente y luego analicen datos reales.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Preguntas.
+  \vfill
+\end{frame}
+
+\end{document}

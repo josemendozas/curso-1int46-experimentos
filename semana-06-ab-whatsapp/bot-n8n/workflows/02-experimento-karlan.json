@@ -1,0 +1,630 @@
+{
+  "name": "02 - Experimento Karlan (webhook + aleatorizacion)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "karlan-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f2a00001-0000-0000-0000-000000000001",
+      "name": "Webhook Twilio",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        400
+      ],
+      "webhookId": "karlan-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Twilio manda form-encoded. n8n parsea a body.\nconst body = $input.first().json.body || $input.first().json;\nconst raw = body.From || body.from || '';\nconst telefono = raw.replace('whatsapp:', '').trim();\nconst cuerpo = (body.Body || body.body || '').trim();\nconst messageSid = body.MessageSid || body.messageSid || null;\n\nreturn [{ json: { telefono, cuerpo, messageSid } }];"
+      },
+      "id": "f2a00002-0000-0000-0000-000000000002",
+      "name": "Parsear payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "participantes",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telefono",
+              "condition": "eq",
+              "keyValue": "={{ $json.telefono }}"
+            }
+          ]
+        }
+      },
+      "id": "f2a00003-0000-0000-0000-000000000003",
+      "name": "Buscar participante",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        600,
+        400
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase curso"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.cliente_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f2a00004-0000-0000-0000-000000000004",
+      "name": "Es participante?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        800,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "estado",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cliente_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.cliente_id }}"
+            }
+          ]
+        }
+      },
+      "id": "f2a00005-0000-0000-0000-000000000005",
+      "name": "Get estado",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        320
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase curso"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recuperar participante, estado y mensaje entrante de nodos previos.\nconst parsed = $('Parsear payload').first().json;\nconst participante = $('Buscar participante').first().json;\nconst estadoRow = $input.first()?.json || {};\nconst nodo = estadoRow.nodo || 'nuevo';\n\nreturn [{ json: {\n  cliente_id: participante.cliente_id,\n  telefono: participante.telefono,\n  nombre: participante.nombre,\n  meta_ahorro: participante.meta_ahorro,\n  brazo_previo: participante.brazo,\n  nodo_actual: nodo,\n  cuerpo_entrante: parsed.cuerpo,\n  message_sid: parsed.messageSid\n}}];"
+      },
+      "id": "f2a00006-0000-0000-0000-000000000006",
+      "name": "Combinar contexto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "mensajes",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $json.cliente_id }}"
+            },
+            {
+              "fieldId": "direccion",
+              "fieldValue": "in"
+            },
+            {
+              "fieldId": "cuerpo",
+              "fieldValue": "={{ $json.cuerpo_entrante }}"
+            },
+            {
+              "fieldId": "twilio_sid",
+              "fieldValue": "={{ $json.message_sid }}"
+            },
+            {
+              "fieldId": "nodo",
+              "fieldValue": "={{ $json.nodo_actual }}"
+            }
+          ]
+        }
+      },
+      "id": "f2a00007-0000-0000-0000-000000000007",
+      "name": "Log mensaje IN",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        400
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase curso"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Maquina de estados del bot Karlan con meta y outcome NUMERICOS.\n// Replicando Karlan et al. (2016): meta declarada -> nudge (o control)\n// -> outcome (idealmente administrativo, aca autorreporte).\n\nconst PREGUNTA_META = 'Genial, gracias por confirmar. ¿Cuanto quieres ahorrar este mes? Responde solo el numero en soles (ejemplo: 500).';\nconst REPREGUNTA_META = 'No entendi el numero. Por favor responde solo el monto en soles (ejemplo: 500).';\nconst MSJ_CONTROL   = 'Perfecto, hemos registrado tu meta de S/. {META}. Que tengas una excelente semana. Recibiras un check-in al final del mes.';\nconst MSJ_TRATAMTO  = 'Perfecto, hemos registrado tu meta de S/. {META}. Un pequeño paso hoy te acerca a tu objetivo. Recuerda esta meta durante la semana. Cada domingo te enviaremos un recordatorio para mantener el impulso.';\nconst MSJ_CIERRE    = 'Gracias por completar el registro. Fin del onboarding. Si quieres compartir algo mas, escribenos por este mismo canal.';\nconst REPREGUNTA_OUTCOME = 'No entendi el numero. Por favor responde solo el monto en soles que lograste ahorrar (ejemplo: 320).';\nconst MSJ_CIERRE_OUTCOME = 'Perfecto, hemos registrado que ahorraste S/. {MONTO} (meta: S/. {META}). Gracias por ser parte del estudio del curso 1INT46.';\nconst FALLBACK      = 'Gracias por escribir. Este es un bot del curso 1INT46. Ya completaste el estudio.';\n\nconst j = $('Combinar contexto').first().json;\nconst nodo = j.nodo_actual;\nlet respuesta, nuevo_nodo;\nlet brazo = j.brazo_previo;\nlet guardar_meta_num = null;\nlet guardar_monto_ahorrado = null;\nlet guardar_outcome = null;\n\nfunction parseNumero(txt) {\n  const s = String(txt).replace(/\\./g, '').replace(/,/g, '.');\n  const m = s.match(/(\\d+(?:\\.\\d+)?)/);\n  return m ? Math.round(parseFloat(m[1])) : null;\n}\n\nif (nodo === 'esperando_apertura') {\n  respuesta = PREGUNTA_META;\n  nuevo_nodo = 'esperando_meta';\n} else if (nodo === 'esperando_meta') {\n  const meta = parseNumero(j.cuerpo_entrante);\n  if (meta === null || meta <= 0) {\n    respuesta = REPREGUNTA_META;\n    nuevo_nodo = 'esperando_meta';\n  } else {\n    brazo = Math.random() < 0.5 ? 0 : 1;\n    const tpl = brazo === 1 ? MSJ_TRATAMTO : MSJ_CONTROL;\n    respuesta = tpl.replace('{META}', String(meta));\n    nuevo_nodo = 'esperando_reaccion';\n    guardar_meta_num = meta;\n  }\n} else if (nodo === 'esperando_reaccion') {\n  respuesta = MSJ_CIERRE;\n  nuevo_nodo = 'completo';\n} else if (nodo === 'esperando_outcome') {\n  const monto = parseNumero(j.cuerpo_entrante);\n  const meta = j.meta_ahorro || 0;\n  if (monto === null) {\n    respuesta = REPREGUNTA_OUTCOME;\n    nuevo_nodo = 'esperando_outcome';\n  } else {\n    guardar_monto_ahorrado = monto;\n    guardar_outcome = (meta > 0 && monto >= meta) ? 1 : 0;\n    respuesta = MSJ_CIERRE_OUTCOME.replace('{MONTO}', String(monto)).replace('{META}', String(meta));\n    nuevo_nodo = 'completo_final';\n  }\n} else {\n  respuesta = FALLBACK;\n  nuevo_nodo = nodo;\n}\n\nreturn [{ json: {\n  cliente_id: j.cliente_id,\n  telefono: j.telefono,\n  nodo_actual: nodo,\n  cuerpo_entrante: j.cuerpo_entrante,\n  respuesta,\n  nuevo_nodo,\n  brazo,\n  guardar_meta_num,\n  guardar_monto_ahorrado,\n  guardar_outcome,\n  tiene_asignacion: guardar_meta_num !== null,\n  tiene_outcome: guardar_monto_ahorrado !== null\n}}];"
+      },
+      "id": "f2a00008-0000-0000-0000-000000000008",
+      "name": "Decidir respuesta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.tiene_asignacion }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f2a00009-0000-0000-0000-000000000009",
+      "name": "Es asignacion de brazo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "participantes",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cliente_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.cliente_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "brazo",
+              "fieldValue": "={{ $json.brazo }}"
+            },
+            {
+              "fieldId": "meta_ahorro",
+              "fieldValue": "={{ $json.guardar_meta_num }}"
+            }
+          ]
+        }
+      },
+      "id": "f2a00010-0000-0000-0000-000000000010",
+      "name": "Guardar brazo + meta",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        220
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase curso"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.tiene_outcome }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f2a00019-0000-0000-0000-000000000019",
+      "name": "Tiene outcome?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "outcomes",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cliente_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.cliente_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "monto_ahorrado",
+              "fieldValue": "={{ $json.guardar_monto_ahorrado }}"
+            },
+            {
+              "fieldId": "deposito_real",
+              "fieldValue": "={{ $json.guardar_outcome }}"
+            },
+            {
+              "fieldId": "completo",
+              "fieldValue": "1"
+            }
+          ]
+        }
+      },
+      "id": "f2a00020-0000-0000-0000-000000000020",
+      "name": "Guardar outcome",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        520
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase curso"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "estado",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cliente_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Decidir respuesta').item.json.cliente_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "nodo",
+              "fieldValue": "={{ $('Decidir respuesta').item.json.nuevo_nodo }}"
+            }
+          ]
+        }
+      },
+      "id": "f2a00011-0000-0000-0000-000000000011",
+      "name": "Actualizar estado",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        400
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase curso"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "mensajes",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $('Decidir respuesta').item.json.cliente_id }}"
+            },
+            {
+              "fieldId": "direccion",
+              "fieldValue": "out"
+            },
+            {
+              "fieldId": "cuerpo",
+              "fieldValue": "={{ $('Decidir respuesta').item.json.respuesta }}"
+            },
+            {
+              "fieldId": "nodo",
+              "fieldValue": "={{ $('Decidir respuesta').item.json.nuevo_nodo }}"
+            }
+          ]
+        }
+      },
+      "id": "f2a00012-0000-0000-0000-000000000012",
+      "name": "Log mensaje OUT",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        400
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase curso"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<?xml version=\"1.0\" encoding=\"UTF-8\"?><Response><Message>{{ $('Decidir respuesta').item.json.respuesta.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}</Message></Response>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/xml"
+              }
+            ]
+          }
+        }
+      },
+      "id": "f2a00013-0000-0000-0000-000000000013",
+      "name": "TwiML respuesta",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Response></Response>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/xml"
+              }
+            ]
+          }
+        }
+      },
+      "id": "f2a00014-0000-0000-0000-000000000014",
+      "name": "Ignorar (no participante)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Twilio": {
+      "main": [
+        [
+          {
+            "node": "Parsear payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear payload": {
+      "main": [
+        [
+          {
+            "node": "Buscar participante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar participante": {
+      "main": [
+        [
+          {
+            "node": "Es participante?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es participante?": {
+      "main": [
+        [
+          {
+            "node": "Get estado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignorar (no participante)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get estado": {
+      "main": [
+        [
+          {
+            "node": "Combinar contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combinar contexto": {
+      "main": [
+        [
+          {
+            "node": "Log mensaje IN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log mensaje IN": {
+      "main": [
+        [
+          {
+            "node": "Decidir respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir respuesta": {
+      "main": [
+        [
+          {
+            "node": "Es asignacion de brazo?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Tiene outcome?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Actualizar estado",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log mensaje OUT",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "TwiML respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es asignacion de brazo?": {
+      "main": [
+        [
+          {
+            "node": "Guardar brazo + meta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Tiene outcome?": {
+      "main": [
+        [
+          {
+            "node": "Guardar outcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "instanceId": "curso-1int46"
+  },
+  "tags": [
+    {
+      "name": "1INT46-semana6-karlan"
+    }
+  ]
+}

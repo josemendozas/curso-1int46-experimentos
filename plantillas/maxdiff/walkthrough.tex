@@ -1,0 +1,898 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+% Curso 1INT46 - Walkthrough: MaxDiff (Best-Worst Scaling)
+% Documento de mano, article (no beamer)
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% ---- Colores del curso ----
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=acento,
+  urlcolor=acento,
+  citecolor=acento
+}
+
+% ---- Titulos con color ----
+\titleformat{\section}
+  {\color{acento}\normalfont\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\color{acento}\normalfont\large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\color{tinta}\normalfont\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+
+% ---- Encabezado y pie ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{muted}\small Walkthrough MaxDiff}
+\fancyhead[R]{\color{muted}\small 1INT46 PUCP 2026-2}
+\fancyfoot[C]{\color{muted}\small \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---- Listings para R ----
+\lstdefinelanguage{Rlang}{
+  keywords={library,function,if,else,for,while,return,TRUE,FALSE,NA,NULL,c,list,data.frame,tibble,mutate,filter,summarise,group_by,arrange,select,left_join,pivot_wider,pivot_longer,ggplot,aes,geom_col,geom_bar,geom_point,geom_errorbar,theme_minimal,labs,scale_fill_manual,coord_flip,print,cat,paste,paste0,sprintf,mean,sum,length,nrow,ncol,factor,as.factor,as.integer,as.numeric,as.character,setNames,sample,set.seed,install.packages,shiny,fluidPage,renderUI,uiOutput,reactiveValues,observeEvent,actionButton,radioButtons,numericInput,textInput,titlePanel,tagList,tags,div,h2,h3,p,br,strong,HTML,shinyApp,runApp,POST,toJSON,tryCatch,status_code,content_type_json,difftime,Sys.time,read.csv,write.csv,glm,lm,tidy,kable,prop.test,t.test,binom.test,coeftest,vcovHC,rbinom,rnorm,rlnorm,readr,read_sheet,pmax,pmin,seq_len,seq_along,which.max,which.min,do.call,rbind,vector,switch,showNotification,session,input,output,server,ui,fluidRow,column,checkboxInput,selectInput,round,quantile,var,sd,confint,summary,aggregate,table,prop.table,names,is.na,is.null,file.path,dir.create,file.exists,require,rsconnect,deployApp,setAccountInfo,readRDS,saveRDS,generar_diseno,simular_respondiente,mlogit,mlogit.data,cor,order,rank},
+  sensitive=true,
+  comment=[l]{\#},
+  string=[b]",
+  morestring=[b]'
+}
+
+\lstdefinelanguage{JSlang}{
+  keywords={var,function,if,else,for,while,return,true,false,null,new,try,catch,throw,typeof,break,continue,switch,case,default,this},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  string=[b]",
+  morestring=[b]'
+}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{muted!40},
+  framesep=6pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keywordstyle=\color{acento}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{destaque},
+  extendedchars=false,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+\newcommand\checklist[1]{\textcolor{acento}{\textbf{Como saber que funciono:}} #1}
+\newcommand\aviso[1]{\textcolor{destaque}{\textbf{Aviso:}} #1}
+\newcommand\nota[1]{\textcolor{muted}{\textit{Nota: #1}}}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+% ---- Portada ----
+\begin{titlepage}
+  \begin{center}
+    \vspace*{2cm}
+    {\color{muted}\large Curso 1INT46, Metodos experimentales en ciencias sociales} \\[0.3cm]
+    {\color{muted}\normalsize Facultad de Ciencias Sociales, PUCP. Semestre 2026-2} \\[3cm]
+
+    {\color{acento}\Huge\bfseries Walkthrough} \\[0.6cm]
+    {\color{acento}\LARGE MaxDiff / Best-Worst Scaling} \\[0.4cm]
+    {\color{muted}\large De cero a ranking latente} \\[3cm]
+
+    \begin{minipage}{0.75\textwidth}
+      \color{tinta}\normalsize
+      Este documento es una guia paso a paso para que un grupo del curso despliegue la plantilla Shiny de MaxDiff, la adapte a su propia lista de atributos, la publique en shinyapps.io, recolecte respuestas reales y las analice con el script del curso (conteo, logit condicional y extensiones). Esta escrito para alumnos sin experiencia previa con Shiny, Apps Script o R avanzado. Se asume solo lo cubierto en los bloques I y II del curso.
+    \end{minipage}
+
+    \vfill
+    {\color{muted}\small Jose Antonio Mendoza Sanchez} \\
+    {\color{muted}\small \today}
+  \end{center}
+\end{titlepage}
+
+% ---- Resumen ejecutivo ----
+\section*{Resumen ejecutivo}
+\addcontentsline{toc}{section}{Resumen ejecutivo}
+
+Vas a implementar un experimento MaxDiff (Best-Worst Scaling, Caso 1): a cada respondiente se le muestran T tareas con k items cada una, y en cada tarea elige el mas y el menos importante. Con esas elecciones se estima la importancia relativa de cada item, comparable entre respondientes; con la pregunta final de imprescindibles, tambien su importancia absoluta.
+
+El flujo tiene tres piezas:
+
+\begin{itemize}[leftmargin=1.3em]
+  \item \textbf{Google Sheet + Apps Script} (backend): recibe un array con las T tareas de cada respondiente y agrega T filas al Sheet.
+  \item \textbf{app.R} (frontend Shiny): la app que ve el respondiente. Los grupos editan la lista de atributos y los parametros del diseno (N, T, k).
+  \item \textbf{shinyapps.io} (hosting): publica la app en una URL compartible por WhatsApp o correo.
+\end{itemize}
+
+Tiempo total la primera vez: entre 3 y 4 horas de configuracion, piloto y ajustes. Recoleccion real: 5 a 10 dias segun tu red. Analisis en R: 1 a 2 horas usando el script de la semana 11.
+
+\vspace{0.4em}
+\aviso{el MaxDiff es cognitivamente exigente. Si eliges T (tareas por respondiente) muy alto o k (items por tarea) muy grande, la gente se cansa y las respuestas de las ultimas tareas se vuelven ruidosas. Regla practica de este documento: mantener T por debajo de 9 y k entre 4 y 5. Ver la Parte E para el detalle.}
+
+\vspace{0.4em}
+\aviso{para estimadores estables se recomienda un minimo de 100 a 200 respondientes. Con menos, el ranking sigue teniendo sentido, pero los intervalos de confianza seran anchos y la posicion relativa de items intermedios puede quedar mal estimada.}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Panorama del flujo}
+% ============================================================
+
+\subsection{Diagrama}
+
+\begin{center}
+\begin{tabular}{ccccc}
+\textbf{Respondiente} & $\rightarrow$ & \textbf{Shiny app} & $\rightarrow$ & \textbf{Google Sheet} \\
+(WhatsApp / correo) & & (shinyapps.io) & & (T filas por persona) \\
+\end{tabular}
+\end{center}
+
+\vspace{0.6em}
+
+Descripcion en palabras:
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item El respondiente abre el link en su celular o computadora.
+  \item La app le muestra consentimiento y una pantalla con instrucciones y ejemplo.
+  \item La app genera T tareas, cada una con k items sampleados sin reemplazo de la lista de N atributos.
+  \item En cada tarea, el respondiente marca cual es el MAS importante y cual el MENOS importante.
+  \item La app valida que best y worst sean distintos antes de avanzar.
+  \item Al final le pide edad, genero, educacion y region.
+  \item Envia las T respuestas en un solo POST (array de objetos) a tu webhook Apps Script.
+  \item El script escribe T filas en el Sheet, una por tarea.
+\end{enumerate}
+
+\subsection{Que vas a tener al final}
+
+\begin{itemize}[leftmargin=1.3em]
+  \item Una URL publica del tipo \texttt{https://tu-cuenta.shinyapps.io/tu-app}.
+  \item Un Google Sheet en formato long: con N respondientes x T tareas filas.
+  \item El analisis con el script de la semana 11: limpieza, conteo, logit condicional y extensiones.
+\end{itemize}
+
+\subsection{Requisitos previos}
+
+\begin{itemize}[leftmargin=1.3em]
+  \item Cuenta de Google personal (para el Sheet y el Apps Script).
+  \item Cuenta gratuita de shinyapps.io.
+  \item R y RStudio instalados (bloque I).
+  \item Paquetes de R: \texttt{shiny}, \texttt{httr}, \texttt{jsonlite}, \texttt{rsconnect}. Para el analisis: \texttt{dplyr}, \texttt{tidyr}, \texttt{ggplot2}. Para HB opcional: \texttt{bayesm} o \texttt{mlogit}.
+\end{itemize}
+
+\begin{lstlisting}[language=Rlang]
+install.packages(c("shiny", "httr", "jsonlite", "rsconnect",
+                   "dplyr", "tidyr", "ggplot2"))
+# Solo si vas a estimar HB (opcional):
+# install.packages(c("bayesm", "mlogit"))
+\end{lstlisting}
+
+% ============================================================
+\section{Historia trabajada: el grupo Manchay Runa}
+% ============================================================
+
+\subsection{El grupo}
+
+Para hacer concreto cada paso, seguimos el caso de un grupo ficticio. El grupo se llama \textbf{Manchay Runa}. Son cuatro estudiantes de la especialidad de Ciencia Politica:
+
+\begin{itemize}[leftmargin=1.3em]
+  \item \textbf{Yesenia Ccapa} (coordinadora, contacto con el docente).
+  \item \textbf{Alonso Palomino} (encargado del backend, Sheet y Apps Script).
+  \item \textbf{Nayeli Chuquimango} (encargada del frontend, adapta \texttt{app.R} y define la lista de atributos).
+  \item \textbf{Piero Sanchez} (encargado del deploy y del analisis).
+\end{itemize}
+
+\subsection{La pregunta de investigacion}
+
+Manchay Runa quiere estudiar la seguridad ciudadana en Lima Este. Su pregunta es:
+
+\begin{quote}
+\color{tinta}\itshape
+De un conjunto de atributos que caracterizan a una jurisdiccion policial, ¿cuales son considerados los mas importantes por los vecinos y cuales los menos importantes para reducir la sensacion de inseguridad?
+\end{quote}
+
+Es una pregunta clasica de MaxDiff aplicada a servicios publicos: en vez de pedir a la gente que rankee 12 items o los evalue por Likert (donde suelen marcar todo alto), les pedimos escoger extremos en subconjuntos pequenos. El resultado es un ranking latente confiable.
+
+\subsection{Los 12 atributos}
+
+Despues de discutirlo con un serenazgo local y con vecinos, definen la siguiente lista de N=12 atributos:
+
+\begin{enumerate}[leftmargin=1.4em, itemsep=-2pt]
+  \item Presencia de camaras de video vigilancia
+  \item Serenazgo con patrullaje nocturno
+  \item Iluminacion en calles y parques
+  \item Comisaria cerca del hogar
+  \item Cuadrillas vecinales organizadas
+  \item Sistema de alerta temprana (chats, botones)
+  \item Coordinacion con la policia nacional
+  \item Programas de prevencion para jovenes
+  \item Comercios formales que abren en la noche
+  \item Mantenimiento de espacios publicos
+  \item Presencia de fiscales de paz o justicia comunitaria
+  \item Registro y control de motos y taxis
+\end{enumerate}
+
+\subsection{Parametros del diseno}
+
+\begin{itemize}[leftmargin=1.3em]
+  \item \textbf{N = 12} atributos (fijado por la lista de arriba).
+  \item \textbf{T = 9} tareas por respondiente.
+  \item \textbf{k = 4} items por tarea.
+\end{itemize}
+
+Verificacion rapida: cada item aparecera T*k/N = 9*4/12 = 3 veces por respondiente (la app lo garantiza). Es una densidad razonable. Total de items evaluados por respondiente: T*k = 36. Esta debajo del umbral practico de 40 items que mantiene la fatiga manejable.
+
+\subsection{Meta de respondientes}
+
+Manchay Runa se plantea llegar a 200 respondientes en total. Con 200 personas x 9 tareas = 1800 tareas. Cada item aparecera en 600 tareas (200 x 3), lo cual da conteos de best/worst por item con buena precision.
+
+\subsection{Riesgos que anticipan}
+
+\begin{itemize}[leftmargin=1.3em]
+  \item \textbf{Fatiga}: 9 tareas es el limite superior. Si al piloto ven que el tiempo mediano por tarea crece hacia la tarea 8 y 9, van a bajar a T=7.
+  \item \textbf{Listas largas}: con N=12 el diseno balanceado de la app basta. Con 30 o mas items, T*k/N >= 3 exige demasiadas tareas; ver las alternativas de la semana 11 (Express, Sparse, Bandit).
+  \item \textbf{Deseabilidad social}: algunos atributos (por ejemplo "coordinacion con policia") pueden inflar por deseabilidad. MaxDiff atenua esto porque siempre forza un menos-importante.
+\end{itemize}
+
+% ============================================================
+\section{Parte A. Backend en Google (Sheet + Apps Script)}
+% ============================================================
+
+Esta parte la hace Alonso. Toma unos 20 minutos la primera vez.
+
+\subsection{Paso A.1: crear el Google Sheet}
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item Ir a \url{https://sheets.google.com}.
+  \item Click en \emph{En blanco} para crear una hoja nueva.
+  \item Renombrarla, por ejemplo \texttt{respuestas maxdiff manchay-runa}.
+  \item Dejar la hoja vacia. El script llenara los encabezados automaticamente.
+\end{enumerate}
+
+\checklist{tienes el Sheet vacio con nombre corregido.}
+
+\subsection{Paso A.2: abrir el editor de Apps Script}
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item Menu \texttt{Extensiones} $\to$ \texttt{Apps Script}.
+  \item Se abre el editor con una funcion vacia por defecto.
+  \item Borrar todo el codigo. Debe quedar en blanco.
+\end{enumerate}
+
+\subsection{Paso A.3: pegar el codigo del webhook}
+
+Copiar todo el contenido de \texttt{apps-script.gs} y pegarlo en el editor.
+
+\begin{lstlisting}[language=JSlang]
+var K_POR_TAREA = 4;
+
+function doPost(e) {
+  try {
+    // Parsear el JSON que envia Shiny. Puede ser un array (varias
+    // tareas del mismo respondiente) o un objeto suelto.
+    var payload = JSON.parse(e.postData.contents);
+    var registros = Array.isArray(payload) ? payload : [payload];
+
+    // Abrir la primera hoja del Spreadsheet activo
+    var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+
+    // Si la hoja esta vacia, escribir cabecera. El orden de columnas es
+    // el mismo del experimento en vivo del curso, para poder usar el
+    // script de analisis de la semana 11 sin cambios.
+    if (hoja.getLastRow() === 0) {
+      var cabecera = ["timestamp", "session_id", "tarea",
+                      "elegido_mejor", "elegido_peor", "tiempo_tarea_seg",
+                      "edad", "genero", "educacion", "region",
+                      "imprescindibles"];
+      for (var i = 1; i <= K_POR_TAREA; i++) {
+        cabecera.push("item_" + i);
+      }
+      hoja.appendRow(cabecera);
+    }
+
+    // Escribir una fila por cada tarea del respondiente
+    for (var r = 0; r < registros.length; r++) {
+      var d = registros[r];
+      var fila = [
+        d.timestamp, d.session_id, d.tarea,
+        d.elegido_mejor, d.elegido_peor, d.tiempo_tarea_seg,
+        d.edad, d.genero, d.educacion, d.region,
+        d.imprescindibles
+      ];
+      for (var j = 1; j <= K_POR_TAREA; j++) {
+        fila.push(d["item_" + j]);
+      }
+      hoja.appendRow(fila);
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({status: "ok",
+                                        filas: registros.length}))
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch (error) {
+    return ContentService
+      .createTextOutput(JSON.stringify({
+        status: "error",
+        message: error.toString()
+      }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// Funcion de prueba: se puede correr desde el editor de Apps Script
+// para verificar que el webhook funciona antes de desplegarlo.
+function testAppend() {
+  var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  hoja.appendRow([
+    "2026-08-01 12:00:00", "test_id", 1,
+    "Rapidez de atencion", "App movil funcional", 18,
+    30, "Mujer", "Superior universitaria", "Lima",
+    "Rapidez de atencion | Bajas comisiones",
+    "Rapidez de atencion", "Personal capacitado",
+    "Bajas comisiones", "App movil funcional"
+  ]);
+}
+\end{lstlisting}
+
+Guardar con \texttt{Ctrl+S} y nombrar el proyecto \emph{webhook manchay}.
+
+\aviso{la constante \texttt{K\_POR\_TAREA} en Apps Script DEBE coincidir con \texttt{K\_POR\_TAREA} en \texttt{app.R}. Si cambias uno, tienes que cambiar el otro. Es la fuente numero uno de errores mudos: si no coinciden, se guarda una fila con columnas desalineadas.}
+
+\subsection{Paso A.4: probar con \texttt{testAppend}}
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item En el desplegable superior seleccionar \texttt{testAppend}.
+  \item Click en \emph{Ejecutar}.
+  \item Autorizar en la ventana emergente (\emph{Revisar permisos} $\to$ tu cuenta $\to$ \emph{Configuracion avanzada} $\to$ \emph{Ir a ... (no seguro)} $\to$ \emph{Permitir}).
+  \item Volver al Sheet. Debe aparecer una fila de prueba con 15 columnas.
+  \item Borrar esa fila (la hoja debe volver a estar vacia).
+\end{enumerate}
+
+\checklist{la fila de prueba aparecio y la borraste. Si la cabecera se escribio automaticamente, tambien borrar la cabecera para volver a estado vacio.}
+
+\subsection{Paso A.5: implementar como aplicacion web}
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item \emph{Implementar} $\to$ \emph{Nueva implementacion}.
+  \item Rueda dentada $\to$ \emph{Aplicacion web}.
+  \item \emph{Ejecutar como}: Yo (tu cuenta).
+  \item \emph{Quien tiene acceso}: Cualquier persona.
+  \item \emph{Implementar}. Autorizar de nuevo si te pide.
+  \item Copiar la URL de la implementacion. Se ve como \texttt{https://script.google.com/macros/s/AK.../exec}.
+\end{enumerate}
+
+\checklist{tienes la URL guardada. Vas a usarla en la Parte B.}
+
+\subsection{Paso A.6: probar con curl (opcional pero muy recomendado)}
+
+Manchay Runa quiere estar seguro de que un array (varias tareas) llega bien. Prueba:
+
+\begin{lstlisting}[language=bash]
+curl -L -X POST \
+  -H "Content-Type: application/json" \
+  -d '[{"timestamp":"2026-08-12 10:00","session_id":"cx","tarea":1,"elegido_mejor":"A","elegido_peor":"D","tiempo_tarea_seg":8,"edad":22,"genero":"Mujer","educacion":"Superior universitaria","region":"Lima","imprescindibles":"A | E","item_1":"A","item_2":"B","item_3":"C","item_4":"D"},{"timestamp":"2026-08-12 10:00","session_id":"cx","tarea":2,"elegido_mejor":"E","elegido_peor":"H","tiempo_tarea_seg":7,"edad":22,"genero":"Mujer","educacion":"Superior universitaria","region":"Lima","imprescindibles":"A | E","item_1":"E","item_2":"F","item_3":"G","item_4":"H"}]' \
+  "https://script.google.com/macros/s/PEGA_TU_URL_AQUI/exec"
+\end{lstlisting}
+
+Respuesta esperada: \texttt{\{"status":"ok","filas":2\}}. En el Sheet aparecen dos filas nuevas (con la cabecera al inicio si estaba vacia). Borra las filas de prueba antes de seguir.
+
+% ============================================================
+\section{Parte B. Adaptar app.R}
+% ============================================================
+
+Esta parte la hace Nayeli. Toma unos 45 minutos si la lista de atributos ya esta discutida con el grupo.
+
+\subsection{Paso B.1: preparar la carpeta local}
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item Descargar la carpeta \texttt{transversales/maxdiff/} completa.
+  \item Renombrarla \texttt{maxdiff-manchay-runa}.
+  \item Abrir RStudio $\to$ \texttt{File} $\to$ \texttt{Open Project in New Session}. Seleccionar la carpeta.
+  \item Abrir \texttt{app.R} desde el panel Files.
+\end{enumerate}
+
+\subsection{Paso B.2: titulo y creditos}
+
+\begin{lstlisting}[language=Rlang]
+TITULO_ESTUDIO <- "Que valoras al elegir una entidad financiera"
+CREDITOS_PIE   <- "Curso 1INT46, FCCSS PUCP, semestre 2026-2"
+\end{lstlisting}
+
+Manchay Runa las cambia a:
+
+\begin{lstlisting}[language=Rlang]
+TITULO_ESTUDIO <- "Seguridad ciudadana en tu barrio"
+CREDITOS_PIE   <- "Grupo Manchay Runa, Curso 1INT46, PUCP 2026-2"
+\end{lstlisting}
+
+\subsection{Paso B.3: pegar la URL del webhook}
+
+\begin{lstlisting}[language=Rlang]
+WEBHOOK_URL <- "REEMPLAZAR_CON_TU_URL_DE_APPS_SCRIPT"
+\end{lstlisting}
+
+Reemplazar por la URL obtenida en A.5:
+
+\begin{lstlisting}[language=Rlang]
+WEBHOOK_URL <- "https://script.google.com/macros/s/AKfycb.../exec"
+\end{lstlisting}
+
+\aviso{si dejas el placeholder, la app corre pero no guarda nada. La funcion \texttt{enviar\_a\_sheets} detecta ese texto y devuelve FALSE. Verifica que la pantalla final diga \emph{Tus respuestas fueron registradas} y no \emph{Ups, algo fallo}.}
+
+\subsection{Paso B.4: texto introductorio}
+
+\begin{lstlisting}[language=Rlang]
+PREGUNTA_INTRO <- paste(
+  "A continuacion te mostraremos 9 bloques con 4 opciones cada uno.",
+  "En cada bloque, elige la que consideres MAS importante y la que",
+  "consideres MENOS importante al momento de escoger una entidad",
+  "financiera (banco, caja, cooperativa)."
+)
+\end{lstlisting}
+
+Manchay Runa la reescribe:
+
+\begin{lstlisting}[language=Rlang]
+PREGUNTA_INTRO <- paste(
+  "A continuacion te mostraremos 9 bloques con 4 opciones cada uno.",
+  "En cada bloque, elige la que consideres MAS importante y la que",
+  "consideres MENOS importante para reducir la sensacion de",
+  "inseguridad en tu barrio."
+)
+\end{lstlisting}
+
+\aviso{si cambias \texttt{N\_TAREAS} o \texttt{K\_POR\_TAREA} en el paso B.6, tienes que actualizar tambien los numeros mencionados en este texto (\emph{9 bloques con 4 opciones}).}
+
+\subsection{Paso B.5: la lista de atributos (el corazon del estudio)}
+
+\begin{lstlisting}[language=Rlang]
+ATRIBUTOS <- c(
+  "Rapidez de atencion",
+  "Tasas de interes competitivas",
+  "Personal capacitado",
+  "Horarios extendidos",
+  "App movil funcional",
+  "Cajeros cercanos",
+  "Bajas comisiones",
+  "Seguridad de datos",
+  "Trato personalizado",
+  "Educacion financiera",
+  "Facilidad para reclamos",
+  "Reputacion de la marca"
+)
+\end{lstlisting}
+
+Manchay Runa la reemplaza con su lista de 12 atributos:
+
+\begin{lstlisting}[language=Rlang]
+ATRIBUTOS <- c(
+  "Presencia de camaras de video vigilancia",
+  "Serenazgo con patrullaje nocturno",
+  "Iluminacion en calles y parques",
+  "Comisaria cerca del hogar",
+  "Cuadrillas vecinales organizadas",
+  "Sistema de alerta temprana (chats, botones)",
+  "Coordinacion con la policia nacional",
+  "Programas de prevencion para jovenes",
+  "Comercios formales que abren en la noche",
+  "Mantenimiento de espacios publicos",
+  "Presencia de fiscales de paz o justicia comunitaria",
+  "Registro y control de motos y taxis"
+)
+\end{lstlisting}
+
+\textbf{Reglas al escribir los atributos:}
+
+\begin{itemize}[leftmargin=1.3em]
+  \item Longitud parecida entre items (nadie mucho mas largo que otros).
+  \item Todos al mismo nivel de granularidad. No mezclar \emph{"tener una app"} con \emph{"pagar servicios desde el celular sin comisiones y sin errores"}.
+  \item Frases positivas y neutrales: evitar formulaciones negativas o cargadas.
+  \item Que un no-experto entienda cada item de una lectura. Si tienes que explicar, reformulalo.
+  \item Sin tildes en la lista si vas a exportar a un Sheet con encoding raro. En este template funciona bien con tildes gracias a UTF-8, pero por si acaso Manchay Runa las omite en algunos casos.
+\end{itemize}
+
+\subsection{Paso B.6: parametros del diseno}
+
+\begin{lstlisting}[language=Rlang]
+N_TAREAS     <- 9    # cuantas tareas ve cada respondiente
+K_POR_TAREA  <- 4    # cuantos items por tarea
+\end{lstlisting}
+
+Manchay Runa los deja iguales (9 tareas x 4 items = 36 items evaluados por respondiente).
+
+\textbf{Reglas para elegir T y k:}
+
+\begin{itemize}[leftmargin=1.3em]
+  \item Cada item debe aparecer al menos 3 veces por respondiente: T*k/N debe ser al menos 3. La app reparte los items en forma balanceada: cada uno aparece T*k/N veces (o una vez mas o menos si la division no es exacta) y nunca dos veces en la misma tarea.
+  \item T*k total (items evaluados por respondiente) no debe pasar de 40. Si pasa, la gente se fatiga.
+  \item k tipico: 4 o 5. Menos de 3 empobrece la comparacion; mas de 6 es dificil de leer.
+  \item T tipico: 6 a 9. Mas de 9 empieza a cansar. Si tu N es 15 o mas, tienes que subir T o subir k, pero cuida el limite de 40 items totales.
+\end{itemize}
+
+\aviso{si cambias \texttt{K\_POR\_TAREA} en \texttt{app.R}, tienes que cambiar tambien la constante \texttt{K\_POR\_TAREA} al inicio de \texttt{apps-script.gs}. Si no coinciden, el Sheet tendra mas o menos columnas item que las que llegan, y las filas se corrompen.}
+
+\subsection{Paso B.7: etiquetas visibles}
+
+\begin{lstlisting}[language=Rlang]
+LABEL_MEJOR <- "MAS importante"
+LABEL_PEOR  <- "MENOS importante"
+\end{lstlisting}
+
+Dejar iguales o adaptar. Alternativas: \texttt{"Mas urgente"} vs \texttt{"Menos urgente"}, \texttt{"Prioridad alta"} vs \texttt{"Prioridad baja"}, \texttt{"Quiero mas"} vs \texttt{"Quiero menos"}.
+
+Despues de las tareas, la app muestra la lista completa para marcar los items \emph{imprescindibles}. Es el anclaje directo que permite saber si un item importa en terminos absolutos (semana 11). Adapta la palabra al umbral de tu estudio en \texttt{pantalla\_ancla} (por ejemplo, ``prioridades urgentes'' o ``lo que exigiria a un candidato'').
+
+\subsection{Paso B.8: probar la app localmente}
+
+\begin{lstlisting}[language=Rlang]
+shiny::runApp("app.R")
+\end{lstlisting}
+
+Pasos de verificacion:
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item Aparece consentimiento con tu titulo arriba.
+  \item Click en \emph{Continuar}: aparece la pantalla de instrucciones con un ejemplo estatico (los tres primeros atributos).
+  \item Click en \emph{Empezar}: aparece la primera tarea con contador \emph{"Tarea 1 de 9"}.
+  \item Marcar un MAS importante y un MENOS importante distintos. Click \emph{Continuar}. Aparece la Tarea 2.
+  \item Repetir hasta la Tarea 9.
+  \item Aparece la pantalla de imprescindibles con la lista completa. Marcar algunos y continuar.
+  \item Aparece la pantalla de demograficos. Llenar y enviar.
+  \item Aparece \emph{"Tus respuestas fueron registradas"}.
+  \item Ir al Google Sheet. Deben aparecer 9 filas nuevas con el mismo \texttt{session\_id}.
+\end{enumerate}
+
+\checklist{en el Sheet ves las 9 filas, cada una con \texttt{tarea = 1, 2, ..., 9}, y con \texttt{elegido\_mejor} y \texttt{elegido\_peor} rellenos con textos de los atributos.}
+
+\subsection{Paso B.9: pruebas de validacion}
+
+Correr la app otras dos veces:
+
+\begin{itemize}[leftmargin=1.3em]
+  \item En una tarea, marcar la misma opcion en \emph{MAS} y \emph{MENOS}. Click \emph{Continuar}. Debe salir el aviso \emph{"El MAS y el MENOS importante deben ser opciones distintas"}. La app no avanza.
+  \item En una tarea, no marcar nada. Click \emph{Continuar}. Debe salir \emph{"Marca una opcion en cada columna antes de continuar"}.
+  \item En demograficos, dejar edad vacia. Click \emph{Enviar}. Debe salir aviso de edad invalida.
+\end{itemize}
+
+\checklist{las tres validaciones se disparan y no se guardan datos incompletos en el Sheet.}
+
+Borra las filas de prueba antes de lanzar de verdad.
+
+% ============================================================
+\section{Parte C. Deploy a shinyapps.io}
+% ============================================================
+
+Esta parte la hace Piero. Toma 30 minutos la primera vez.
+
+\subsection{Paso C.1: cuenta en shinyapps.io}
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item Ir a \url{https://www.shinyapps.io}.
+  \item Sign Up. Usar cuenta de Google.
+  \item Confirmar correo.
+  \item Elegir un nombre de cuenta (aparece en la URL final). Sugerencia: \texttt{manchay-runa-1int46}.
+\end{enumerate}
+
+Plan gratuito: 5 apps, 25 horas activas al mes.
+
+\subsection{Paso C.2: autenticar rsconnect}
+
+\begin{lstlisting}[language=Rlang]
+install.packages("rsconnect")   # solo la primera vez
+\end{lstlisting}
+
+En shinyapps.io: Account $\to$ Tokens $\to$ Show. Copiar el bloque y pegarlo en R:
+
+\begin{lstlisting}[language=Rlang]
+rsconnect::setAccountInfo(
+  name   = "manchay-runa-1int46",
+  token  = "AB12CD...",
+  secret = "xyz..."
+)
+\end{lstlisting}
+
+\subsection{Paso C.3: desplegar}
+
+\begin{lstlisting}[language=Rlang]
+rsconnect::deployApp(
+  appDir  = ".",
+  appName = "maxdiff-manchay-runa"
+)
+\end{lstlisting}
+
+Espera 2 a 5 minutos. Al terminar se abre la app en el navegador. URL:
+
+\begin{center}
+\texttt{https://manchay-runa-1int46.shinyapps.io/maxdiff-manchay-runa}
+\end{center}
+
+\subsection{Paso C.4: probar desde afuera}
+
+Abrir la URL en un celular con datos moviles (no en el wifi de la PC donde desarrollaste). Completar una sesion completa. Verificar 9 filas nuevas en el Sheet, todas con el mismo \texttt{session\_id}.
+
+\checklist{al menos dos integrantes del grupo respondieron desde dispositivos distintos, y el Sheet muestra las 18 filas totales (9 x 2 respondientes).}
+
+\subsection{Paso C.5: redeploy}
+
+Si cambias algo (por ejemplo agregas o quitas un atributo), edita \texttt{app.R} local y corre:
+
+\begin{lstlisting}[language=Rlang]
+rsconnect::deployApp(appName = "maxdiff-manchay-runa")
+\end{lstlisting}
+
+\aviso{si ya empezaste a recolectar respuestas reales con una lista de atributos, no la cambies. Un item nuevo introducido a mitad de campo tendra menos apariciones y el ranking BW no sera comparable. Si tienes que cambiar, marca la fecha de corte y trata los datos antes y despues por separado, o descarta lo previo.}
+
+\subsection{Paso C.6: monitorear el consumo}
+
+Con 200 respondientes de 5 a 6 minutos cada uno son unas 20 horas de sesion. El plan gratuito de 25 horas alcanza justo. Considerar:
+
+\begin{itemize}[leftmargin=1.3em]
+  \item Si te pasas del limite, la app se apaga hasta el reset mensual.
+  \item Migrar temporalmente a otra cuenta gratuita de otro integrante (redeployar bajo esa cuenta).
+  \item Si esperas mas de 500 respondientes, considera upgrading o repartir en 2 cuentas.
+\end{itemize}
+
+% ============================================================
+\section{Parte D. Piloto interno}
+% ============================================================
+
+Antes del lanzamiento oficial, hacer un piloto con 10 a 15 personas de confianza. Es crucial en MaxDiff porque la fatiga es un riesgo real y solo la detectas midiendo tiempos.
+
+\subsection{Paso D.1: reclutar el piloto}
+
+Cada integrante le envia el link a 3 personas del circulo cercano. Total: 12 respuestas piloto. Mensaje:
+
+\begin{quote}
+\itshape\color{tinta}
+Hola X, estoy probando una encuesta corta para el curso. Toma entre 4 y 6 minutos. Cuando termines, ¿me puedes decir si algo te parecio confuso, muy largo o si tuviste dudas en algun bloque? Gracias.
+\end{quote}
+
+\subsection{Paso D.2: metricas del piloto}
+
+Del Sheet, calcular:
+
+\begin{itemize}[leftmargin=1.3em]
+  \item \textbf{Numero de sesiones completas}: unicos \texttt{session\_id} con 9 filas (una por tarea).
+  \item \textbf{Duracion total mediana}: sumar \texttt{tiempo\_tarea\_seg} por sesion. Meta: 4 a 6 minutos.
+  \item \textbf{Tiempo por tarea a lo largo del ejercicio}: mediana de \texttt{tiempo\_tarea\_seg} en tarea 1 vs tarea 9. Si la tarea 9 tarda mas del doble que la tarea 1, hay fatiga.
+  \item \textbf{Tiempos anomalmente cortos}: tareas con menos de 3 segundos son sospecha de \emph{straightlining} (marcar sin leer). En el piloto es informativo; en el analisis final decidir si excluir.
+  \item \textbf{Feedback cualitativo}: ¿algun atributo fue confuso? ¿el ejemplo de la pantalla de instrucciones ayudo?
+\end{itemize}
+
+\subsection{Paso D.3: semaforo del piloto}
+
+\begin{itemize}[leftmargin=1.3em]
+  \item Duracion mediana entre 4 y 6 minutos: OK.
+  \item Entre 6 y 8 minutos: aceptable, pero considera bajar de T=9 a T=7.
+  \item Mas de 8 minutos: bajar T o hacer los atributos mas cortos.
+  \item Menos de 3 minutos: sospechoso, probablemente straightlining. Ver el feedback y quiza reforzar la pantalla de instrucciones.
+\end{itemize}
+
+\subsection{Paso D.4: ajustar y re-desplegar}
+
+Si detectas fatiga, edita \texttt{app.R}:
+
+\begin{lstlisting}[language=Rlang]
+N_TAREAS     <- 7    # antes 9
+\end{lstlisting}
+
+Actualizar tambien \texttt{PREGUNTA\_INTRO}:
+
+\begin{lstlisting}[language=Rlang]
+PREGUNTA_INTRO <- paste(
+  "A continuacion te mostraremos 7 bloques...",
+  ...
+)
+\end{lstlisting}
+
+Redeploy con \texttt{rsconnect::deployApp()}. Borrar las filas del piloto del Sheet o marcarlas en una columna aparte.
+
+% ============================================================
+\section{Parte E. Recoleccion con respondientes reales}
+% ============================================================
+
+\subsection{Paso E.1: ventana de recoleccion}
+
+MaxDiff suele necesitar mas tiempo que un A/B simple: la encuesta es mas larga, la tasa de completitud es menor y necesitas mas respondientes para estabilizar el ranking. Recomendacion:
+
+\begin{itemize}[leftmargin=1.3em]
+  \item \textbf{7 a 10 dias corridos} de campana.
+  \item \textbf{Meta minima: 100 respondientes} con encuesta completa (900 filas en el Sheet con T=9). Bajo eso, el ranking existe pero los intervalos son anchos.
+  \item \textbf{Meta ideal: 200 a 300 respondientes} para tener conteos confiables por item y explorar heterogeneidad por subgrupo.
+\end{itemize}
+
+\subsection{Paso E.2: mensaje de invitacion}
+
+\begin{quote}
+\itshape\color{tinta}
+Hola. Estamos haciendo una encuesta corta para un trabajo del curso 1INT46 de la PUCP. Toma entre 4 y 6 minutos y es anonima. ¿Nos ayudas? [link]
+\end{quote}
+
+Reglas:
+
+\begin{itemize}[leftmargin=1.3em]
+  \item No revelar el tema por adelantado si es sensible.
+  \item No decir que hay que hacer 9 bloques (aunque la app lo aclara al inicio).
+  \item Un solo mensaje por contacto.
+\end{itemize}
+
+\subsection{Paso E.3: distribuir}
+
+Cada integrante manda el mensaje a sus canales: grupos de WhatsApp, contactos, historias de Instagram. Diversificar los canales para no concentrar la muestra en un solo perfil demografico.
+
+\subsection{Paso E.4: monitoreo diario}
+
+Cada 24 horas revisar en el Sheet:
+
+\begin{itemize}[leftmargin=1.3em]
+  \item \textbf{Sesiones completas hoy}: cuantos \texttt{session\_id} unicos tienen 9 filas cada uno.
+  \item \textbf{Cobertura de items}: cuantas veces aparecio cada atributo en total. Deben estar todos cerca del promedio esperado (N respondientes x T*k/N apariciones por respondiente). Como cada persona ve cada item el mismo numero de veces, las diferencias solo pueden venir de sesiones incompletas; si un item aparece mucho menos, revisar que la lista de \texttt{ATRIBUTOS} no haya cambiado durante el campo.
+  \item \textbf{Tiempos por tarea}: mediana global de \texttt{tiempo\_tarea\_seg}. Si sube mucho vs el piloto, algo cambio (por ejemplo, empezaron a llegar respondientes en el bus con menos atencion).
+  \item \textbf{Tasas de abandono}: dificil de medir directamente porque los abandonos no se guardan. Como proxy: si el numero de sesiones que llegan al Sheet baja mucho vs el trafico esperado, el flujo esta perdiendo gente. Los abandonos tipicamente ocurren entre la tarea 3 y la tarea 6.
+\end{itemize}
+
+\aviso{la fatiga es el enemigo del MaxDiff. Si tu piloto y el monitoreo diario muestran tiempos crecientes tarea a tarea, o abandonos altos, considera bajar T incluso a mitad de campana (redeploy) y marcar la fecha de corte para separar en el analisis.}
+
+\subsection{Paso E.5: empujon a mitad de camino}
+
+Si en el dia 4 estas debajo de la mitad de la meta, mandar un empujon adicional a canales nuevos. Considerar refuerzos en dias distintos de la semana (mensajes lunes vs sabado captan perfiles distintos).
+
+\subsection{Paso E.6: cierre y exportacion}
+
+Al llegar a la meta o a la fecha limite:
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item Verificar cuantas sesiones completas tienes (unicos \texttt{session\_id}).
+  \item Exportar el Sheet a CSV: \texttt{Archivo} $\to$ \texttt{Descargar} $\to$ \texttt{Valores separados por comas}.
+  \item Guardar el archivo como \texttt{respuestas\_maxdiff.csv} en la carpeta del proyecto.
+\end{enumerate}
+
+% ============================================================
+\section{Parte F. Analisis en R}
+% ============================================================
+
+El sheet tiene el mismo formato que el experimento en vivo del curso, asi que el analisis usa el script de la semana 11: \texttt{bloque-05-maxdiff/semana11/experimento-vivo/analisis-vivo-sem11.R}. La PD4 de la semana 10 muestra cada paso con datos simulados.
+
+\subsection{Paso F.1: preparar el script}
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item Descargar el sheet como CSV (\emph{Archivo} $\to$ \emph{Descargar} $\to$ \emph{CSV}) y guardarlo en la carpeta del script.
+  \item En la configuracion del script: el nombre del archivo en \texttt{ARCHIVO}.
+  \item Reemplazar \texttt{ATRIBUTOS} por la lista exacta de \texttt{app.R} y \texttt{CORTOS} por nombres cortos para los graficos.
+  \item Si cambiaron \texttt{N\_TAREAS} o \texttt{K\_POR\_TAREA}, ajustar \texttt{T\_TAREAS} y \texttt{k}. Con un \texttt{k} distinto de 4, ajustar tambien las columnas \texttt{item\_1} a \texttt{item\_4}.
+\end{enumerate}
+
+\subsection{Paso F.2: limpieza}
+
+Fijar los criterios antes de mirar resultados y reportar cuantos excluye cada uno: duplicados, incompletos, velocidad (mediana por tarea bajo un umbral que tenga sentido para el largo de sus items), patron de posicion y ajuste individual con Hierarchical Bayes. Reportar los resultados con y sin exclusiones.
+
+\subsection{Paso F.3: modelo base}
+
+Conteo mejor-menos-peor normalizado por apariciones y logit condicional sobre los pares (mejor, peor), con intervalos de confianza y escala de 0 a 100. El conteo sirve de verificacion: si ordena distinto que el modelo, revisar datos y codigo.
+
+\subsection{Paso F.4: extensiones}
+
+Elegir las que respondan a la pregunta del grupo: anclaje (que items superan el umbral de ``imprescindible''), diferencias por grupo observado, clases latentes, utilidades individuales con Hierarchical Bayes, comparacion mejor vs peor y TURF.
+
+\subsection{Paso F.5: reportar}
+
+\begin{itemize}[leftmargin=1.3em]
+  \item Diseno: N items, k por tarea, T tareas, numero de respondientes y exclusiones por criterio.
+  \item Tabla de utilidades centradas con IC 95\%, escala de 0 a 100 y conteo.
+  \item Grafico de barras o puntos horizontales con IC.
+  \item Zonas del ranking donde el orden es incierto (IC traslapados).
+  \item Las extensiones usadas, con su interpretacion.
+\end{itemize}
+
+% ============================================================
+\section{Parte G. FAQ especificas del MaxDiff}
+% ============================================================
+
+\begin{enumerate}[leftmargin=1.5em]
+
+\item \textbf{¿Cuantos respondientes necesito para un ranking estable?}
+
+Para un ranking global bien estimado: 100 respondientes es un piso; 200 a 300 es lo recomendable. Con 100 vas a tener certeza en los extremos (los mas y menos importantes) pero los items intermedios pueden mezclarse.
+
+\item \textbf{¿Puedo aumentar T=9 a T=12 para tener mas informacion?}
+
+Se puede pero no es recomendable con k=4. T*k = 48 items evaluados por respondiente es alto y la fatiga aumenta bastante. Si necesitas mas cobertura por item, es mejor reclutar mas respondientes.
+
+\item \textbf{¿Puedo bajar k=4 a k=3 para reducir carga cognitiva?}
+
+Se puede pero la informacion por tarea baja. Con k=3, cada tarea aporta menos comparaciones. Considera subir T proporcionalmente.
+
+\item \textbf{¿Como manejo respondientes que abandonan a mitad de camino?}
+
+Los abandonos no aparecen en el Sheet (la app solo envia al final). No podras contarlos directamente. Como proxy, mira si el numero de sesiones completas es sensiblemente menor que el trafico esperado.
+
+\item \textbf{¿Que es el straightlining y como lo detecto?}
+
+Straightlining es marcar sin leer. En MaxDiff se manifiesta como tiempos por tarea muy cortos o como elegir siempre la misma posicion en pantalla como mejor y como peor. El script de la semana 11 aplica ambos criterios (velocidad y patron de posicion) y ademas el ajuste individual (RLH) con Hierarchical Bayes.
+
+\item \textbf{¿La aleatorizacion del diseno es realmente balanceada?}
+
+En frecuencia, si: cada respondiente ve cada item T*k/N veces (o una vez mas o menos si la division no es exacta) y nunca dos veces en la misma tarea. En pares, es aproximado: que cada par de items aparezca junto el mismo numero de veces mejora con mas respondientes. Un BIBD exacto lo garantiza, pero solo existe para algunas combinaciones de N, k y T.
+
+\item \textbf{Un respondiente me dijo que dos atributos le parecieron redundantes. ¿Que hago?}
+
+Depende de la etapa. Si es en el piloto, considera fusionarlos o reformularlos. Si es a mitad de recoleccion, no cambies (mantendrias la comparabilidad). Reportalo en la discusion como una limitacion del instrumento.
+
+\item \textbf{¿Puedo agregar un atributo despues de empezar la recoleccion?}
+
+No. Si agregas un atributo a mitad de campana, sus apariciones seran menores que las de los otros y el BW normalizado no sera comparable. Si necesariamente tienes que agregarlo, marca la fecha de corte y trata los datos antes y despues por separado.
+
+\item \textbf{¿La app soporta atributos con imagen (no solo texto)?}
+
+Tal como esta, solo texto. Para agregar imagen habria que modificar \texttt{pantalla\_tarea} para insertar \texttt{tags\$img(...)} junto a cada item. No es trivial: hay que subir imagenes a un CDN y mantener el balance visual. Para un TG del curso, el texto es suficiente.
+
+\item \textbf{¿Como interpreto un BW normalizado negativo?}
+
+Un valor negativo significa que el atributo fue elegido MENOS importante mas veces que MAS importante. Es informativo: te dice que ese atributo no es prioridad para tu muestra. Un ranking tipico tiene items con BW positivo alto (prioridades claras), items cerca de cero (indiferentes o divididos) e items con BW negativo (baja prioridad para el promedio).
+
+\item \textbf{¿Que hago si dos items tienen BW muy parecidos?}
+
+Su orden relativo es incierto. En el reporte lo indicas: \emph{"Los items X e Y comparten el segundo lugar (BW = 0.35 y 0.34, ICs traslapados)"}. No forzar un orden.
+
+\item \textbf{¿El MaxDiff funciona para preferencias politicas o religiosas?}
+
+Se puede pero con cuidado. La deseabilidad social sigue existiendo (aunque atenuada). Consulta con el docente antes de lanzar si tu lista de atributos toca temas sensibles.
+
+\item \textbf{¿Cuando conviene MaxDiff versus DCE / conjoint?}
+
+MaxDiff para priorizar atributos univaluados (\emph{"que es mas importante"}). DCE / conjoint para elegir entre paquetes multi-atributo con niveles (\emph{"cual celular prefieres, con estas caracteristicas"}). MaxDiff es mas simple de disenar y analizar.
+
+\item \textbf{¿Se puede combinar MaxDiff con un split-ballot para testear framings?}
+
+Si. Aleatorizas dos versiones de la introduccion (por ejemplo, priming distinto antes del MaxDiff) y comparas los rankings por brazo. Con muestra chica, la comparacion tiene poco poder. Requiere adaptar \texttt{app.R} para incluir asignacion aleatoria.
+
+\item \textbf{¿Que hago si un respondiente completa la encuesta dos veces?}
+
+Se registran como dos sesiones distintas (dos \texttt{session\_id}). En el analisis, decides si dejarlos (asumiendo respuestas informativas ambas veces) o dedupear por perfil demografico si sospechas.
+
+\end{enumerate}
+
+\vspace{0.6em}
+
+\begin{center}
+\color{muted}\small fin del walkthrough
+\end{center}
+
+\end{document}

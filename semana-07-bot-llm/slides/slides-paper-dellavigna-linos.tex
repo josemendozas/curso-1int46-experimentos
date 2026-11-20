@@ -1,0 +1,241 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Boadilla}
+\usecolortheme{seahorse}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+\definecolor{negro}{HTML}{14181D}
+\definecolor{azul}{HTML}{1E4266}
+\definecolor{gris}{HTML}{5A6472}
+\definecolor{rojo}{HTML}{8B2E1F}
+
+\setbeamercolor{title}{fg=negro}
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+
+\title{Discusion de paper: DellaVigna y Linos (2022)}
+\subtitle{RCTs to Scale: Comprehensive Evidence from Two Nudge Units}
+\author{Curso 1INT46. Bloque IV. Semana 7}
+\date{}
+
+\begin{document}
+
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+
+\begin{frame}{Referencia bibliografica}
+\textbf{DellaVigna, S. \& Linos, E. (2022).}
+\textit{RCTs to Scale: Comprehensive Evidence from Two Nudge Units.}
+\textbf{Econometrica, 90(1), 81-116.}
+
+\vspace{0.3cm}
+Autores en 2022:
+\begin{itemize}
+  \item Stefano DellaVigna: Department of Economics, UC Berkeley y NBER. Economista conductual reconocido por trabajos sobre atencion limitada y sobre estimacion en campo.
+  \item Elizabeth Linos: Goldman School of Public Policy, UC Berkeley. Economista del sector publico, especialista en el uso de nudges en gobierno.
+\end{itemize}
+
+\vspace{0.3cm}
+Un paper que compara efectos de nudges publicados en \emph{academic journals} con efectos operativos de dos grandes \emph{Nudge Units} gubernamentales en EE.UU.
+\end{frame}
+
+
+\begin{frame}{La pregunta central}
+\begin{itemize}
+  \item Los nudges (Thaler y Sunstein 2008) se popularizaron primero en investigacion academica.
+  \item Despues, gobiernos crearon \emph{Nudge Units} para aplicarlos a escala.
+  \item OES (Office of Evaluation Sciences) y BIT (Behavioral Insights Team) son de las mas grandes en EE.UU.
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Pregunta:} ?Los efectos de nudges medidos en journals academicos son comparables a los que se logran a escala en gobiernos?
+\end{frame}
+
+
+\begin{frame}{Contribucion principal}
+\begin{enumerate}
+  \item Ensamblan un dataset unico de 126 RCTs cubriendo 23 millones de individuos, incluyendo \emph{todos} los trials de BIT-NA y OES en el periodo estudiado.
+  \item Comparan con una muestra de 26 RCTs de \emph{academic journals} (basados en meta-analisis de Benartzi et al.\ 2017 y Hummel y Maedche 2019).
+  \item Documentan una brecha grande en el efecto promedio (8.7 pp en journals vs 1.4 pp en Nudge Units).
+  \item Descomponen la brecha en tres dimensiones y proponen un modelo con \emph{selective publication}.
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Que son las Nudge Units estudiadas}
+\begin{itemize}
+  \item \textbf{OES (Office of Evaluation Sciences)}: lanzada en 2015 bajo la administracion Obama. Colabora con agencias federales (US). Nacida como parte del White House Social and Behavioral Sciences Team.
+  \item \textbf{BIT-NA (Behavioral Insights Team, North America office)}: abierta en 2015 como oficina norteamericana del BIT britanico (fundado 2010). Colabora con gobiernos locales, principalmente ciudades y estados via la iniciativa What Works Cities.
+  \item Ambas unidades corren casi exclusivamente RCTs, con aleatorizacion a nivel individual, en intervenciones low-cost (cartas, emails).
+  \item Ambas registran protocolos y publican resultados incluso cuando son nulos, un est\'andar de transparencia inusual.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Construccion de la muestra Nudge Units}
+Del universo de 165 trials realizados por ambas unidades hasta julio 2019:
+\begin{itemize}
+  \item Se eliminan 13 experimentos naturales / DiD.
+  \item Se eliminan 15 trials sin brazo de control claro.
+  \item Se eliminan 3 con incentivos monetarios.
+  \item Se eliminan 8 con outcomes no binarios.
+  \item Se eliminan 2 con cambio de default.
+\end{itemize}
+
+Muestra final: \textbf{126 RCTs, 241 nudges, 23.5 millones de participantes}.
+
+\vspace{0.3cm}
+En el 87\% de estos trials los resultados NO habian sido publicados ni siquiera como working paper.
+\end{frame}
+
+
+\begin{frame}{Construccion de la muestra academica}
+\begin{itemize}
+  \item Base: dos meta-analisis contemporaneos.
+  \begin{itemize}
+    \item Benartzi et al.\ (2017) y Hummel \& Maedche (2019): 100 papers screenados.
+  \end{itemize}
+  \item Se aplican las mismas restricciones que a la muestra de Nudge Units para garantizar comparabilidad.
+  \item Muestra final: \textbf{26 RCTs, 74 nudges, 505,337 participantes}.
+  \item La muestra academica es aproximadamente 45 veces mas pequeña en total de participantes que la muestra de Nudge Units.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Resultado central: brecha en efectos}
+\begin{table}
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Metrica & Academic Journals & Nudge Units \\
+\midrule
+Efecto promedio (pp)   & +8.7 (s.e. 2.5) & +1.4 (s.e. 0.3) \\
+Aumento relativo (\%)  & +33.4\%         & +8.0\% \\
+Take-up de control     & 26.0\%          & 17.3\% \\
+$n$ de trials          & 26              & 126 \\
+$n$ de nudges          & 74              & 241 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.2cm}
+\textbf{El efecto operativo es aproximadamente 1/6 del efecto academico.} La diferencia rechaza formalmente la hipotesis de efectos iguales.
+\end{frame}
+
+
+\begin{frame}{Tres dimensiones explicativas}
+Los autores identifican tres dimensiones que explican la brecha:
+\begin{enumerate}
+  \item \textbf{Potencia estadistica}: el tamaño tipico de brazo en journals es 484 personas (MDE = 6.3 pp); en Nudge Units, 10,006 personas (MDE = 0.8 pp). Un orden de magnitud de diferencia.
+  \item \textbf{Caracteristicas de las intervenciones}: los nudges academicos suelen incluir mas contacto in-person, choice design o mecanismos mas intensivos; los de Nudge Units son mayoritariamente cartas o emails simples.
+  \item \textbf{Selective publication}: en la muestra academica, hay 4 veces mas estudios con $t \in [1.96, 2.96]$ (justo significativos) que con $t \in [0.96, 1.96]$ (no significativos).
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Modelo de meta-analisis con selective publication}
+Los autores adaptan el modelo de Andrews y Kasy (2019):
+\begin{itemize}
+  \item Permite que la probabilidad de publicacion dependa de la significancia estadistica.
+  \item Toma como inputs las diferencias en potencia y en caracteristicas.
+  \item Estima que \textbf{trials con resultados no significativos son 10 veces menos probables de ser publicados}.
+  \item Sin publication bias, el efecto academico se estimaria en 3.9 pp (s.e. 1.9), mucho mas cerca del 1.4 pp observado en Nudge Units.
+\end{itemize}
+
+\vspace{0.3cm}
+Publication bias explica \textbf{60-70\%} de la brecha en effect sizes. El resto lo explican caracteristicas de las intervenciones.
+\end{frame}
+
+
+\begin{frame}{Expectativas academicas vs operativas}
+Los autores encuestaron a academicos y a practitioners sobre efectos esperados:
+\begin{itemize}
+  \item Practitioners de Nudge Units estiman efecto promedio de $\sim$ 1.95 pp para trials operativos (muy cercano al 1.4 pp observado).
+  \item Academicos estiman efecto promedio de $\sim$ 4.0 pp para Nudge Units y $\sim$ 7.0 pp para journals.
+  \item Los academicos son sistematicamente mas optimistas sobre nudges que los practitioners.
+  \item Esta expectativa optimista lleva a disenar trials con muestras mas pequeñas (menor potencia).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Implicaciones para el diseño de RCTs}
+\begin{itemize}
+  \item \textbf{Al calcular tamaño de muestra}, usar como esperanza un efecto \emph{operativo}, no un efecto \emph{academico publicado}.
+  \item Efectos publicados suelen estar 3-6x inflados por selective publication.
+  \item Un nudge tipico en un contexto real tiene un efecto de 1-2 pp, no 8-10 pp.
+  \item Sin embargo, incluso 1.4 pp es un efecto sustantivo cuando el costo marginal por participante es cercano a cero.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Implicaciones para practitioners}
+\begin{itemize}
+  \item Nudges siguen siendo efectivos y costo-efectivos incluso con efectos mas modestos que en publicaciones academicas.
+  \item El costo marginal de una carta o email es cercano a cero; un efecto de 1.4 pp puede ser rentable a escala poblacional.
+  \item Nudge Units deberian mantener la practica de publicar resultados nulos y protocolos previos.
+  \item La transparencia total es la mejor defensa contra el publication bias.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Implicaciones para investigadores}
+\begin{itemize}
+  \item Reportar tamaños de efecto absolutos y relativos, no solo $p$-valores.
+  \item Pre-registrar hipotesis para reducir el sesgo de \emph{p}-hacking.
+  \item Reportar trials con resultados nulos (aunque sea como short reports).
+  \item Considerar colaboraciones con Nudge Units gubernamentales para acceder a muestras grandes.
+  \item Ser modesto sobre la escalabilidad de efectos observados en muestras pequeñas.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Limitaciones reconocidas por los autores}
+\begin{itemize}
+  \item El sample de Nudge Units es de EE.UU.; efectos pueden variar en otros paises.
+  \item Los nudges de Nudge Units son cartas y emails; efectos pueden ser mayores en canales digitales mas ricos (chatbots, apps).
+  \item No se observan datos micro individuales, solo agregados por trial.
+  \item El sample de Nudge Units representa dos organizaciones grandes; otras Nudge Units pueden operar distinto.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Aplicacion a Peru y America Latina}
+\begin{itemize}
+  \item En Peru y America Latina existen esfuerzos incipientes de Nudge Units en gobiernos y ONGs.
+  \item Ejemplos: MEF, BCRP, SUNAT han corrido experimentos de este tipo.
+  \item La leccion de DellaVigna-Linos aplica: al planear un RCT operativo, calibrar expectativas con efectos operativos, no academicos.
+  \item Es una recomendacion practica para el trabajo grupal del bloque IV y para futuros proyectos.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Preguntas para la discusion}
+\begin{enumerate}
+  \item ?La brecha de $6\times$ entre journals y Nudge Units es problematica para la ciencia conductual?
+  \item ?Como cambia esto tu forma de leer un paper de nudge publicado?
+  \item ?Que porcentaje del efecto observado en un paper crees que es \emph{real} vs \emph{publication bias}?
+  \item ?Como resolveriamos el publication bias sin cambiar los incentivos de las revistas?
+  \item ?Es etico publicar solo resultados significativos si sabes que el efecto es probablemente inflado?
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Que llevamos al curso}
+\begin{itemize}
+  \item Al calcular sample size, usar efectos operativos ($\sim 1-2$ pp), no academicos.
+  \item Al leer meta-analisis, aplicar factor de descuento por selective publication.
+  \item Al planear un RCT propio, pre-registrar y reportar todo, incluso nulos.
+  \item La brecha journals-operativo es un fenomeno amplio, no solo de nudges.
+\end{itemize}
+\end{frame}
+
+
+\end{document}

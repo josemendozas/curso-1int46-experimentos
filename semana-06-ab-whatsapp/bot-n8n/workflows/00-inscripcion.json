@@ -1,0 +1,133 @@
+{
+  "name": "00 - Inscripcion via QR (form publico)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "inscripcion-1int46",
+        "formTitle": "Inscripcion al estudio de ahorro - 1INT46",
+        "formDescription": "Completa tus datos para recibir el mensaje del bot por WhatsApp.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre",
+              "placeholder": "Tu nombre",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Telefono (con +51, sin espacios)",
+              "placeholder": "+51987654321",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "Gracias por inscribirte. En breve te llegara un mensaje de WhatsApp del bot del estudio."
+            }
+          }
+        }
+      },
+      "id": "trigger-form",
+      "name": "Form: inscripcion",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [240, 300],
+      "webhookId": "inscripcion-1int46"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "participantes",
+        "returnAll": true
+      },
+      "id": "get-count",
+      "name": "Get participantes existentes",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [460, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "8a19gACYEE7v7zMJ",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Genera cliente_id auto-secuencial tipo A001, A002, ...\n// y normaliza el telefono.\n\nconst existentes = $input.all();\nconst n = existentes.length;\n\n// Extrae los A### existentes y saca el maximo\nlet max_a = 0;\nfor (const row of existentes) {\n  const cid = row.json.cliente_id || '';\n  if (cid.startsWith('A')) {\n    const num = parseInt(cid.slice(1), 10);\n    if (!isNaN(num) && num > max_a) max_a = num;\n  }\n}\nconst nuevo_num = max_a + 1;\nconst cliente_id = 'A' + String(nuevo_num).padStart(3, '0');\n\n// Del form: nombre y telefono\nconst form = $('Form: inscripcion').item.json;\nlet telefono = (form['Telefono (con +51, sin espacios)'] || '').trim();\nconst nombre = (form['Nombre'] || '').trim();\n\n// Normaliza telefono: quita espacios, guiones, parentesis\ntelefono = telefono.replace(/[\\s\\-\\(\\)]/g, '');\n// Si no empieza con +, asumir +51\nif (!telefono.startsWith('+')) {\n  telefono = telefono.startsWith('51') ? '+' + telefono : '+51' + telefono;\n}\n\nreturn [{\n  json: {\n    cliente_id,\n    telefono,\n    nombre,\n    ciudad: null,\n    experiencia_bancaria: null\n  }\n}];"
+      },
+      "id": "code-gen-id",
+      "name": "Generar cliente_id",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "participantes",
+        "fieldsUi": {
+          "fieldValues": [
+            {"fieldId": "cliente_id", "fieldValue": "={{ $json.cliente_id }}"},
+            {"fieldId": "telefono", "fieldValue": "={{ $json.telefono }}"},
+            {"fieldId": "nombre", "fieldValue": "={{ $json.nombre }}"}
+          ]
+        }
+      },
+      "id": "insert-participante",
+      "name": "Insert participante",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [900, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "8a19gACYEE7v7zMJ",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "estado",
+        "fieldsUi": {
+          "fieldValues": [
+            {"fieldId": "cliente_id", "fieldValue": "={{ $('Generar cliente_id').item.json.cliente_id }}"},
+            {"fieldId": "nodo", "fieldValue": "pendiente_template"}
+          ]
+        }
+      },
+      "id": "insert-estado",
+      "name": "Insert estado pendiente",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1120, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "8a19gACYEE7v7zMJ",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Form: inscripcion": {
+      "main": [[{"node": "Get participantes existentes", "type": "main", "index": 0}]]
+    },
+    "Get participantes existentes": {
+      "main": [[{"node": "Generar cliente_id", "type": "main", "index": 0}]]
+    },
+    "Generar cliente_id": {
+      "main": [[{"node": "Insert participante", "type": "main", "index": 0}]]
+    },
+    "Insert participante": {
+      "main": [[{"node": "Insert estado pendiente", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

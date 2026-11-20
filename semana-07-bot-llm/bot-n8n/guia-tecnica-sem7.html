@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Guía técnica sem 7 · Bot inflación-empleo · Curso 1INT46</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    margin: 0 auto;
+    padding: 32px 40px;
+    max-width: 1180px;
+    line-height: 1.55;
+    font-size: 14.5px;
+  }
+  h1 { font-size: 26px; margin-bottom: 4px; letter-spacing: 0.2px; color: #1a1a1a; }
+  .subtitle { color: #666; font-size: 13px; margin-bottom: 24px; }
+  h2 {
+    font-size: 17px; margin-top: 36px; margin-bottom: 12px;
+    letter-spacing: 0.4px; text-transform: uppercase;
+    color: #1E4266; border-bottom: 1px solid #d1d5db; padding-bottom: 6px;
+  }
+  h3 { font-size: 14px; margin-top: 22px; margin-bottom: 10px; color: #4a5568; }
+  h4 { font-size: 13px; margin: 14px 0 6px 0; color: #1E4266; }
+  .lead {
+    background: #fff; border: 1px solid #e0e0e0; border-radius: 6px;
+    padding: 16px 20px; font-size: 14px; margin-bottom: 20px;
+  }
+  .lead strong { color: #1E4266; }
+  .mermaid {
+    background: #fff; border: 1px solid #e0e0e0; border-radius: 6px;
+    padding: 20px; margin: 14px 0; display: flex; justify-content: center;
+    overflow-x: auto;
+  }
+  pre {
+    background: #1e293b; color: #e2e8f0; border-radius: 6px;
+    padding: 14px 18px; overflow-x: auto; font-size: 12.5px;
+    font-family: "SF Mono", Monaco, monospace; line-height: 1.55;
+  }
+  code {
+    background: #edf2f7; padding: 1px 5px; border-radius: 3px;
+    font-size: 12.5px; font-family: "SF Mono", Monaco, monospace;
+  }
+  pre code { background: transparent; padding: 0; color: inherit; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 10px; }
+  th { background: #edf2f7; text-align: left; padding: 10px 12px; border-bottom: 2px solid #cbd5e0; color: #1E4266; }
+  td { padding: 10px 12px; border-bottom: 1px solid #edf2f7; vertical-align: top; }
+  .note {
+    font-size: 13px; color: #b45309; background: #fef3c7;
+    border-left: 3px solid #b45309; padding: 10px 14px;
+    border-radius: 3px; margin: 12px 0;
+  }
+  .success {
+    font-size: 13px; color: #166534; background: #dcfce7;
+    border-left: 3px solid #16a34a; padding: 10px 14px;
+    border-radius: 3px; margin: 12px 0;
+  }
+  .danger {
+    font-size: 13px; color: #991b1b; background: #fee2e2;
+    border-left: 3px solid #dc2626; padding: 10px 14px;
+    border-radius: 3px; margin: 12px 0;
+  }
+  .nav {
+    background: #edf2f7; padding: 12px 16px; border-radius: 6px;
+    font-size: 13.5px; margin-bottom: 20px;
+  }
+  .nav a { color: #1E4266; text-decoration: none; margin-right: 10px; white-space: nowrap; }
+  .step {
+    background: #fff; border: 1px solid #e0e0e0; border-radius: 6px;
+    padding: 14px 18px; margin: 12px 0;
+  }
+  .step .num {
+    display: inline-block; background: #1E4266; color: white;
+    font-weight: 700; width: 24px; height: 24px; border-radius: 50%;
+    text-align: center; line-height: 24px; margin-right: 8px; font-size: 12px;
+  }
+  .step h4 { margin-top: 0; display: inline; }
+  ul.compact { margin: 4px 0 4px 20px; padding: 0; }
+  ul.compact li { margin-bottom: 4px; }
+  .capa-tabla th:first-child { width: 20%; }
+  .capa-tabla th:nth-child(2) { width: 22%; }
+</style>
+</head>
+<body>
+
+<h1>Guía técnica · Bot inflación-empleo</h1>
+<div class="subtitle">Curso 1INT46 · Bloque IV · Semana 7 · Anexo técnico a la guía del bot Karlan (semana 6)</div>
+
+<div class="lead">
+Esta guía documenta lo <strong>nuevo</strong> del bot de semana 7: credencial Anthropic en n8n, workflow 13 de clasificación LLM, demografía (edad y género) en el state machine del WF 12. El resto del stack (n8n, cloudflared, Twilio, Supabase, R) ya está documentado en <code>../bot-ab-n8n/guia-tecnica-completa.html</code> y esa guía sigue vigente.
+</div>
+
+<div class="nav">
+Secciones:
+<a href="#donde">0. Dónde ocurre cada paso</a> ·
+<a href="#prereq">1. Prerequisitos</a> ·
+<a href="#sql">2. Schema SQL</a> ·
+<a href="#cred">3. Credencial Anthropic</a> ·
+<a href="#wf">4. Workflows</a> ·
+<a href="#sm">5. State machine WF 12</a> ·
+<a href="#wh">6. Webhook Twilio</a> ·
+<a href="#qr">7. QR + arranque de clase</a> ·
+<a href="#clase">8. Flujo en clase</a> ·
+<a href="#analisis">9. Análisis en R</a> ·
+<a href="#clasif">10. Proceso de clasificación</a> ·
+<a href="#ts">11. Troubleshooting</a>
+</div>
+
+<h2 id="donde">0. Dónde ocurre cada paso (arquitectura física)</h2>
+
+<p>Esta es la pregunta clave: cuando el bot <em>clasifica</em> un texto, <strong>¿en qué computadora ocurre eso?</strong></p>
+
+<div class="mermaid">
+graph LR
+    subgraph "Tu Mac (localhost)"
+        R[R Script<br/>análisis]
+        N8N[n8n<br/>localhost:5678]
+    end
+    subgraph "Nube Cloudflare"
+        CF[Quick tunnel<br/>trycloudflare.com]
+    end
+    subgraph "Nube Twilio"
+        TW[Twilio Messages<br/>WhatsApp Business]
+    end
+    subgraph "Nube Supabase (AWS)"
+        SB[(Postgres<br/>6 tablas)]
+    end
+    subgraph "Nube Anthropic (US)"
+        CL[Claude Sonnet 4.6<br/>GPUs]
+    end
+
+    Alumno((Alumno<br/>WhatsApp)) --> TW
+    TW --> CF
+    CF --> N8N
+    N8N --> SB
+    N8N -- HTTP POST --> CL
+    CL -- JSON --> N8N
+    N8N --> TW
+    TW --> Alumno
+    R -- SELECT CSV --> SB
+</div>
+
+<table class="capa-tabla">
+  <tr><th>Pieza</th><th>Dónde corre físicamente</th><th>Qué hace</th></tr>
+  <tr><td><strong>QR + form inscripción</strong></td><td>n8n en tu Mac, expuesto por cloudflared</td><td>WF 10: captura nombre+teléfono+carrera, aleatoriza brazo 0/1, INSERT en Supabase</td></tr>
+  <tr><td><strong>Twilio sender</strong></td><td>Nube Twilio</td><td>Entrega mensajes WhatsApp y recibe los del alumno vía webhook al tunnel</td></tr>
+  <tr><td><strong>State machine del bot</strong></td><td>n8n en tu Mac, workflow 12</td><td>Decide qué responder según el estado del alumno (apertura → respuesta → edad → género → cierre)</td></tr>
+  <tr><td><strong>Supabase</strong></td><td>Nube AWS (us-east)</td><td>Guarda todos los datos (participantes, mensajes, respuestas, clasificaciones)</td></tr>
+  <tr style="background:#fef3c7"><td><strong>🔑 Clasificación LLM</strong></td><td><strong>n8n en tu Mac llama HTTP a api.anthropic.com. Claude Sonnet 4.6 procesa en GPUs de Anthropic (US) y devuelve JSON. n8n lo guarda en Supabase.</strong></td><td>WF 13: por cada respuesta sin clasificar, hace 1 request HTTP a Anthropic con el prompt+texto, recibe JSON, lo parsea, INSERT en Supabase</td></tr>
+  <tr><td><strong>Análisis estadístico</strong></td><td><strong>R en tu Mac (Rscript local)</strong></td><td>Exporta CSV de Supabase, corre ITT + permutation + BH + κ + gráficos</td></tr>
+</table>
+
+<div class="note">
+<strong>Clave para la clase:</strong> R <em>no</em> clasifica, Python <em>no</em> interviene. El trabajo de leer el texto y asignar las 8 dimensiones lo hace Claude en servidores de Anthropic. n8n solo orquesta: lee la fila, arma el prompt, hace la llamada HTTP, parsea el JSON, guarda. R solo entra después para el análisis estadístico.
+</div>
+
+<h2 id="prereq">1. Prerequisitos (ya instalados desde semana 6)</h2>
+
+<ul class="compact">
+  <li>n8n local corriendo en <code>localhost:5678</code>.</li>
+  <li>cloudflared quick tunnel apuntando al puerto 5678.</li>
+  <li>Twilio sender del curso: <code>TU_NUMERO_WHATSAPP_SENDER</code>.</li>
+  <li>Proyecto Supabase: <code>TU_SUPABASE_PROJECT_REF</code>.</li>
+  <li>Template Meta aprobado: <code>TU_META_CONTENT_SID</code>.</li>
+  <li>Password Supabase en <code>~/.n8n/tu-supabase-password.txt</code>.</li>
+  <li><strong>API key Anthropic</strong> en <code>~/.n8n/tu-anthropic-api-key.txt</code>.</li>
+</ul>
+
+<p>Si alguno falta, revisar la <code>guia-tecnica-completa.html</code> de sem 6 (secciones Parte 2-5).</p>
+
+<h3>Levantar los servicios si están apagados</h3>
+
+<pre><code># n8n (verificar primero si ya corre)
+pgrep -f "n8n start" || nohup n8n start > /tmp/n8n-sem7.log 2>&amp;1 &amp;
+
+# cloudflared (idem)
+pgrep -f "cloudflared tunnel" || \
+  nohup cloudflared tunnel --url http://localhost:5678 \
+    --no-autoupdate > /tmp/cf.log 2>&amp;1 &amp;
+
+# obtener URL actual del tunnel
+grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cf.log | head -1
+
+# healthcheck
+curl -sS http://localhost:5678/healthz    # debe devolver {"status":"ok"}</code></pre>
+
+<h2 id="sql">2. Schema SQL</h2>
+
+<div class="step">
+  <h4><span class="num">1</span>Copiar el archivo SQL al portapapeles</h4>
+  <pre><code>cat supabase-reset-sem7.sql | pbcopy</code></pre>
+</div>
+
+<div class="step">
+  <h4><span class="num">2</span>Pegarlo en Supabase SQL Editor y Run</h4>
+  <p>Deja 6 tablas (<code>participantes_inflacion</code>, <code>estado_inflacion</code>, <code>mensajes_inflacion</code>, <code>respuestas_inflacion</code>, <code>clasificaciones_inflacion</code>, <code>clasificaciones_humanas_inflacion</code>) + 1 vista (<code>vista_analisis_inflacion</code>) + T001 insertado al brazo 0.</p>
+</div>
+
+<div class="step">
+  <h4><span class="num">3</span>Verificar</h4>
+  <pre><code>SELECT * FROM vista_analisis_inflacion;
+-- debe devolver una fila: cliente_id='T001', brazo=0, edad=40, genero='hombre'</code></pre>
+</div>
+
+<div class="note">
+<strong>NO toca las tablas de semana 6</strong> (<code>participantes</code>, <code>estado</code>, <code>mensajes</code>, <code>outcomes</code>). Los datos del piloto Karlan quedan intactos. Los dos experimentos conviven en el mismo Supabase.
+</div>
+
+<h2 id="cred">3. Credencial Anthropic en n8n</h2>
+
+<p>Es la única pieza <em>nueva</em> en credenciales respecto a sem 6.</p>
+
+<div class="step">
+  <h4><span class="num">1</span>n8n UI → Credentials → New</h4>
+</div>
+<div class="step">
+  <h4><span class="num">2</span>Tipo: Header Auth (genérica)</h4>
+</div>
+<div class="step">
+  <h4><span class="num">3</span>Nombre: <code>Anthropic 1INT46 sem7</code></h4>
+</div>
+<div class="step">
+  <h4><span class="num">4</span>Header name: <code>x-api-key</code></h4>
+</div>
+<div class="step">
+  <h4><span class="num">5</span>Header value: pegar el contenido de <code>~/.n8n/tu-anthropic-api-key.txt</code></h4>
+  <pre><code>cat ~/.n8n/tu-anthropic-api-key.txt | pbcopy</code></pre>
+</div>
+<div class="step">
+  <h4><span class="num">6</span>Save. Anotar el ID que n8n le asigna (16 caracteres alfanuméricos).</h4>
+</div>
+
+<h2 id="wf">4. Importar los 4 workflows</h2>
+
+<p>En n8n UI → Workflows → Import from File, en orden:</p>
+
+<table>
+  <tr><th>#</th><th>Archivo</th><th>Rol</th><th>Nodos</th><th>Activo</th></tr>
+  <tr><td>10</td><td><code>workflows/10-inscripcion-sem7.json</code></td><td>Form público + aleatoriza brazo</td><td>5</td><td>Sí</td></tr>
+  <tr><td>11</td><td><code>workflows/11-contacto-inicial-sem7.json</code></td><td>Envía template Meta (manual trigger)</td><td>7</td><td>No (manual)</td></tr>
+  <tr><td>12</td><td><code>workflows/12-experimento-inflacion.json</code></td><td>State machine webhook + demografía</td><td>18</td><td>Sí</td></tr>
+  <tr><td>13</td><td><code>workflows/13-clasificacion-llm.json</code></td><td>Claude clasifica (manual trigger)</td><td>7</td><td>No (manual)</td></tr>
+</table>
+
+<p>Después de importar, en cada workflow reasignar las credenciales:</p>
+<ul class="compact">
+  <li><code>REEMPLAZAR_TWILIO</code> → tu credencial Twilio existente de sem 6.</li>
+  <li><code>REEMPLAZAR_ANTHROPIC</code> → la credencial Anthropic de la sección 3.</li>
+  <li>Las credenciales Supabase ya vienen con ID <code>TU_CRED_ID_SUPABASE</code> (misma que sem 6).</li>
+</ul>
+
+<p>Activar solo WF 10 y WF 12. WF 11 y WF 13 son trigger manual (se corren con botón Execute en la UI).</p>
+
+<h2 id="sm">5. State machine del WF 12 (con demografía)</h2>
+
+<div class="mermaid">
+stateDiagram-v2
+    [*] --> pendiente_template : inscripción (WF 10)
+    pendiente_template --> esperando_apertura : WF 11 envía template Meta
+    esperando_apertura --> esperando_respuesta : alumno responde (bot envía PRIME + candidatos)
+    esperando_respuesta --> esperando_edad : alumno manda texto (guarda, pide edad)
+    esperando_edad --> esperando_edad : edad no válida (re-pregunta)
+    esperando_edad --> esperando_genero : alumno manda número (guarda, pide género)
+    esperando_genero --> esperando_genero : género no reconocido (re-pregunta)
+    esperando_genero --> completo : alumno manda género (guarda, cierre)
+    completo --> completo : fallback
+</div>
+
+<p>Cuatro turnos productivos por alumno:</p>
+<ol class="compact">
+  <li><strong>"hola"</strong> → bot responde PRIME A o B (según brazo) + los dos candidatos + la pregunta.</li>
+  <li><strong>Texto libre (4-6 oraciones)</strong> → se guarda en <code>respuestas_inflacion</code>. Bot pregunta edad.</li>
+  <li><strong>Edad (número)</strong> → se guarda en <code>participantes.edad</code>. Bot pregunta género.</li>
+  <li><strong>Género</strong> → se guarda en <code>participantes.genero</code>. Bot envía cierre.</li>
+</ol>
+
+<p>Validaciones automáticas:</p>
+<ul class="compact">
+  <li>Edad: parse de dígitos, acepta 10-110, re-pregunta si falla.</li>
+  <li>Género: normaliza con regex para "hombre/varón/masculino/M", "mujer/femenino/F", "otro/no binario/trans", "prefiero no decir/ns".</li>
+</ul>
+
+<h2 id="wh">6. Configurar webhook del sender Twilio</h2>
+
+<p>El webhook de WhatsApp del sender compartido con sem 6 debe apuntar al path nuevo:</p>
+
+<table>
+  <tr><th>Semana</th><th>Path del webhook</th></tr>
+  <tr><td>6 (Karlan)</td><td><code>https://&lt;tunnel&gt;/webhook/karlan-webhook</code></td></tr>
+  <tr><td>7 (inflación)</td><td><code>https://&lt;tunnel&gt;/webhook/inflacion-webhook</code></td></tr>
+</table>
+
+<pre><code># 1. Obtener URL actual del tunnel
+TUNNEL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cf.log | head -1)
+
+# 2. Credenciales Twilio
+ACCOUNT_SID="TU_TWILIO_ACCOUNT_SID"
+AUTH_TOKEN=$(cat ~/.n8n/tu-twilio-auth-token.txt)
+SENDER_SID="TU_TWILIO_SENDER_SID"
+
+# 3. Actualizar el webhook del sender
+curl -X POST \
+  "https://messaging.twilio.com/v2/Channels/Senders/$SENDER_SID" \
+  -u "$ACCOUNT_SID:$AUTH_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"webhook\":{\"callback_url\":\"$TUNNEL/webhook/inflacion-webhook\",\"callback_method\":\"POST\"}}"</code></pre>
+
+<div class="note">
+Cada vez que relances cloudflared, la URL cambia. Hay que repetir este <code>curl</code> + regenerar el QR.
+</div>
+
+<h2 id="qr">7. QR + arranque de la clase</h2>
+
+<pre><code># Generar QR con la URL actual del tunnel
+TUNNEL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cf.log | head -1)
+qrencode -o qr-inscripcion-sem7.png -s 12 \
+  "$TUNNEL/form/inscripcion-sem7-1int46"
+
+# Abrir el QR en Preview (listo para proyectar)
+open qr-inscripcion-sem7.png</code></pre>
+
+<h2 id="clase">8. Flujo en clase (6-9pm del jueves)</h2>
+
+<div class="step">
+  <h4><span class="num">1</span>Antes de la clase (en tu Mac)</h4>
+  <ul class="compact">
+    <li>Verificar que n8n + cloudflared están vivos.</li>
+    <li>Si cloudflared cayó, relanzarlo y actualizar webhook Twilio + regenerar QR.</li>
+    <li>Verificar que WF 10 y WF 12 están activos en n8n UI.</li>
+    <li>Verificar que Supabase está accesible (<code>SELECT COUNT(*) FROM participantes_inflacion</code>).</li>
+  </ul>
+</div>
+
+<div class="step">
+  <h4><span class="num">2</span>Proyectar QR, alumnos se inscriben (~2-3 min)</h4>
+  <p>Verificar en Supabase que fueron entrando con <code>SELECT cliente_id, brazo, nombre, carrera FROM participantes_inflacion;</code></p>
+</div>
+
+<div class="step">
+  <h4><span class="num">3</span>Dispara WF 11 (trigger manual)</h4>
+  <p>En n8n UI → WF 11 → Execute Workflow. Envía template Meta a todos los <code>pendiente_template</code> y los pasa a <code>esperando_apertura</code>.</p>
+</div>
+
+<div class="step">
+  <h4><span class="num">4</span>Alumnos reciben template, responden "hola"</h4>
+  <p>WF 12 se activa automáticamente (webhook). Cada alumno recibe su PRIME según brazo asignado + los dos candidatos.</p>
+</div>
+
+<div class="step">
+  <h4><span class="num">5</span>Alumnos escriben respuesta libre (~5-10 min)</h4>
+  <p>Después del texto el bot pregunta edad y género (2 turnos cortos más).</p>
+</div>
+
+<div class="step">
+  <h4><span class="num">6</span>BREAK (15 min). Durante el break: disparar WF 13</h4>
+  <p>En n8n UI → WF 13 → Execute Workflow. Lee las respuestas sin clasificar, llama a Claude por cada una, guarda en <code>clasificaciones_inflacion</code>.</p>
+</div>
+
+<div class="step">
+  <h4><span class="num">7</span>Volver del break. Exportar CSV y correr R</h4>
+  <pre><code>cd ~/path/to/bot-ab-n8n-sem7-alumnos/
+
+SECRET_KEY=$(grep '^SECRET_KEY=' ~/.n8n/tu-supabase-password.txt | cut -d= -f2)
+mkdir -p datos_local
+curl "https://TU_SUPABASE_PROJECT_REF.supabase.co/rest/v1/vista_analisis_inflacion?select=*" \
+  -H "apikey: $SECRET_KEY" \
+  -H "Authorization: Bearer $SECRET_KEY" \
+  -H "Accept: text/csv" > datos_local/respuestas_sem7.csv
+
+Rscript analizar_inflacion.R</code></pre>
+</div>
+
+<h2 id="analisis">9. Análisis en R (en vivo en clase)</h2>
+
+<p>El script <code>analizar_inflacion.R</code> es self-contained. Si <code>datos_local/respuestas_sem7.csv</code> existe, lo usa. Si no, simula n=30 con DGP conocido.</p>
+
+<p>Produce (en consola + en <code>figuras/</code>):</p>
+<ul class="compact">
+  <li><strong>Distribución</strong> de brazos y elecciones.</li>
+  <li><strong>Longitud</strong> del texto por brazo.</li>
+  <li><strong>Demografía por brazo</strong> (edad media, pct hombre/mujer).</li>
+  <li><strong>Balance de covariables</strong> (t-test de edad por brazo — chequeo de aleatorización).</li>
+  <li><strong>ITT por dimensión</strong> (OLS/LPM + SE HC2).</li>
+  <li><strong>Permutation test exacto</strong> (10,000 re-aleatorizaciones).</li>
+  <li><strong>Ajuste BH</strong> sobre dimensiones primarias.</li>
+  <li><strong>Heterogeneidad por edad</strong> (ITT dividido por mediana).</li>
+  <li><strong>Outcomes bruto</strong> (longitud chars, palabras).</li>
+  <li><strong>κ Cohen</strong> si existen archivos de codificación humana en <code>datos_local/clasificacion_humana/</code>.</li>
+</ul>
+
+<div class="success">
+<strong>El R NO llama a Claude.</strong> Solo lee las clasificaciones que ya hizo n8n+Anthropic y las usa como variables de outcome. Si R falla, Claude ya hizo su trabajo — basta correr otro R.
+</div>
+
+<h2 id="clasif">10. Proceso de clasificación en detalle</h2>
+
+<p>El pipeline del Workflow 13 está dentro de n8n, pero la <strong>inteligencia que lee e interpreta el texto</strong> se delega a Claude vía HTTP. Esta sección documenta las dos piezas: el <strong>prompt</strong> (las instrucciones) y los <strong>nodos n8n</strong> que lo orquestan.</p>
+
+<h3>10.1 El prompt como codebook ejecutable</h3>
+
+<p>Las instrucciones viven en <code>prompts/prompt-clasificacion-v1.txt</code> (~9800 caracteres). Es un documento conceptual, no una lista de palabras clave. Contiene:</p>
+
+<table>
+  <tr><th>Bloque</th><th>Contenido</th></tr>
+  <tr><td><strong>Contexto</strong></td><td>Qué experimento vio el participante: los dos primes posibles, los dos candidatos, la pregunta. Claude necesita esto para interpretar el texto en contexto.</td></tr>
+  <tr><td><strong>Definición de 4 dimensiones</strong></td><td>D1 elección (categórica), D2 marcos argumentativos (4 booleanos multi-label), D3 reconoce tradeoff (booleano), D4 manipulation checks (2 booleanos). Cada dimensión tiene criterios conceptuales de inclusión/exclusión, no listas de palabras.</td></tr>
+  <tr><td><strong>5 ejemplos few-shot</strong></td><td>Respuestas con su clasificación ground-truth, cubriendo los 4 valores de elección (A, B, ninguno, ambos_critica) y varias combinaciones de marcos.</td></tr>
+  <tr><td><strong>6 reglas de decisión</strong></td><td>Qué hacer en zonas grises: si menciona a dos candidatos y elige uno, si el texto es muy corto, cuándo marcar pragmático por default, etc.</td></tr>
+  <tr><td><strong>JSON schema</strong></td><td>Formato exacto del output: nombres de campos, valores permitidos. Claude lo respeta con <code>temperature=0</code>.</td></tr>
+</table>
+
+<p>El prompt tiene un placeholder <code>{{TEXTO_RESPUESTA}}</code> que se reemplaza con el texto del alumno antes de enviarlo a Claude.</p>
+
+<h3>10.2 Los nodos del Workflow 13 (7 nodos secuenciales)</h3>
+
+<div class="mermaid">
+graph TD
+    T[1. Trigger manual] --> G[2. Get respuestas sin clasificar<br/>SELECT * FROM respuestas_inflacion<br/>WHERE clasificado = false]
+    G --> P[3. Preparar prompt + body Claude<br/><em>Code JavaScript</em><br/>fs.readFileSync del prompt<br/>reemplaza TEXTO_RESPUESTA<br/>arma body JSON]
+    P --> C[4. Claude API classify<br/><em>HTTP Request</em><br/>POST api.anthropic.com/v1/messages<br/>devuelve JSON]
+    C --> J[5. Parsear JSON Claude<br/><em>Code JavaScript</em><br/>JSON.parse del content.text<br/>limpia markdown fences]
+    J --> I[6. Insert clasificacion<br/>INSERT clasificaciones_inflacion<br/>cliente_id, prompt_version, modelo_version, 8 dims, razonamiento]
+    I --> U[7. Marcar respuesta clasificada<br/>UPDATE respuestas_inflacion<br/>SET clasificado = true]
+</div>
+
+<p><strong>Donde ocurre la inteligencia</strong>: solo en el nodo 4 (HTTP Request a Anthropic). Los otros 6 nodos solo mueven o transforman datos.</p>
+
+<h3>10.3 Cómo mejorar el prompt (rondas iterativas de evaluación)</h3>
+
+<p>El prompt <strong>v1</strong> es un primer intento. La forma correcta de iterarlo es con <strong>rondas de evaluación</strong>:</p>
+
+<div class="step">
+  <h4><span class="num">R1</span>Ronda con datos simulados (antes de clase)</h4>
+  <p>Útil para calibrar el prompt sin gastar respuestas reales de alumnos.</p>
+  <ol class="compact">
+    <li>Generar 30-50 textos sintéticos cubriendo las 4 elecciones y varios marcos. Anotar la clasificación <em>ground-truth</em> esperada para cada uno.</li>
+    <li>Correr el Workflow 13 sobre esos textos (insertar en <code>respuestas_inflacion</code> con cliente_ids ficticios).</li>
+    <li>Comparar la predicción de Claude contra el ground-truth: accuracy por dimensión, matriz de confusión en D1 (elección).</li>
+    <li>Si hay dimensiones con accuracy baja: afinar las definiciones del prompt, agregar o modificar few-shot examples, agregar reglas de borde.</li>
+    <li>Guardar como <code>prompt-clasificacion-v2.txt</code> y repetir.</li>
+  </ol>
+</div>
+
+<div class="step">
+  <h4><span class="num">R2</span>Ronda con datos reales (después de clase)</h4>
+  <p>Mide la validez de verdad: cómo clasifica el LLM lo que escribieron alumnos reales.</p>
+  <ol class="compact">
+    <li>Después de clase, exportar <code>vista_analisis_inflacion</code> con los textos y clasificación v1.</li>
+    <li>Doble codificación humana (dos codificadores independientes) sobre el 100% si <em>n</em> es chico (clase hoy) o un subset random 20-25% si <em>n</em> es grande (TG2).</li>
+    <li>Calcular <strong>Cohen's κ</strong> entre LLM y humano por cada dimensión, <strong>global y por brazo</strong>.</li>
+    <li>Umbral: κ ≥ 0.70 considera aceptable; κ ≥ 0.80 fuerte.</li>
+    <li>Si κ es muy distinto entre brazos → evidencia de error diferencial, el ITT crudo con LLM está sesgado. Aplicar DSL (ver sección de teoría).</li>
+    <li>Si κ es bajo en una dimensión específica → esa definición necesita revisión. Iterar el prompt y re-correr sobre los mismos textos.</li>
+  </ol>
+</div>
+
+<h3>10.4 Versioning del prompt sin pisar las clasificaciones anteriores</h3>
+
+<p>La tabla <code>clasificaciones_inflacion</code> usa <strong>clave compuesta <code>(cliente_id, prompt_version)</code></strong>. Esto permite correr v1, v2, v3 sobre los mismos textos sin perder las anteriores. Procedimiento:</p>
+
+<ol class="compact">
+  <li>Editar <code>prompts/prompt-clasificacion-v1.txt</code> → guardar como <code>prompts/prompt-clasificacion-v2.txt</code>.</li>
+  <li>En el nodo "Preparar prompt + body Claude", cambiar <code>PROMPT_PATH</code> al nuevo archivo y <code>PROMPT_VERSION = 'v2'</code>.</li>
+  <li>Marcar las respuestas como no-clasificadas: <code>UPDATE respuestas_inflacion SET clasificado = false;</code></li>
+  <li>Correr WF 13. Las nuevas filas se guardan con PK <code>(cliente_id, 'v2')</code>, sin pisar las de v1.</li>
+  <li>Comparar v1 vs v2 sobre los mismos textos: ¿cuál tiene κ más alto contra codificación humana? ¿cuál es más consistente al re-correr?</li>
+</ol>
+
+<div class="note">
+<strong>Esto es el "evaluation + iteration" estándar de content analysis moderna</strong> (Törnberg 2024, Egami et al. 2024). El prompt NO es definitivo en v1; se refina hasta que κ ≥ 0.70 en todas las dimensiones primarias <em>y</em> no hay error diferencial por brazo.
+</div>
+
+<h3>10.5 Qué métricas reportar en un paper que use este prompt</h3>
+
+<ol class="compact">
+  <li>Versión exacta del prompt (<code>v1</code>, <code>v2</code>) y versión exacta del modelo (<code>claude-sonnet-4-6</code>, no solo "Claude").</li>
+  <li>Fecha de las clasificaciones (los modelos de Anthropic cambian; <em>el mismo prompt puede dar outputs distintos en 6 meses</em>).</li>
+  <li>Temperature usado (nuestro caso: 0 = determinístico dentro de lo posible).</li>
+  <li>κ Cohen por dimensión, global y por brazo. Reportar IC bootstrap si <em>n</em> permite.</li>
+  <li>Si usaste DSL: cuántas etiquetas humanas, qué fold, estimador final.</li>
+</ol>
+
+<h2 id="ts">11. Troubleshooting rápido</h2>
+
+<table>
+  <tr><th>Síntoma</th><th>Causa</th><th>Fix</th></tr>
+  <tr><td>Form sem7 no abre</td><td>WF 10 no está activo</td><td>Activar en n8n UI</td></tr>
+  <tr><td>Alumno manda hola, bot no responde</td><td>Webhook Twilio apunta al path viejo (<code>/karlan-webhook</code>)</td><td>Correr el curl de sección 6 con el path <code>/inflacion-webhook</code></td></tr>
+  <tr><td>Alumno recibe mensaje pero no es el PRIME</td><td>Estado quedó en <code>completo</code> de prueba previa</td><td><code>UPDATE estado_inflacion SET nodo='esperando_apertura' WHERE cliente_id='B001'</code></td></tr>
+  <tr><td>Bot responde con fallback después de texto largo</td><td>Estado quedó en algo distinto a <code>esperando_respuesta</code></td><td>Revisar <code>estado_inflacion</code> y resetear a la etapa correcta</td></tr>
+  <tr><td>Bot no entiende la edad</td><td>Alumno escribió palabra ("veintidós")</td><td>Pedirle que escriba número. Bot re-pregunta automáticamente</td></tr>
+  <tr><td>Bot no entiende el género</td><td>Variante inesperada</td><td>Normalización acepta la mayoría; si falla, el bot re-pregunta</td></tr>
+  <tr><td>WF 13 falla con 401 Unauthorized</td><td>Credencial Anthropic mal configurada</td><td>Verificar header <code>x-api-key</code> en la credencial</td></tr>
+  <tr><td>WF 13 falla con JSON parse error</td><td>Claude devolvió texto no-JSON (poco común con temp=0)</td><td>Revisar la columna <code>texto_raw_llm</code> en los logs de la execution; iterar prompt si pasa seguido</td></tr>
+  <tr><td>CSV sin columnas de clasificación</td><td>WF 13 no corrió o falló</td><td>Revisar executions de WF 13 en n8n UI (icono reloj arriba derecha)</td></tr>
+  <tr><td>CSV sin edad/género</td><td>Alumno no completó demografía</td><td>Revisar en <code>estado_inflacion</code> dónde quedó el flujo; esos participantes quedan en <code>esperando_edad</code> o <code>esperando_genero</code></td></tr>
+  <tr><td>Tunnel caído a mitad de clase</td><td>Quick tunnels duran 2-6h</td><td>Relanzar <code>cloudflared</code>, actualizar webhook Twilio con nueva URL, regenerar QR solo si entran alumnos nuevos (los ya inscritos siguen funcionando por su webhook ya establecido)</td></tr>
+</table>
+
+<h3>Reset total para re-probar desde cero</h3>
+
+<p>Si quieres partir limpio (borrar todas las clasificaciones y respuestas, mantener participantes y estado):</p>
+
+<pre><code>SECRET_KEY=$(grep '^SECRET_KEY=' ~/.n8n/tu-supabase-password.txt | cut -d= -f2)
+URL="https://TU_SUPABASE_PROJECT_REF.supabase.co/rest/v1"
+for t in clasificaciones_inflacion respuestas_inflacion mensajes_inflacion; do
+  curl -X DELETE "$URL/$t" \
+    -H "apikey: $SECRET_KEY" -H "Authorization: Bearer $SECRET_KEY" \
+    -H "Prefer: return=minimal"
+done
+# Resetear todos los estados a esperando_apertura
+curl -X PATCH "$URL/estado_inflacion?cliente_id=not.is.null" \
+  -H "apikey: $SECRET_KEY" -H "Authorization: Bearer $SECRET_KEY" \
+  -H "Content-Type: application/json" -H "Prefer: return=minimal" \
+  -d '{"nodo":"esperando_apertura"}'</code></pre>
+
+<h3>Re-clasificar con prompt nuevo (versioning)</h3>
+
+<p>Si quieres probar un prompt v2 sin perder la clasificación v1:</p>
+
+<ol class="compact">
+  <li>Editar <code>prompts/prompt-clasificacion-v1.txt</code> y guardarlo como <code>prompt-clasificacion-v2.txt</code>.</li>
+  <li>En el Code node del WF 13, cambiar <code>PROMPT_PATH</code> y <code>PROMPT_VERSION='v2'</code>.</li>
+  <li>Marcar las respuestas como no-clasificadas: <code>UPDATE respuestas_inflacion SET clasificado=false;</code></li>
+  <li>Correr WF 13 de nuevo. Las nuevas clasificaciones se guardan con PK compuesta <code>(cliente_id, 'v2')</code>, sin pisar las v1.</li>
+</ol>
+
+<h2>Costos y riesgos</h2>
+
+<h3>Costo estimado por clase (15-20 alumnos)</h3>
+
+<table>
+  <tr><th>Partida</th><th>Costo</th></tr>
+  <tr><td>Twilio WhatsApp: template inicial + ~5 mensajes salientes del bot</td><td>~S/ 10 total</td></tr>
+  <tr><td>Anthropic Claude Sonnet 4.6: ~3000 tokens entrada + 300 salida por clasificación</td><td>~$0.012 × 20 = <strong>~$0.24 USD</strong></td></tr>
+  <tr><td>Supabase</td><td>Free tier basta</td></tr>
+  <tr><td>n8n local, cloudflared, R</td><td>$0</td></tr>
+</table>
+
+<h3>Riesgos operativos y mitigación</h3>
+
+<table>
+  <tr><th>Riesgo</th><th>Probabilidad</th><th>Mitigación</th></tr>
+  <tr><td>Tunnel cloudflared se cae antes o durante clase</td><td>Media-alta</td><td>Mantener el terminal con cloudflared abierto; comando de relanzado + update webhook listo</td></tr>
+  <tr><td>Anthropic devuelve error 429 (rate limit)</td><td>Baja</td><td>El WF 13 corre secuencial, poco riesgo. Si pasa, esperar 1 min y reintentar</td></tr>
+  <tr><td>Alumno no completa demografía (edad/género)</td><td>Media</td><td>No afecta la clasificación LLM; en el análisis esos participantes tienen edad/género NA</td></tr>
+  <tr><td>Twilio bloquea el número por detección automática</td><td>Muy baja</td><td>Es el mismo sender ya validado de sem 6</td></tr>
+  <tr><td>n8n se cierra por restart del Mac</td><td>Baja</td><td>Relanzar con <code>nohup n8n start</code>; los workflows se recargan automáticamente</td></tr>
+</table>
+
+<h2>Referencias cruzadas</h2>
+
+<ul class="compact">
+  <li><strong><code>../bot-ab-n8n/guia-tecnica-completa.html</code></strong>: guía base de sem 6 (instalación de n8n/cloudflared/Twilio/Supabase paso a paso).</li>
+  <li><strong><code>prompts/prompt-clasificacion-v1.txt</code></strong>: codebook ejecutable que WF 13 pasa a Claude.</li>
+  <li><strong><code>analizar_inflacion.R</code></strong>: pipeline estadístico completo (ITT, permutation, BH, κ, heterogeneidad).</li>
+  <li><strong><code>flujograma-bot-inflacion.html</code></strong>: diagramas visuales de todo el flujo (6 diagramas Mermaid).</li>
+  <li><strong><code>supabase-reset-sem7.sql</code></strong>: schema master (idempotente).</li>
+</ul>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'neutral',
+    themeVariables: {
+      primaryColor: '#f0f4f8',
+      primaryTextColor: '#1a1a1a',
+      primaryBorderColor: '#1E4266',
+      lineColor: '#4a5568',
+      secondaryColor: '#e2e8f0',
+      tertiaryColor: '#edf2f7',
+      fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',
+      fontSize: '13px'
+    },
+    flowchart: { curve: 'basis', padding: 12 }
+  });
+</script>
+
+</body>
+</html>

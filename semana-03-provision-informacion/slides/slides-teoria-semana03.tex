@@ -1,0 +1,614 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 2 - Slides de teoria - Semana 3
+% Information provision experiments
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{tikz}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+% ============================================================
+\title{Information provision experiments}
+\subtitle{Bloque II \, Semana 3 \, Experimentos de provisi\'on de informaci\'on}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Facultad de Ciencias Sociales PUCP}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+% ============================================================
+\section{Recap y encuadre}
+% ============================================================
+
+\begin{frame}{Recap de la semana pasada}
+  La semana pasada vimos experimentos de encuesta simples:
+  \begin{itemize}
+    \item \textbf{Split-ballot}: divide la muestra, aplica versiones distintas de una pregunta, compara.
+    \item \textbf{Framing}: la forma en que se enmarca la pregunta cambia sistem\'aticamente la respuesta (prospect theory).
+    \item Ambos manipulan el \textbf{est\'imulo textual} y observan c\'omo cambia el outcome.
+  \end{itemize}
+  \vspace{0.4em}
+  Hoy damos un paso m\'as: en vez de solo cambiar redacci\'on, damos informaci\'on nueva y medimos c\'omo cambia lo que la gente piensa y hace.
+\end{frame}
+
+\begin{frame}{Del framing a la informaci\'on}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{Framing}
+    \begin{itemize}
+      \item Se cambia la \emph{forma} de la pregunta.
+      \item Se asume que el respondiente ya tiene informaci\'on suficiente.
+      \item Efecto: reordenar considerandos.
+    \end{itemize}
+    \column{0.48\linewidth}
+    \textbf{Information provision}
+    \begin{itemize}
+      \item Se agrega \emph{informaci\'on nueva} al respondiente.
+      \item Se asume que las creencias previas eran incompletas o err\'oneas.
+      \item Efecto: actualizar creencias.
+    \end{itemize}
+  \end{columns}
+  \vspace{0.6em}
+  Comparten la estructura causal: aleatorizar el est\'imulo entre respondientes, medir el efecto sobre el outcome.
+\end{frame}
+
+\begin{frame}{Qu\'e es un experimento de information provision}
+  \begin{block}{}
+    Un experimento donde algunos respondientes reciben \textbf{informaci\'on adicional} (un dato, una estad\'istica, un resultado de investigaci\'on), y se compara sus creencias o conductas con las de un grupo control que no recibi\'o esa informaci\'on.
+  \end{block}
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Muy popular en econom\'ia y ciencia pol\'itica en la \'ultima d\'ecada.
+    \item Sirve para medir c\'omo cambian preferencias, expectativas y comportamiento cuando la gente aprende algo nuevo.
+    \item Aplicaciones t\'ipicas: percepciones sobre desigualdad, migraci\'on, inflaci\'on, discriminaci\'on, cambio clim\'atico.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Por qu\'e se hicieron populares}
+  Cuatro razones:
+  \begin{enumerate}
+    \item Muchos debates de pol\'itica p\'ublica dependen de \textbf{creencias fact\'icas} (\textquestiondown cu\'antos migrantes hay? \textquestiondown la desigualdad sube o baja?).
+    \item Las encuestas muestran que esas creencias son sistem\'aticamente incorrectas.
+    \item Los experimentos permiten medir si \emph{corregir} esas creencias cambia las actitudes.
+    \item Con datos digitales, es barato mostrar informaci\'on personalizada a cada respondiente.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Ejemplo r\'apido: percepciones de desigualdad}
+  \begin{itemize}
+    \item La gente en la mayor\'ia de pa\'ises \textbf{subestima} la desigualdad real.
+    \item Kuziemko, Norton, Saez y Stantcheva (2015) muestran a un grupo la desigualdad verdadera de EE.UU.
+    \item Miden si eso cambia su apoyo a pol\'iticas de redistribuci\'on.
+    \item Encuentran: cambia mucho las creencias, cambia poco las pol\'iticas apoyadas.
+    \item Es el paper fundacional que inspir\'o cientos de dise\~nos posteriores.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Estructura cl\'asica del experimento}
+% ============================================================
+
+\begin{frame}{Los tres pasos de un experimento t\'ipico}
+  \begin{enumerate}
+    \item \textbf{Elicitar priors}: preguntar al respondiente qu\'e cree sobre el tema (antes de darle informaci\'on).
+    \item \textbf{Provisi\'on de informaci\'on}: mostrar el dato correcto a un grupo aleatorio (tratamiento). El grupo control no lo ve.
+    \item \textbf{Medir posteriors y outcomes}: preguntar de nuevo qu\'e cree y qu\'e opinan sobre pol\'iticas relacionadas.
+  \end{enumerate}
+  \vspace{0.4em}
+  El efecto causal del tratamiento sobre creencias y outcomes se identifica comparando ambos grupos.
+\end{frame}
+
+\begin{frame}{Paso 1: elicitar priors}
+  \begin{itemize}
+    \item Preguntar antes de tratar: \emph{\textquotedblleft\textquestiondown Qu\'e porcentaje de la poblaci\'on adulta cree usted que vive en pobreza en el Per\'u?\textquotedblright}
+    \item Sirve para medir sesgo previo (\textquestiondown subestiman o sobreestiman?).
+    \item Sirve para calcular el shock informacional individual: qu\'e tan lejos estaba cada respondiente del dato correcto.
+    \item Permite testear heterogeneidad en la actualizaci\'on: quien estaba muy lejos \textquestiondown se mueve m\'as?
+    \item Cuidado: pedir el prior tambi\'en \emph{alerta} al respondiente sobre el tema, lo que puede activar considerandos y confundir la interpretaci\'on.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Paso 1 (bis): c\'omo elicitar el prior sin contaminar}
+  Cuando pides el prior, activas el tema. Estrategias para minimizar ese sesgo:
+  \begin{itemize}
+    \item \textbf{Elicitar en una encuesta separada} unos d\'ias antes.
+    \item Pedir el prior a solo un \textbf{subconjunto aleatorio} y comparar resultados.
+    \item Usar \textbf{preguntas indirectas o proyectivas}.
+    \item Introducir \textbf{preguntas distractoras} entre el prior y el tratamiento.
+    \item Pedir el prior \textbf{solo despu\'es del tratamiento} (hay \emph{recall bias} pero menos contaminaci\'on).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Paso 2: la informaci\'on como tratamiento}
+  \begin{itemize}
+    \item Puede ser una estad\'istica cruda (\emph{\textquotedblleft seg\'un el INEI, en 2024 el 27,6\,\% de la poblaci\'on vive en pobreza\textquotedblright}).
+    \item Un gr\'afico o infograf\'ia.
+    \item Un video corto explicativo.
+    \item El resultado de un paper de investigaci\'on.
+    \item Feedback personalizado (\emph{\textquotedblleft tu ingreso familiar est\'a en el X\,\% m\'as alto de tu pa\'is\textquotedblright}).
+  \end{itemize}
+  \vspace{0.4em}
+  La forma del tratamiento importa: infograf\'ia y video suelen tener m\'as impacto que texto puro.
+\end{frame}
+
+\begin{frame}{Paso 2 (bis): cat\'alogo de formatos posibles}
+  Las opciones concretas m\'as usadas en la literatura:
+  \begin{itemize}
+    \item \textbf{Estad\'istica cruda}: \emph{\textquotedblleft el 27,6\,\% de peruanos vive en pobreza (INEI 2024)\textquotedblright}.
+    \item \textbf{Comparaci\'on}: \emph{\textquotedblleft 27,6\,\% en Per\'u vs.\ 4,5\,\% en Chile\textquotedblright}.
+    \item \textbf{Visualizaci\'on}: gr\'afico de barras o mapa.
+    \item \textbf{Video corto}: 30-60 segundos con narrador o infograf\'ia animada.
+    \item \textbf{Feedback personalizado}: \emph{\textquotedblleft tu hogar est\'a en el percentil X\textquotedblright}.
+    \item \textbf{Cita de autoridad}: \emph{\textquotedblleft seg\'un el Banco Mundial\ldots\textquotedblright}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Paso 3: medir posteriors y outcomes}
+  Se pregunta despu\'es de la informaci\'on:
+  \begin{itemize}
+    \item \textbf{Posteriors}: la misma pregunta que se hizo antes del tratamiento (\textquestiondown cambi\'o la creencia?).
+    \item \textbf{Outcomes primarios}: apoyo a pol\'iticas relacionadas, intenciones de conducta, actitudes.
+    \item \textbf{Outcomes secundarios}: preguntas de mecanismo (emociones, atribuciones, actitudes hacia otros grupos).
+  \end{itemize}
+  \vspace{0.4em}
+  Idealmente tambi\'en outcomes \textbf{comportamentales}: donaciones simuladas, tiempo dedicado a leer m\'as info, click en enlaces informativos.
+\end{frame}
+
+\begin{frame}{Diagrama del flujo}
+  \small
+  \begin{center}
+    \begin{tabular}{c c c c c}
+      \textbf{Encuesta} & $\rightarrow$ & \textbf{Aleatorizaci\'on} & $\rightarrow$ & \textbf{Outcomes} \\
+      \midrule
+      \multicolumn{5}{c}{} \\
+      Priors & & $T = 0$ (control) & & Posteriors 1 \\
+      + covariables & & $T = 1$ (info) & & Posteriors 2 \\
+      & & & & Actitudes / conductas
+    \end{tabular}
+  \end{center}
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Cada respondiente pasa por las mismas pantallas, excepto por el est\'imulo.
+    \item La informaci\'on se muestra solo al grupo tratamiento, en una pantalla intermedia.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Framework de Haaland, Roth y Wohlfart (2023)}
+% ============================================================
+
+\begin{frame}{El paper de la semana}
+  Haaland, I., Roth, C., y Wohlfart, J. (2023). \emph{Designing information provision experiments}. Journal of Economic Literature, 61(1), 3-40.
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Es un art\'iculo de revisi\'on que sintetiza m\'as de una d\'ecada de trabajo aplicado.
+    \item Propone buenas pr\'acticas de dise\~no basadas en aprender de errores comunes.
+    \item Es la referencia est\'andar hoy para plantear un experimento de information provision.
+    \item Es la lectura obligatoria de la semana; la discutimos en detalle.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contribuci\'on central del paper}
+  Haaland-Roth-Wohlfart argumentan que:
+  \begin{itemize}
+    \item El dise\~no del experimento debe alinearse con la \textbf{pregunta causal} espec\'ifica que se quiere responder.
+    \item No hay una receta \'unica: hay decisiones que dependen del contexto (\textquestiondown se el\'icita el prior o no? \textquestiondown se controla la comprensi\'on?).
+    \item Errores de dise\~no pueden generar sesgos que se confunden con efectos verdaderos.
+    \item Los efectos reportados son m\'as chicos y m\'as fr\'agiles de lo que se cree.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Recomendaci\'on 1: cuidado con elicitar priors}
+  \begin{itemize}
+    \item Pedir el prior es informativo, pero tambi\'en \textbf{activa el tema}.
+    \item Un respondiente que fue preguntado por su prior sobre desigualdad ya est\'a pensando en desigualdad cuando llega el tratamiento; su reacci\'on puede diferir de qui\'en no fue preguntado.
+    \item Estrategias: elicitar priors solo en un subconjunto aleatorio, comparar resultados.
+    \item Si el prior se el\'icita a todos, incluir preguntas distractoras entre priors y treatment.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Recomendaci\'on 2: dosificar la informaci\'on}
+  \begin{itemize}
+    \item Una intensidad t\'ipica: una estad\'istica en una l\'inea.
+    \item Otras alternativas: infograf\'ia, video, texto extendido.
+    \item M\'as intensidad = m\'as efecto, pero tambi\'en m\'as riesgo de:
+      \begin{itemize}
+        \item Experimenter demand: el respondiente entiende qu\'e se espera de \'el.
+        \item Fatiga cognitiva: la sesi\'on se hace larga y las respuestas empeoran.
+      \end{itemize}
+    \item Recomendaci\'on: probar dos o tres dosis en un piloto antes de decidir.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Recomendaci\'on 3: intenciones vs conducta real}
+  \begin{itemize}
+    \item La mayor\'ia de estudios miden \emph{intenci\'on declarada} (apoyo a pol\'iticas, intenci\'on de votar).
+    \item Menos comunes son las medidas de \emph{conducta real}: donaci\'on hecha, tiempo dedicado a leer, decisi\'on de comprar.
+    \item La brecha entre intenci\'on y conducta puede ser grande.
+    \item Cuando sea posible, incluir al menos una medida comportamental incentivizada.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Recomendaci\'on 4: chequear comprensi\'on}
+  \begin{itemize}
+    \item Si el respondiente no entendi\'o o no ley\'o el est\'imulo, no puede haber efecto.
+    \item Preguntas de comprensi\'on: \emph{\textquotedblleft\textquestiondown cu\'al fue el n\'umero que apareci\'o en la pantalla anterior?\textquotedblright}
+    \item Tasas de fallo t\'ipicas: 15-40\%.
+    \item Reportar el efecto tanto en la muestra completa como en quienes pasaron el check.
+    \item No es solo cortar: es tambi\'en \emph{informarse} sobre la calidad del dise\~no.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Recomendaci\'on 5: reportar priors, updates y outcomes}
+  \begin{itemize}
+    \item El paper distingue tres cadenas de efectos:
+      \begin{enumerate}
+        \item Efecto del tratamiento sobre \textbf{creencias} (primer paso).
+        \item Efecto del tratamiento sobre \textbf{outcomes} (paso final).
+        \item Efecto de las creencias sobre outcomes (\emph{mecanismo}).
+      \end{enumerate}
+    \item Cada uno se puede estimar por separado.
+    \item Un estudio bien reportado documenta los tres.
+    \item Solo reportar el efecto sobre outcomes esconde si el mecanismo es el esperado.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Ejemplos aplicados}
+% ============================================================
+
+\begin{frame}{Kuziemko et al.\ 2015: desigualdad y redistribuci\'on}
+  Kuziemko, Norton, Saez y Stantcheva (2015), \emph{American Economic Review} 105(4), 1478-1508.
+  \begin{itemize}
+    \item Muestran datos sobre la desigualdad en EE.UU.\ a un grupo aleatorio.
+    \item Miden apoyo a pol\'iticas: impuesto a herencia, salario m\'inimo, EITC.
+    \item Encuentran: la informaci\'on \textbf{cambia mucho} las creencias.
+    \item Pero \textbf{cambia poco} el apoyo a pol\'iticas concretas.
+    \item Excepto para el impuesto a la herencia, donde el efecto es notable.
+    \item Argumento: la gente confia poco en el gobierno para redistribuir, aunque reconozca el problema.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Cruces, Perez-Truglia y Tetaz 2013: percepci\'on del ingreso propio}
+  Cruces, G., Perez-Truglia, R.\ y Tetaz, M.\ (2013), \emph{Journal of Public Economics} 98, 100-112.
+  \begin{itemize}
+    \item En Argentina, la gente subestima su propia posici\'on en la distribuci\'on del ingreso.
+    \item Los autores informan a un grupo aleatorio su percentil verdadero de ingreso.
+    \item Encuentran: quienes cre\'ian que estaban \emph{m\'as pobres} de lo que est\'an bajan su apoyo a la redistribuci\'on al enterarse.
+    \item Es uno de los primeros papers en Am\'erica Latina con este dise\~no.
+    \item Base metodol\'ogica que muchos estudios peruanos podr\'ian replicar.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Alesina, Miano y Stantcheva: percepciones sobre migraci\'on}
+  Alesina, Miano y Stantcheva (2018/2023), sobre EE.UU.\ y Europa:
+  \begin{itemize}
+    \item La gente sobreestima el porcentaje de migrantes en su pa\'is (a veces por factor de 2 o 3).
+    \item Sobreestima cu\'antos son musulmanes, cu\'antos son beneficiarios de welfare.
+    \item Informarles el dato verdadero cambia sus creencias.
+    \item Pero cambia poco sus preferencias por pol\'iticas migratorias.
+    \item Un mecanismo: la percepci\'on cultural del \textquotedblleft otro\textquotedblright{} no depende solo de n\'umeros.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Coibion y coautores: expectativas de inflaci\'on}
+  Serie de papers de Coibion, Gorodnichenko y coautores en la \'ultima d\'ecada:
+  \begin{itemize}
+    \item Los hogares tienen expectativas de inflaci\'on sistem\'aticamente sesgadas.
+    \item Proveer datos oficiales (por ejemplo, la meta del banco central) actualiza las expectativas.
+    \item El efecto sobre decisiones econ\'omicas (ahorro, gasto) es medible pero chico.
+    \item Aplicaci\'on al Per\'u: t\'ipicamente los hogares esperan inflaci\'on m\'as alta que la meta del BCRP.
+    \item Un experimento de information provision podr\'ia medir si comunicaci\'on del BCRP mueve expectativas.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Hjort et al.\ 2021: evidencia a policymakers}
+  Hjort, J., Moreira, D., Rao, G.\ y Santini, J.\ F.\ (2021), \emph{AER} 111(5), 1442-1480.
+  \begin{itemize}
+    \item Trabajan con 2,150 alcaldes brasile\~nos.
+    \item Aleatorizan qui\'en recibe evidencia rigurosa sobre una pol\'itica de gesti\'on p\'ublica.
+    \item Miden si esa informaci\'on cambia decisiones administrativas concretas.
+    \item Encuentran efectos reales sobre implementaci\'on.
+    \item Ejemplo de que el information provision puede tener efectos comportamentales aut\'enticos, no solo intenciones.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Panorama de aplicaciones}
+  El m\'etodo se aplica en:
+  \begin{itemize}
+    \item Econom\'ia: desigualdad, redistribuci\'on, movilidad social, expectativas macro.
+    \item Ciencia pol\'itica: actitudes hacia migraci\'on, seguridad, medioambiente.
+    \item Salud p\'ublica: informaci\'on sobre riesgo, prevenci\'on, vacunaci\'on.
+    \item Educaci\'on: retornos a la educaci\'on, decisiones de carrera.
+    \item Comportamiento fiscal: informaci\'on sobre uso de impuestos.
+    \item Cambio clim\'atico: informaci\'on cient\'ifica sobre calentamiento global.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Consideraciones adicionales de dise\~no}
+% ============================================================
+
+\begin{frame}{Persistencia en el tiempo}
+  \begin{itemize}
+    \item El efecto inmediato es t\'ipico. \textquestiondown Persiste?
+    \item Follow-ups a d\'ias, semanas o meses despu\'es de la intervenci\'on.
+    \item Hallazgos frecuentes: el efecto sobre \emph{creencias} decae pero no desaparece; el efecto sobre \emph{conducta} suele decaer m\'as r\'apido.
+    \item Kuziemko et al.\ 2015 hicieron un follow-up a un mes: la mayor\'ia del efecto persist\'ia.
+    \item En dise\~no de proyectos: si puedes hacer un follow-up chico, hazlo. Aporta mucho al reporte.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Spillovers y validez externa}
+  \begin{itemize}
+    \item Un experimento de laboratorio o encuesta corta puede no capturar c\'omo la gente reacciona en su vida diaria.
+    \item Riesgos:
+      \begin{itemize}
+        \item Contexto artificial (respondiente sabe que est\'a en una encuesta).
+        \item Ausencia de contramarcos (en el mundo real hay muchas fuentes que compiten).
+        \item Ausencia de deliberaci\'on grupal.
+      \end{itemize}
+    \item Buenas pr\'acticas: contextualizar los hallazgos, discutir l\'imites de generalizaci\'on.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Cluster randomization}
+  A veces el tratamiento se administra a grupos, no a individuos:
+  \begin{itemize}
+    \item Escuelas, distritos, empresas, cohortes.
+    \item Se aleatoriza el cluster, no el individuo.
+    \item Reduce el poder efectivo del experimento (la varianza dentro del cluster no aporta).
+    \item Requiere ajustar los errores est\'andar (clustered SE).
+    \item Aplicable cuando hay riesgo de spillover entre individuos del mismo cluster.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{An\'alisis y mecanismos}
+% ============================================================
+
+\begin{frame}{Primer paso: efecto sobre creencias}
+  Sea $B_i$ la creencia posterior del respondiente $i$ y $B_i^0$ su prior. El primer paso estima:
+  \[
+    B_i = \pi_0 + \pi_1 T_i + \pi_2 B_i^0 + \mathbf{X}_i^\top \boldsymbol{\gamma} + u_i
+  \]
+  \begin{itemize}
+    \item $T_i \in \{0, 1\}$: recibi\'o o no la informaci\'on.
+    \item $\hat{\pi}_1$: efecto causal del tratamiento sobre la creencia.
+    \item Controlar por prior $B_i^0$ reduce varianza y absorbe heterogeneidad previa.
+    \item El primer paso es \textbf{condici\'on necesaria}: si $\hat{\pi}_1 \approx 0$, el tratamiento no llega. Reportar el estad\'istico $F$ del primer paso.
+    \item Efectos t\'ipicos: correcci\'on de 30-70\% del sesgo previo.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Segundo paso: efecto sobre outcomes primarios}
+  Sea $Y_i$ el outcome principal (apoyo a pol\'itica, intenci\'on de conducta). La forma reducida estima:
+  \[
+    Y_i = \beta_0 + \beta_1 T_i + \beta_2 B_i^0 + \mathbf{X}_i^\top \boldsymbol{\delta} + v_i
+  \]
+  \begin{itemize}
+    \item $\hat{\beta}_1$: efecto \emph{intent-to-treat} del tratamiento sobre el outcome, sin importar si el respondiente actualiz\'o su creencia.
+    \item Regla emp\'irica en la literatura: $|\hat{\beta}_1|$ es de un orden de magnitud menor que $|\hat{\pi}_1|$.
+    \item Es la brecha creencia-conducta que documentan Kuziemko et al.\ (2015) y Alesina et al.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Efecto de las creencias sobre outcomes: IV}
+  Si el objetivo es el efecto \emph{causal} de creencias sobre outcomes, se usa variables instrumentales (2SLS) con $T$ como instrumento de $B$:
+  \[
+    B_i = \pi_0 + \pi_1 T_i + \mathbf{X}_i^\top \boldsymbol{\gamma} + u_i \quad \text{(primer paso)}
+  \]
+  \[
+    Y_i = \alpha_0 + \alpha_1 \hat{B}_i + \mathbf{X}_i^\top \boldsymbol{\delta} + v_i \quad \text{(segundo paso)}
+  \]
+  \begin{itemize}
+    \item Bajo exclusi\'on: $T$ afecta $Y$ solo v\'ia $B$.
+    \item Bajo relevancia: $\pi_1 \neq 0$.
+    \item $\hat{\alpha}_1$ es el efecto local promedio de las creencias (LATE sobre \emph{compliers}: los que actualizaron por el tratamiento).
+    \item Cavallo, Cruces y Perez-Truglia (2017) usan esta estrategia expl\'icitamente.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Heterogeneidad}
+  Preguntas t\'ipicas:
+  \begin{itemize}
+    \item \textquestiondown El efecto es distinto por ideolog\'ia?
+    \item \textquestiondown El efecto es m\'as fuerte para quienes ten\'ian el prior m\'as sesgado?
+    \item \textquestiondown El efecto es m\'as fuerte para quienes conf\'ian en la fuente?
+    \item M\'etodo: interacciones $T \times X$ en la regresi\'on principal.
+    \item Cuidado: si testeas muchas interacciones, algunas ser\'an significativas por azar. Pre-registrar cu\'ales.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Cr\'iticas y buenas pr\'acticas}
+% ============================================================
+
+\begin{frame}{Experimenter demand effects}
+  \begin{itemize}
+    \item El respondiente puede intuir qu\'e responde el investigador que espera y contestar en consecuencia.
+    \item Se agrava cuando el est\'imulo es muy expl\'icito o muy pol\'iticamente cargado.
+    \item Mitigaciones:
+      \begin{itemize}
+        \item Est\'imulos neutros en tono.
+        \item No revelar la hip\'otesis en las instrucciones.
+        \item Incluir outcomes distractores o incentivizados.
+        \item Muestras grandes y an\'onimas.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Deseabilidad social}
+  \begin{itemize}
+    \item En temas sensibles (raza, migraci\'on, aborto), la gente responde lo que suena aceptable.
+    \item El efecto observado puede ser m\'as chico que el efecto verdadero, o al rev\'es.
+    \item Alternativas para atenuar:
+      \begin{itemize}
+        \item Encuesta online completamente an\'onima.
+        \item Uso de t\'ecnicas indirectas (que veremos en bloque III: list experiments).
+        \item Preguntas de conducta real ligera (donaci\'on, tiempo en pantalla).
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Comprehension checks}
+  \begin{itemize}
+    \item Preguntar despu\'es del est\'imulo qu\'e info recibi\'o el respondiente.
+    \item Comparar sus creencias post-tratamiento con lo que \emph{deber\'ia haber aprendido}.
+    \item Un manipulation check falla si el est\'imulo no fue procesado.
+    \item Si fallan m\'as del 30\% de respondientes, considerar rehacer el est\'imulo.
+    \item Reportar la tasa de comprehension en todos los estudios.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pre-registro y an\'alisis pre-especificado}
+  \begin{itemize}
+    \item Declarar antes de recolectar datos:
+      \begin{itemize}
+        \item Outcomes principales y secundarios.
+        \item Modelo de an\'alisis (regresi\'on con qu\'e covariables).
+        \item Tests de heterogeneidad que se van a hacer.
+        \item Criterio de exclusi\'on de respondientes.
+      \end{itemize}
+    \item Plataformas: OSF Registries, AsPredicted, EGAP.
+    \item En el reporte distinguir claramente an\'alisis pre-registrado de exploratorio.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Reportar priors, updates y outcomes separadamente}
+  Un reporte completo incluye tres tablas o gr\'aficos:
+  \begin{enumerate}
+    \item \textbf{Priors}: distribuci\'on de creencias iniciales en la muestra.
+    \item \textbf{Updates}: cu\'anto se movieron las creencias por el tratamiento.
+    \item \textbf{Outcomes}: efecto sobre las variables de inter\'es (pol\'iticas, conductas).
+  \end{enumerate}
+  \vspace{0.4em}
+  Un reporte que solo muestra outcomes esconde si el mecanismo funcion\'o.
+\end{frame}
+
+% ============================================================
+\section{Aplicaciones peruanas potenciales}
+% ============================================================
+
+\begin{frame}{Aplicaci\'on potencial 1: percepciones sobre pobreza}
+  Idea de investigaci\'on:
+  \begin{itemize}
+    \item \textbf{Prior}: \textquestiondown qu\'e porcentaje de peruanos crees que vive en pobreza?
+    \item \textbf{Info}: seg\'un el INEI 2024, el 27.6\% de la poblaci\'on est\'a en pobreza monetaria.
+    \item \textbf{Outcome}: apoyo al aumento de programas sociales, gasto p\'ublico en pobreza.
+    \item \textbf{Muestra}: piloto v\'ia Shiny con red del grupo (100-300 respondientes).
+  \end{itemize}
+  \vspace{0.4em}
+  Es la aplicaci\'on m\'as directa del dise\~no de Kuziemko et al.\ al contexto peruano.
+\end{frame}
+
+\begin{frame}{Aplicaci\'on potencial 2: expectativas de inflaci\'on}
+  \begin{itemize}
+    \item \textbf{Prior}: \textquestiondown a cu\'anto crees que subir\'an los precios el pr\'oximo a\~no?
+    \item \textbf{Info}: la meta de inflaci\'on del BCRP es 1-3\% anual.
+    \item \textbf{Outcome}: intenciones de ahorro, gasto, consumo de bienes duraderos.
+    \item Aplicable en el contexto post-2022 donde la inflaci\'on peruana subi\'o notablemente.
+    \item Base metodol\'ogica: Coibion et al.\ en varios pa\'ises.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aplicaci\'on potencial 3: migraci\'on venezolana}
+  \begin{itemize}
+    \item \textbf{Prior}: \textquestiondown qu\'e porcentaje de la poblaci\'on peruana es venezolana?
+    \item \textbf{Info}: seg\'un el INEI 2022, aproximadamente 4\% de los residentes en Per\'u son venezolanos (variable seg\'un fuente).
+    \item \textbf{Outcome}: actitudes hacia pol\'iticas migratorias, hacia integraci\'on laboral.
+    \item Base metodol\'ogica: Alesina et al.\ adaptado al contexto peruano.
+    \item Cuidado: tema pol\'iticamente sensible, requiere un manejo cuidadoso del est\'imulo.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Cierre}
+% ============================================================
+
+\begin{frame}{Recap de la sesi\'on}
+  \begin{enumerate}
+    \item \textbf{Information provision experiments} son experimentos que dan informaci\'on a un grupo aleatorio y miden c\'omo cambian creencias y outcomes.
+    \item Tienen tres pasos: elicitar priors, tratar con info, medir posteriors + outcomes.
+    \item Haaland-Roth-Wohlfart (2023) es la referencia est\'andar de buenas pr\'acticas.
+    \item Los efectos sobre creencias son grandes; los efectos sobre outcomes suelen ser chicos.
+    \item Sirven para muchas preguntas de pol\'ica p\'ublica; en el Per\'u tienen mucho terreno sin explorar.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lecturas de esta semana}
+  \small
+  Obligatoria:
+  \begin{enumerate}
+    \item Haaland, I., Roth, C., y Wohlfart, J.\ (2023). Designing information provision experiments. \emph{Journal of Economic Literature}, 61(1), 3-40.
+    \begin{itemize}
+      \item Es una revisi\'on: 40 p\'aginas pero se puede leer selectivamente.
+      \item Concentrarse en las secciones de \emph{elicitation}, \emph{treatment design} y \emph{downstream outcomes}.
+    \end{itemize}
+  \end{enumerate}
+  \vspace{0.4em}
+  Complementarias si tienes tiempo:
+  \begin{itemize}
+    \item Kuziemko et al.\ (2015) para el paper cl\'asico.
+    \item Cruces, Perez-Truglia y Tetaz (2013) para el ejemplo latinoamericano.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Preguntas.
+  \vfill
+  \small \color{muted} A continuaci\'on: Pr\'actica Calificada 1 (papel, 90 min).
+  \vfill
+\end{frame}
+
+\end{document}

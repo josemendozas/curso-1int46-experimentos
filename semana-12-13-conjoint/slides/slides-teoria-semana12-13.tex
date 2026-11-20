@@ -1,0 +1,1299 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Boadilla}
+\usecolortheme{seahorse}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{graphicx}
+
+\definecolor{negro}{HTML}{14181D}
+\definecolor{azul}{HTML}{1E4266}
+\definecolor{gris}{HTML}{5A6472}
+\definecolor{rojo}{HTML}{8B2E1F}
+
+\setbeamercolor{title}{fg=negro}
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{azul}\bfseries,
+  commentstyle=\color{gris}\itshape,
+  breaklines=true,
+  showstringspaces=false,
+  frame=single,
+  language=R,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {²}{{$^2$}}1
+}
+\title{Experimentos de elección con atributos (conjoint)}
+\subtitle{Teoría, diseño, estimación y análisis}
+\author{Curso 1INT46. Bloque VI. Semanas 12 y 13}
+\date{}
+
+\begin{document}
+
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+
+\begin{frame}{Plan de hoy}
+\begin{enumerate}
+  \item \textbf{El problema y qué es el conjoint}: por qué no basta con preguntar qué importa.
+  \item \textbf{Teoría}: de los atributos de una oferta a la probabilidad de elegirla.
+  \item \textbf{Diseño}: qué atributos, qué niveles, cuántas tareas.
+  \item \textbf{Experimento en vivo}: ustedes responden un conjoint.
+  \item \textbf{Estimación} con la PD5: logit condicional, valor en soles y AMCE.
+  \item \textbf{Casos} publicados.
+  \item \textbf{Análisis con datos como los del experimento}: la opción ``ninguna'', disposición a pagar, diferencias entre personas y simulador de mercado.
+  \item \textbf{Cuándo usarlo}, errores comunes, límites y qué reportar.
+\end{enumerate}
+
+\vspace{0.2cm}
+Archivos en Paideia: \texttt{pd5-script.R} (parte 5, datos simulados) y \texttt{analisis-vivo-sem13.R} (parte 7, datos del experimento). El segundo también saca el \% elegido por nivel, la importancia y el AMCE, así que con sus respuestas se repite todo el recorrido.
+\end{frame}
+
+
+% ============================================================
+\section{El problema}
+% ============================================================
+
+\begin{frame}{Una pregunta frecuente}
+Queremos saber qué valoran los egresados al elegir un trabajo. La forma habitual de preguntarlo:
+
+\vspace{0.3cm}
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+¿Qué tan importante es...? & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+El sueldo & & & & & $\times$ \\
+Estar en planilla & & & & & $\times$ \\
+Poder trabajar desde casa & & & & $\times$ & \\
+El sector (Estado, empresa, ONG) & & & $\times$ & & \\
+Que haya capacitación & & & & & $\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+Casi todo sale importante. Y la pregunta que de verdad interesa no se responde: \textbf{¿cuánto sueldo dejarías por estar en planilla?}
+\end{frame}
+
+
+\begin{frame}{Las decisiones reales son paquetes}
+Nadie elige ``el sueldo'' o ``la planilla'' por separado. Se elige entre ofertas completas:
+
+\vspace{0.3cm}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Oferta A & Oferta B \\
+\midrule
+Sueldo mensual & S/ 3000 & S/ 3500 \\
+Contrato & Planilla & Recibo por honorarios \\
+Modalidad & Presencial & Remoto \\
+Sector & Estado & Empresa privada \\
+Capacitación & No & Sí \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+Para elegir hay que \textbf{sacrificar} algo: A da planilla, B da 500 soles más, trabajo remoto y capacitación (y cambia el sector). Lo que la persona sacrifica revela cuánto vale cada cosa para ella.
+\end{frame}
+
+
+\begin{frame}{¿Por qué no preguntarlo directamente?}
+``¿Cuánto sueldo dejarías por estar en planilla?''
+\begin{itemize}
+  \item Es una pregunta difícil: la gente no tiene ese número en la cabeza.
+  \item Invita a dar la respuesta que suena bien (deseabilidad social).
+  \item Se pregunta por un atributo a la vez, sin los demás: la decisión real los mezcla.
+\end{itemize}
+
+\vspace{0.2cm}
+Un ejemplo que citan Green y Srinivasan (1990), de un estudio de Montgomery (1986): estudiantes de MBA pusieron el sueldo en el \textbf{sexto} lugar cuando se les preguntó directamente qué importaba; según los pesos estimados con un conjoint, era el \textbf{primero}.
+
+\vspace{0.3cm}
+La alternativa: mostrar ofertas armadas, pedir que elijan, y \textbf{deducir} el valor de cada atributo a partir de muchas elecciones. Eso es un experimento de elección con atributos, o \textbf{conjoint}.
+\end{frame}
+
+
+% ============================================================
+\section{Qué es el conjoint}
+% ============================================================
+
+\begin{frame}{Qué es el conjoint}
+\begin{itemize}
+  \item Se definen los \textbf{atributos} de lo que se elige (sueldo, contrato, modalidad...) y los \textbf{niveles} de cada uno (para el sueldo: S/ 2500, 3000, 3500, 4000).
+  \item Se arman \textbf{perfiles} ficticios: una combinación de un nivel por atributo (una oferta de trabajo).
+  \item En cada \textbf{tarea} la persona ve 2 o 3 perfiles y elige uno.
+  \item Cada persona hace varias tareas, con perfiles distintos.
+  \item Con un modelo se estima cuánto aporta cada nivel a la probabilidad de que un perfil sea elegido.
+\end{itemize}
+
+\vspace{0.3cm}
+El nombre viene de que los atributos se evalúan \emph{en conjunto} (\emph{considered jointly}), no uno por uno.
+\end{frame}
+
+
+\begin{frame}{Vocabulario}
+Ejemplo que usamos en toda la clase: la \textbf{PD5}, ofertas de trabajo para egresados (la vemos en detalle en la parte de estimación).
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+Término & Qué es & En la PD5 \\
+\midrule
+Atributo & Una característica de lo que se elige & Sueldo, contrato, modalidad, sector, capacitación \\
+Nivel & Un valor posible de un atributo & S/ 2500; Planilla; Remoto \\
+Perfil & Una combinación de niveles & Una oferta de trabajo \\
+Tarea & Una pantalla de elección & 2 ofertas, se elige 1 \\
+Alternativa & Cada perfil dentro de una tarea & Oferta A, Oferta B \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+Perfiles posibles en la PD5: $4 \times 2 \times 3 \times 3 \times 2 = 144$ (sueldo 4 niveles, contrato 2, modalidad 3, sector 3, capacitación 2). Nadie ve los 144: cada persona ve 8 tareas de 2 ofertas, 16 perfiles al azar.
+\end{frame}
+
+
+\begin{frame}{Tres formas de preguntar}
+\begin{itemize}
+  \item \textbf{Calificación}: la persona pone una nota a cada perfil (de 1 a 10). Fue la forma original del conjoint en marketing.
+  \item \textbf{Ordenamiento}: ordena varios perfiles del mejor al peor.
+  \item \textbf{Elección}: ve 2 o 3 perfiles y elige uno. Es el \textbf{conjoint de elección} (en inglés \emph{choice-based conjoint}, CBC), también llamado \textbf{experimento de elección discreta} (DCE).
+\end{itemize}
+
+\vspace{0.3cm}
+Historia: el conjoint nace en marketing a inicios de los años 70 (Green y Rao 1971). En sociología se desarrolló por separado la \textbf{encuesta factorial} o de viñetas (Jasso y Rossi 1977): la persona califica descripciones ficticias armadas con niveles sorteados (Jasso 2006).
+
+\vspace{0.2cm}
+Hoy usamos la elección: se parece a la decisión real (se elige una oferta, no se le pone nota) y se analiza con el mismo modelo de la clase 1 y del MaxDiff.
+\end{frame}
+
+
+\begin{frame}{Conjoint y MaxDiff}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & MaxDiff (semana 10) & Conjoint (hoy) \\
+\midrule
+Qué se muestra & Ítems sueltos & Perfiles con varios atributos \\
+Qué se elige & El mejor y el peor ítem & El perfil preferido \\
+Qué se estima & Importancia de cada ítem & Valor de cada nivel de cada atributo \\
+Precio o sueldo & No entra & Puede entrar: valores en soles \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+En la semana 10 vimos \emph{qué} características de un trabajo importan más. Con el conjoint podemos decir \emph{cuánto} vale cada una en soles, porque el sueldo es uno de los atributos.
+\end{frame}
+
+
+% ============================================================
+\section{Teoría}
+% ============================================================
+
+\begin{frame}{Lo que ya vimos en la clase 1}
+El modelo de utilidad aleatoria de McFadden:
+\[
+  U_{nj} = V_{nj} + \varepsilon_{nj}
+\]
+\begin{itemize}
+  \item $V_{nj}$: la parte de la utilidad que el investigador puede modelar.
+  \item $\varepsilon_{nj}$: todo lo que no observa.
+  \item La persona $n$ elige la alternativa $j$ de mayor utilidad total.
+\end{itemize}
+
+\vspace{0.2cm}
+En el MaxDiff cada ítem tenía su propia utilidad $\mu_i$. En el conjoint volvemos a la idea de la clase 1: la utilidad de una alternativa \textbf{se arma con sus atributos}. Es la idea de Lancaster (1966): no valoramos el bien en sí, sino sus características.
+\end{frame}
+
+
+\begin{frame}{La utilidad de una oferta}
+\[
+  V_{j} = \beta_{\text{sueldo}}\, \text{sueldo}_j + \beta_{\text{planilla}}\, \text{planilla}_j + \beta_{\text{híbrido}}\, \text{híbrido}_j + \beta_{\text{remoto}}\, \text{remoto}_j + \dots
+\]
+\begin{itemize}
+  \item \textbf{Sueldo}: número, en miles de soles. $\beta_{\text{sueldo}}$ es cuánto sube la utilidad por cada 1000 soles.
+  \item \textbf{Atributos con categorías}: una variable 0/1 (\emph{dummy}) por nivel, salvo uno que queda de \textbf{referencia}. $\text{planilla}_j = 1$ si la oferta es en planilla, 0 si es por honorarios.
+  \item Cada $\beta$ de una dummy es cuánto cambia la utilidad frente al nivel de referencia. A estos $\beta$ se les llama \textbf{utilidades parciales} (en inglés, \emph{part-worths}).
+\end{itemize}
+
+\vspace{0.2cm}
+Referencias en la PD5: honorarios, presencial, Estado, sin capacitación. Modalidad tiene 3 niveles: 2 dummies (híbrido, remoto).
+\end{frame}
+
+
+\begin{frame}{Un ejemplo de cálculo}
+Valores ilustrativos: $\beta_{\text{sueldo}} = 0.9$ (por 1000 soles), planilla $0.8$, remoto $0.3$, privado $0.2$, capacitación $0.4$.
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Oferta A & Oferta B \\
+\midrule
+Sueldo & $0.9 \times 3.0 = 2.70$ & $0.9 \times 3.5 = 3.15$ \\
+Contrato & Planilla: $0.80$ & Honorarios: $0$ \\
+Modalidad & Presencial: $0$ & Remoto: $0.30$ \\
+Sector & Estado: $0$ & Privado: $0.20$ \\
+Capacitación & No: $0$ & Sí: $0.40$ \\
+\midrule
+$V$ & $3.50$ & $4.05$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{De la utilidad a la probabilidad}
+Con error Gumbel, la probabilidad de elegir A es el logit de la clase 1:
+\[
+  P(A) = \frac{e^{V_A}}{e^{V_A} + e^{V_B}} = \frac{1}{1 + e^{V_B - V_A}}
+\]
+En el ejemplo: $V_B - V_A = 0.55$, $e^{0.55} = 1.73$, $P(A) = 1 / 2.73 = 0.37$.
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item B gana más veces (63\%), pero A no pierde siempre: la parte aleatoria $\varepsilon$ hace que a veces se elija A.
+  \item Solo importa la \textbf{diferencia} de utilidades. Si a las dos ofertas se les suma lo mismo, la probabilidad no cambia. Por eso los niveles se miden contra una referencia.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Qué significa un $\beta$}
+\begin{itemize}
+  \item \textbf{Signo}: positivo, el nivel hace más atractiva la oferta que el nivel de referencia; negativo, la hace menos atractiva.
+  \item \textbf{Tamaño}: está en ``unidades de utilidad'', que no tienen significado propio. Sirve para comparar niveles entre sí.
+  \item \textbf{Razón de chances}: $e^{\beta}$ multiplica las chances de que la oferta sea elegida. Las \textbf{chances} (en inglés \emph{odds}) son $P / (1 - P)$. Con $\beta_{\text{planilla}} = 0.8$: $e^{0.8} = 2.2$, estar en planilla multiplica por 2.2 las chances de ser elegida, con todo lo demás igual.
+\end{itemize}
+
+\vspace{0.2cm}
+Para dar un número que se entienda fuera del aula, lo pasamos a soles (sección Estimación) o a puntos porcentuales (sección AMCE).
+\end{frame}
+
+
+\begin{frame}{Un supuesto del logit: IIA}
+\textbf{Independencia de alternativas irrelevantes} (IIA): el cociente $P(A)/P(B)$ depende solo de A y B, no de qué otras alternativas haya en la tarea.
+
+\vspace{0.2cm}
+Ejemplo clásico: se elige entre auto y bus azul, 50\% y 50\%. Aparece un bus rojo idéntico al azul. Lo razonable es auto 50\%, bus azul 25\%, bus rojo 25\%. El logit predice 33\% para cada uno: le quita al auto clientes que en realidad solo se reparten entre los dos buses.
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item En un conjoint con perfiles al azar el supuesto suele ser aceptable para estimar el valor de los atributos.
+  \item Importa más cuando se predice qué pasaría en un mercado con alternativas parecidas. Lo retomamos en el simulador de mercado, con preferencias distintas entre personas.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Diseño}
+% ============================================================
+
+\begin{frame}{Elegir atributos y niveles}
+\begin{itemize}
+  \item \textbf{Relevantes}: los que de verdad pesan en la decisión. Se identifican con entrevistas o grupos focales antes del estudio.
+  \item \textbf{Realistas}: niveles que existen en el mercado. Un sueldo de S/ 15000 para un egresado no informa nada.
+  \item \textbf{Claros}: cada nivel se entiende igual para todos (``híbrido: 3 días en oficina'').
+  \item \textbf{Pocos, pero no demasiado pocos}: con muchos, la persona puede dejar de leerlos y decidir por uno o dos. Con muy pocos, un atributo absorbe el efecto de otros que la persona imagina asociados (si no se dice la profesión, el ingreso puede leerse como profesión). Green y Srinivasan (1990) recomendaban 6 o menos con calificaciones; en conjoint de elección en línea se han usado más sin problemas visibles (Bansak et al. 2019).
+  \item \textbf{Rango del precio o sueldo}: debe cubrir lo que se quiere estimar. El valor en soles solo es confiable dentro del rango mostrado.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{El diseño: qué perfiles ve cada persona}
+\textbf{Diseño factorial completo}: todos los perfiles posibles. En la PD5 son 144; con 2 por tarea habría más de 10 mil pares distintos. Nadie puede responder eso.
+
+\vspace{0.2cm}
+Dos soluciones:
+\begin{itemize}
+  \item \textbf{Aleatorización completa}: para cada perfil, el nivel de cada atributo se sortea al azar, por separado. Cada persona ve perfiles distintos. Es lo que hacen la PD5 y la app del experimento en vivo, y lo habitual en ciencia política.
+  \item \textbf{Diseño eficiente}: un programa elige de antemano los perfiles que más información dan sobre los $\beta$. Es lo habitual en marketing y economía de la salud.
+\end{itemize}
+
+\vspace{0.2cm}
+Con muchas personas, la aleatorización completa funciona bien y es más simple.
+\end{frame}
+
+
+\begin{frame}{Por qué sortear los niveles}
+Si los niveles se sortean por separado, los atributos \textbf{no están correlacionados}: saber el sueldo de una oferta no dice nada de su contrato.
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Sueldo & 2500 & 3000 & 3500 & 4000 \\
+\midrule
+\% de las ofertas & 24.6 & 24.1 & 25.3 & 26.0 \\
+\bottomrule
+\end{tabular}
+\quad
+\begin{tabular}{lcc}
+\toprule
+Contrato & Honorarios & Planilla \\
+\midrule
+\% & 48.8 & 51.2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Correlación entre sueldo y planilla en la PD5: 0.004.
+
+\vspace{0.2cm}
+Es la misma lógica de un experimento: si la planilla se asigna al azar, la diferencia en elecciones entre ofertas con y sin planilla se debe a la planilla. Si en cambio las ofertas en planilla tuvieran siempre sueldos más altos, no sabríamos cuál de las dos cosas atrae.
+\end{frame}
+
+
+\begin{frame}{Cuántas tareas y cuántos perfiles}
+\begin{itemize}
+  \item \textbf{Perfiles por tarea}: 2 es lo más simple y lo más usado en ciencia política (Bansak et al. 2019); 3 da algo más de información por tarea pero exige más lectura.
+  \item \textbf{Tareas por persona}: en salud, la mayoría de estudios usó entre 9 y 16, y casi todos 16 o menos (Ryan y Gerard 2003). En encuestas en línea de Estados Unidos se usaron hasta 30 tareas sin que la calidad cayera de forma detectable (Bansak et al. 2018).
+  \item \textbf{Personas}: más personas, intervalos más angostos. Con aleatorización completa conviene tener varios cientos.
+\end{itemize}
+
+\vspace{0.2cm}
+La PD5: 8 tareas de 2 ofertas, 300 personas. El experimento en vivo: 8 tareas de 3 departamentos más la opción ``ninguna''.
+\end{frame}
+
+
+\begin{frame}{Un diseño chico, armado a mano}
+Con pocas personas (una encuesta entre conocidos) no conviene sortear: mejor un diseño fijo y balanceado. Ejemplo con 3 atributos de 2 niveles: precio (0 = bajo, 1 = alto) y dos características X y Z (0 = sin, 1 = con).
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Tarea & Opción A (precio, X, Z) & Opción B (precio, X, Z) \\
+\midrule
+1 & (1, 1, 1) & (0, 0, 0) \\
+2 & (0, 0, 1) & (1, 1, 0) \\
+3 & (0, 1, 0) & (1, 0, 1) \\
+4 & (1, 0, 0) & (0, 1, 1) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Están los 8 perfiles posibles, una vez cada uno, y cada perfil se enfrenta a su opuesto. Cada nivel aparece 4 veces por persona y los atributos no están correlacionados.
+  \item Por eso basta contar: \% de veces elegida con nivel 1 menos \% con nivel 0 da el efecto de cada atributo. Es la idea del AMCE, que vemos después de la estimación.
+  \item En la tarea 4 la opción B es mejor en todo (más barata y con X y Z): quien elige A probablemente no estaba atento.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{La opción ``ninguna''}
+\begin{itemize}
+  \item \textbf{Elección forzada}: la persona debe elegir uno de los perfiles. Es lo usual cuando la pregunta es cuál prefiere (un candidato, una oferta entre dos).
+  \item \textbf{Con ``ninguna''}: puede no elegir. Se parece más a una compra o un alquiler real, donde se puede seguir buscando.
+\end{itemize}
+
+\vspace{0.2cm}
+Con ``ninguna'' se aprende algo más (cuándo una oferta no alcanza para aceptarla), pero cada vez que se elige se pierde información sobre la comparación entre perfiles. Más adelante vemos cómo entra en el modelo, con los datos del experimento.
+\end{frame}
+
+
+\begin{frame}{Otras decisiones de diseño}
+\begin{itemize}
+  \item \textbf{Combinaciones imposibles}: si un perfil no tiene sentido (trabajo remoto con 90 minutos de traslado), se puede prohibir. Hainmueller y Hopkins (2015) solo mostraron ``huir de persecución'' para Irak, Sudán y Somalia. Con cuidado: lo que nunca se muestra no se puede estimar.
+  \item \textbf{Orden de los atributos}: si siempre van en el mismo orden, el primero puede pesar más solo por estar arriba. Se sortea el orden por persona y se mantiene igual en todas sus tareas, para no confundirla. (La app del curso no lo hace, para mantenerla simple.)
+  \item \textbf{Prueba previa}: unas pocas entrevistas en las que la persona piensa en voz alta mientras responde, para ver si entiende los niveles; luego un piloto.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Experimento en vivo}
+% ============================================================
+
+\begin{frame}{Experimento en vivo: ¿qué departamento alquilarías en Lima?}
+5 atributos: alquiler mensual (S/ 1500, 2500, 3500), distrito (San Miguel, Jesús María, Surquillo, Lince), metraje (50, 75, 100 m$^2$), antigüedad y ascensor (nuevo con ascensor, 5-15 años con ascensor, antiguo sin ascensor) y tiempo caminando al metro o Metropolitano (menos de 5, 5-15, más de 15 minutos).
+
+8 tareas de 3 departamentos, con la opción ``ninguna''.
+
+\vspace{0.3cm}
+\begin{center}
+\small\texttt{https://surveylvl.shinyapps.io/experimento-vivo-1int46-s12/}
+\end{center}
+
+\vspace{0.3cm}
+\begin{itemize}
+  \item Toma entre 4 y 6 minutos. Respuestas anónimas.
+  \item Lean los 5 atributos de los 3 departamentos antes de elegir. No hay respuestas correctas.
+  \item Mientras responden, seguimos con la estimación. Más adelante usamos datos con este mismo formato.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Estimación}
+% ============================================================
+
+\begin{frame}{La PD5}
+Datos simulados: 300 egresados, 8 tareas, 2 ofertas por tarea, 5 atributos. Como son simulados, conocemos los $\beta$ verdaderos y podemos ver si el modelo los recupera.
+
+\vspace{0.2cm}
+Como en la PD4, hay respuestas problemáticas: personas que respondieron demasiado rápido, que eligieron siempre la misma oferta, que no terminaron o que enviaron dos veces.
+
+\vspace{0.2cm}
+La base está en \texttt{pd5-datos-simulados.xlsx}. El script \texttt{pd5-script.R} la carga y hace todo el recorrido: limpieza, descriptivo, logit, importancia, valor en soles y AMCE.
+\end{frame}
+
+
+\begin{frame}{Formato de los datos}
+Una fila por perfil mostrado: cada tarea ocupa 2 filas.
+
+\vspace{0.2cm}
+\begin{center}
+\scriptsize
+\begin{tabular}{lcccccccc}
+\toprule
+session\_id & tarea & alternativa & sueldo & contrato & modalidad & sector & capacitación & elegida \\
+\midrule
+s001 & 1 & 1 & 3500 & Honorarios & Presencial & Privado & Sí & 1 \\
+s001 & 1 & 2 & 4000 & Planilla & Remoto & Privado & No & 0 \\
+s001 & 2 & 1 & 2500 & Planilla & Híbrido & Privado & Sí & 0 \\
+s001 & 2 & 2 & 3000 & Planilla & Híbrido & Estado & Sí & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item \texttt{elegida} vale 1 en la oferta elegida y 0 en la otra: en cada tarea hay exactamente un 1.
+  \item También se guarda el tiempo de cada tarea, para la limpieza.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Limpieza: los mismos criterios de la semana 10}
+\begin{itemize}
+  \item \textbf{C1. Duplicados}: la misma persona y tarea registradas dos veces. Se borra la copia.
+  \item \textbf{C2. Incompletos}: menos de 8 tareas.
+  \item \textbf{C3. Velocidad}: mediana de tiempo por tarea menor a 3 segundos. No alcanza para leer dos ofertas.
+  \item \textbf{C4. Posición}: eligió la misma oferta (siempre A o siempre B) en las 8 tareas.
+\end{itemize}
+
+\vspace{0.2cm}
+En la PD5: C1 borra las copias de 6 personas que enviaron dos veces (ellas se quedan); C2 excluye a 6, C3 a 15, C4 a 15. Quedan \textbf{264 personas}, 2112 tareas.
+
+\vspace{0.2cm}
+Ojo con C4: alguien que responde en serio puede elegir la misma oferta (siempre A o siempre B) en las 8 tareas por casualidad. La probabilidad es pequeña ($2 \times 0.5^8 = 0.8\%$), pero existe.
+\end{frame}
+
+
+\begin{frame}{Primer paso: \% de veces elegido por nivel}
+Antes del modelo: de las ofertas que tenían cada nivel, ¿qué porcentaje fue elegido?
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lc@{\qquad}lc}
+\toprule
+Nivel & \% elegida & Nivel & \% elegida \\
+\midrule
+Sueldo 2500 & 36.8 & Presencial & 45.1 \\
+Sueldo 3000 & 45.4 & Híbrido & 53.5 \\
+Sueldo 3500 & 53.6 & Remoto & 51.7 \\
+Sueldo 4000 & 63.3 & Estado & 49.9 \\
+Honorarios & 42.0 & Privado & 54.2 \\
+Planilla & 57.6 & ONG & 46.0 \\
+Sin capacitación & 46.0 & Con capacitación & 54.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+Con 2 ofertas por tarea, un nivel que no importa queda cerca de 50\%. A esta tabla se le llama \textbf{medias marginales}. Es el equivalente del conteo del MaxDiff: rápido y fácil de explicar, pero sin intervalos ni valores en soles.
+\end{frame}
+
+
+\begin{frame}[fragile]{El logit condicional en R}
+\begin{lstlisting}
+# Cada tarea es un grupo (strata): se compara solo dentro de la tarea
+fit <- clogit(elegida ~ sueldo_mil + planilla + hibrido + remoto + privado + ong +
+                capacitacion_si + strata(tarea_id), data = base_limpia)
+summary(fit)
+\end{lstlisting}
+
+\begin{itemize}
+  \item Es la misma función \texttt{clogit} del MaxDiff, ahora con las columnas de atributos.
+  \item \texttt{tarea\_id} identifica cada tarea (persona y número de tarea). El modelo compara las ofertas que estaban juntas en la misma pantalla.
+  \item \texttt{sueldo\_mil}: el sueldo en miles de soles. Las demás columnas son las dummies (1 si la oferta tiene ese nivel).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Resultados del logit}
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & $\hat{\beta}$ & IC 95\% & $e^{\hat{\beta}}$ & Verdadero \\
+\midrule
+Sueldo (por 1000 soles) & \phantom{-}0.85 & [\phantom{-}0.72; \phantom{-}0.97] & 2.33 & \phantom{-}0.90 \\
+Planilla (vs honorarios) & \phantom{-}0.72 & [\phantom{-}0.59; \phantom{-}0.86] & 2.06 & \phantom{-}0.80 \\
+Híbrido (vs presencial) & \phantom{-}0.44 & [\phantom{-}0.28; \phantom{-}0.61] & 1.56 & \phantom{-}0.50 \\
+Remoto (vs presencial) & \phantom{-}0.33 & [\phantom{-}0.17; \phantom{-}0.49] & 1.39 & \phantom{-}0.30 \\
+Privado (vs Estado) & \phantom{-}0.19 & [\phantom{-}0.03; \phantom{-}0.36] & 1.22 & \phantom{-}0.20 \\
+ONG (vs Estado) & -0.23 & [-0.40; -0.07] & 0.79 & -0.20 \\
+Capacitación (vs sin) & \phantom{-}0.40 & [\phantom{-}0.27; \phantom{-}0.53] & 1.49 & \phantom{-}0.40 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item IC 95\%: intervalo de confianza, $\hat{\beta} \pm 1.96 \times$ error estándar. Si no incluye el 0, el nivel se distingue de su referencia.
+  \item Todos los intervalos excluyen el 0. El modelo recupera el orden y la magnitud de los $\beta$ verdaderos.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Cómo se lee}
+\begin{itemize}
+  \item Mil soles más de sueldo suben la utilidad en 0.85.
+  \item Estar en planilla suma 0.72: casi tanto como mil soles más.
+  \item Híbrido (0.44) y remoto (0.33) son preferidos a presencial. Entre ellos la diferencia es chica y sus intervalos se superponen.
+  \item El sector privado es algo preferido al Estado (0.19) y la ONG algo menos (-0.23).
+  \item Ofrecer capacitación suma 0.40.
+\end{itemize}
+
+\vspace{0.2cm}
+Con el modelo se puede calcular la probabilidad de cualquier par de ofertas. Para las ofertas A y B del inicio: $P(A) = 0.35$. La planilla no compensa los 500 soles menos, el trabajo remoto, el sector privado y la capacitación.
+\end{frame}
+
+
+\begin{frame}{¿Por qué los $\hat{\beta}$ no son iguales a los verdaderos?}
+Dos razones:
+\begin{itemize}
+  \item \textbf{Preferencias distintas}: en la simulación cada persona tiene su propio $\beta$ (el verdadero más una variación personal). El logit supone uno solo para todos; la variación que no ve se suma al error $\varepsilon$, las elecciones parecen más aleatorias y el logit achica \emph{todos} los $\beta$ en la misma proporción. Se nota en sueldo (0.85 frente a 0.90), planilla (0.72 frente a 0.80) e híbrido (0.44 frente a 0.50).
+  \item \textbf{Azar de la muestra}: con 264 personas, cada $\hat{\beta}$ tiene error. Por eso alguno sale mayor: remoto 0.33 frente a 0.30, ONG $-0.23$ frente a $-0.20$.
+\end{itemize}
+
+\vspace{0.2cm}
+Lo importante: todos los valores verdaderos caen dentro de su IC 95\%. El achicamiento común se cancela en los cocientes, así que el valor en soles no queda sesgado por él; sí conserva el error de la muestra (también ahí los verdaderos caen dentro del IC).
+
+\vspace{0.2cm}
+En la sección ``Diferencias entre personas'' modelamos esa variación.
+\end{frame}
+
+
+\begin{frame}{Importancia de cada atributo}
+Una forma usual de resumir: el \textbf{rango} de cada atributo (distancia entre su mejor y su peor nivel), como \% de la suma de rangos.
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Atributo & Mejor nivel & Rango & Importancia (\%) \\
+\midrule
+Sueldo & 4000 frente a 2500: $0.847 \times 1.5$ & 1.27 & 38.9 \\
+Contrato & Planilla & 0.72 & 22.1 \\
+Modalidad & Híbrido frente a presencial & 0.44 & 13.6 \\
+Sector & Privado frente a ONG: $0.195 - (-0.234)$ & 0.43 & 13.1 \\
+Capacitación & Sí & 0.40 & 12.3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+En sector, los dos $\beta$ son frente a Estado (privado $+0.195$, ONG $-0.234$): la distancia entre el mejor y el peor nivel es la diferencia.
+
+\vspace{0.2cm}
+Cuidado: depende de los niveles elegidos. Si el sueldo fuera de 2500 a 6000, su rango y su importancia crecerían. La importancia describe \emph{este} diseño, no una verdad general.
+\end{frame}
+
+
+\begin{frame}{Valor en soles}
+Si mil soles suben la utilidad en $\beta_{\text{sueldo}}$, un nivel con utilidad $\beta_a$ equivale a
+\[
+  \text{valor}_a = \frac{\beta_a}{\beta_{\text{sueldo}}} \times 1000 \text{ soles}
+\]
+Planilla: $0.724 / 0.847 \times 1000 = 855$ soles al mes. Una persona típica es indiferente entre una oferta en planilla y otra igual por honorarios que pague 855 soles más.
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item Con \textbf{precio} en lugar de sueldo (pagar un alquiler), el $\beta$ del precio es negativo y la fórmula lleva un signo menos: $-\beta_a / \beta_{\text{precio}}$. Es la \textbf{disposición a pagar} (en inglés, \emph{willingness to pay}, WTP). Lo vemos más adelante con el alquiler del experimento.
+  \item Con sueldo se suele hablar de \textbf{sueldo compensatorio}: cuánto sueldo dejaría la persona a cambio del atributo.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{El intervalo del valor en soles}
+El valor es un cociente de dos estimaciones con error. Su error estándar se aproxima con el \textbf{método delta}: una fórmula que combina los errores de $\hat{\beta}_a$ y $\hat{\beta}_{\text{sueldo}}$ y su covarianza. El script lo hace en la función \texttt{wtp()}.
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Soles al mes & IC 95\% \\
+\midrule
+Planilla & \phantom{-}855 & [\phantom{-}660; 1050] \\
+Capacitación & \phantom{-}474 & [\phantom{-}310; \phantom{-}638] \\
+Híbrido & \phantom{-}525 & [\phantom{-}324; \phantom{-}726] \\
+Remoto & \phantom{-}386 & [\phantom{-}192; \phantom{-}581] \\
+Privado (vs Estado) & \phantom{-}230 & [\phantom{-}\phantom{0}37; \phantom{-}423] \\
+ONG (vs Estado) & -276 & [-471; \phantom{0}-81] \\
+\bottomrule
+\end{tabular}
+\end{center}
+Valores verdaderos: planilla 889, capacitación 444, híbrido 556, remoto 333, privado 222, ONG -222.
+\end{frame}
+
+
+\begin{frame}{Errores comunes al leer un logit}
+\begin{itemize}
+  \item Leer un $\beta$ solo, sin su nivel de referencia: ``remoto 0.33'' es frente a presencial, no frente a todo.
+  \item Comparar $\beta$ de atributos medidos en unidades distintas (sueldo en miles, planilla 0/1) sin pasarlos a soles.
+  \item Decir que un atributo ``es el más importante'' sin decir que depende del rango de niveles.
+  \item Calcular valores en soles fuera del rango del sueldo o precio mostrado.
+  \item Niveles irreales o perfiles que no podrían existir.
+\end{itemize}
+
+\vspace{0.2cm}
+Hasta aquí: un conjoint muestra perfiles armados con niveles sorteados, la persona elige, y el logit condicional convierte esas elecciones en el valor de cada nivel, en utilidad y en soles.
+\end{frame}
+
+
+% ============================================================
+\section{AMCE}
+% ============================================================
+
+\begin{frame}{Otra forma de resumir: el AMCE}
+\textbf{AMCE} (\emph{average marginal component effect}, efecto marginal promedio de un componente): cuántos puntos porcentuales cambia la probabilidad de que un perfil sea elegido cuando un atributo pasa del nivel de referencia a otro nivel, promediando sobre todos los valores de los demás atributos.
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item Lo propusieron Hainmueller, Hopkins y Yamamoto (2014) para usar el conjoint en ciencia política.
+  \item Se lee en puntos porcentuales, no en utilidad: ``la planilla sube 16 puntos la probabilidad de que una oferta sea elegida''.
+  \item Es un efecto causal, gracias a que los niveles se sortean.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Cómo se estima}
+Basta una regresión lineal de \texttt{elegida} (0/1) sobre las dummies de todos los niveles. Cada coeficiente es el AMCE de ese nivel.
+
+\vspace{0.2cm}
+Funciona porque:
+\begin{itemize}
+  \item Los niveles se sortearon: comparar ofertas con y sin planilla es comparar grupos que solo difieren, en promedio, en la planilla.
+  \item Se supone que elegir en una tarea no cambia lo que la persona elige en las siguientes (sin \textbf{arrastre}) y que el orden en que aparecen las ofertas no importa (sin efecto de \textbf{orden}). Ambos supuestos se pueden revisar con los datos.
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Errores estándar agrupados por persona}: las 8 tareas de una persona no son 8 observaciones independientes (es la misma persona con sus mismos gustos). Los errores se calculan agrupando por persona; si no, los intervalos salen demasiado angostos.
+\end{frame}
+
+
+\begin{frame}[fragile]{El AMCE en R}
+\begin{lstlisting}
+# elegida (0/1) sobre los niveles de cada atributo
+fit_amce <- lm(elegida ~ sueldo + contrato + modalidad + sector + capacitacion,
+               data = amce_datos)
+# errores estándar agrupados por persona
+se_cl <- sqrt(diag(vcovCL(fit_amce, cluster = ~ session_id)))
+\end{lstlisting}
+
+\begin{itemize}
+  \item \texttt{amce\_datos} es la base limpia con cada atributo como factor. Aquí el sueldo también entra como categorías (2500 es la referencia), igual que en los artículos de ciencia política.
+  \item \texttt{vcovCL} es del paquete \texttt{sandwich}. Existen paquetes que hacen todo el cálculo y el gráfico (\texttt{cregg}, \texttt{cjoint}); el resultado es el mismo.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{AMCE en la PD5}
+\begin{center}
+\includegraphics[width=0.64\textwidth]{figuras/amce-pd5.pdf}
+\end{center}
+\vspace{-0.2cm}
+\small Puntos: AMCE; líneas: IC 95\%. Planilla: +15.6 puntos [12.6; 18.5]. Sueldo 4000 frente a 2500: +26.9 [22.6; 31.3]. ONG frente a Estado: -4.4 [-8.0; -0.7].
+\end{frame}
+
+
+\begin{frame}{Logit o AMCE}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Logit condicional & AMCE \\
+\midrule
+Unidad & Utilidad; con sueldo o precio, soles & Puntos porcentuales \\
+Supuestos & Modelo de utilidad aleatoria & Aleatorización, sin arrastre ni orden \\
+Permite & Valor en soles, simular mercados & Efecto causal promedio \\
+Habitual en & Economía, marketing, salud & Ciencia política, sociología \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+En la PD5 ordenan los atributos casi igual (solo se invierten sector y capacitación, que están muy cerca). Usen el que responda su pregunta: ``¿cuánto vale en soles?'' pide el logit; ``¿cuánto cambia la probabilidad de elegir a un candidato si es mujer?'' pide el AMCE.
+\end{frame}
+
+
+% ============================================================
+\section{Casos}
+% ============================================================
+
+\begin{frame}{Caso 1: candidatos presidenciales (Hainmueller, Hopkins y Yamamoto 2014)}
+Estados Unidos, julio de 2012, 311 personas reclutadas en Amazon Mechanical Turk (una plataforma donde se paga a personas por responder encuestas y tareas cortas). 6 tareas de 2 candidatos; 8 atributos: religión, universidad, profesión, ingreso, raza, edad, servicio militar y género. Hay 186624 perfiles posibles.
+
+\vspace{0.2cm}
+Resultados (además de elegir, cada persona ponía una nota a cada candidato; los dos resultados son muy parecidos):
+\begin{itemize}
+  \item Ser mormón baja en 14 puntos la probabilidad de ser elegido, frente a no tener religión.
+  \item Tener 5.1 millones de dólares de ingreso (frente a 32 mil) no cambia casi nada la elección (en la nota resta un poco).
+  \item El género del candidato no importa (resultado de la nota).
+\end{itemize}
+
+\vspace{0.2cm}
+Es el artículo que propone el AMCE y muestra que se estima con una regresión lineal cuando los niveles se sortean.
+\end{frame}
+
+
+\begin{frame}{Caso 2: qué inmigrantes se aceptan (Hainmueller y Hopkins 2015)}
+Estados Unidos, 1407 ciudadanos, panel en línea (2011-2012). La persona hace de funcionario de migraciones: 5 tareas de 2 inmigrantes, 9 atributos (educación, profesión, idioma, país de origen, planes de trabajo, razón para migrar...). Casi 900 mil perfiles posibles.
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lc}
+\toprule
+Nivel (frente a la referencia) & AMCE (puntos) \\
+\midrule
+Universidad completa (vs sin educación formal) & +19.5 \\
+Médico (vs conserje) & +18.5 \\
+Necesita intérprete (vs inglés fluido) & -16.2 \\
+No piensa trabajar (vs buscará trabajo) & -15.1 \\
+Entró antes sin autorización (vs nunca estuvo en EE.\,UU.) & -10.8 \\
+Irak (vs India) & -10.6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Los resultados se mantienen con logit condicional.
+\end{frame}
+
+
+\begin{frame}{Caso 3: el candidato demócrata de 2020 (Bansak, Hainmueller, Hopkins y Yamamoto 2019)}
+503 personas en Amazon Mechanical Turk, 15 tareas de 2 candidatos, 10 atributos (edad, género, raza, orientación sexual, experiencia, propuestas de salud y migración...).
+
+\vspace{0.2cm}
+AMCE \textbf{condicional}: el AMCE calculado solo dentro de un grupo de personas.
+\begin{itemize}
+  \item Entre demócratas, proponer salud pública para todos (frente a mantenerla solo para mayores, pobres o discapacitados, como Medicare) sube 19 puntos; abrir un camino a la ciudadanía para inmigrantes, 18.
+  \item Entre republicanos, ese camino a la ciudadanía \emph{baja} 11 puntos.
+\end{itemize}
+
+\vspace{0.2cm}
+Advertencia de los autores: la diferencia entre los dos grupos no es un efecto causal del partido. Los atributos se sortearon; el partido de la persona, no.
+\end{frame}
+
+
+\begin{frame}{Caso 4: salud (Ryan y Gerard 2003)}
+Revisión de los experimentos de elección en economía de la salud publicados entre 1990 y 2000: 34 estudios (20 del Reino Unido).
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item Atributos por estudio: de 2 a 24; lo más frecuente, 6.
+  \item 19 de los 34 incluyeron un costo, para calcular la disposición a pagar.
+  \item Tareas por persona: 13 estudios usaron 8 o menos; 18 usaron entre 9 y 16; 2 más de 16; 1 no lo informa.
+  \item Ninguno comparó lo que la gente dijo que elegiría con lo que eligió de verdad.
+\end{itemize}
+
+\vspace{0.2cm}
+En ciencia política el conjoint llegó después y creció rápido: una revisión de 124 artículos publicados encuentra que 27\% trata sobre el voto (Bansak et al. 2019).
+\end{frame}
+
+
+\begin{frame}{Lo que falta responder}
+Con la PD5 vimos cuánto vale cada nivel, en utilidad, en soles y en puntos porcentuales. Con datos como los del experimento quedan cuatro preguntas:
+\begin{itemize}
+  \item ¿Cómo entra la opción ``ninguna'' en el modelo? ¿Qué nos dice?
+  \item ¿Cuánto pagarían de alquiler por cada característica del departamento?
+  \item ¿El promedio describe a alguien, o hay grupos que valoran distinto?
+  \item Si se ofrecen tres departamentos concretos, ¿cuál elegiría la gente? ¿Y si uno baja de precio?
+\end{itemize}
+
+\vspace{0.2cm}
+Todas se responden con el script \texttt{analisis-vivo-sem13.R}.
+\end{frame}
+
+
+% ============================================================
+\section{Los datos del experimento}
+% ============================================================
+
+\begin{frame}{Los datos: el experimento y una base simulada}
+\begin{itemize}
+  \item El experimento que respondieron: 5 atributos de un departamento en Lima, 8 tareas de 3 departamentos más ``ninguna''.
+  \item Las cifras que siguen son de una base \textbf{simulada} con el mismo diseño y formato (\texttt{conjoint-s12-simulado.xlsx}, 250 personas). Para estos modelos conviene tener varios cientos de personas, y en el aula somos muchos menos. El script corre igual con sus respuestas: basta cambiar el nombre del archivo al inicio.
+  \item Limpieza con los mismos criterios de la PD5: C1 (duplicados) y C2 (incompletos) no excluyen a nadie, porque la app guarda las respuestas una sola vez, al final, y bloquea un segundo envío. C3 velocidad excluye a 12 y C4 posición (el mismo departamento, A, B o C, en las 8 tareas) a 10.
+  \item Además se excluye a 5 personas que eligieron ``ninguna'' en las 8 tareas: sus elecciones no dependen de los departamentos, así que no informan cuánto vale cada atributo.
+\end{itemize}
+
+\vspace{0.2cm}
+Quedan \textbf{223 personas} y 1784 tareas.
+\end{frame}
+
+
+\begin{frame}{Formato de los datos del experimento}
+Cada tarea ocupa 4 filas: los 3 departamentos y ``ninguna'' (con los atributos vacíos).
+
+\vspace{0.2cm}
+\begin{center}
+\scriptsize
+\begin{tabular}{ccccccccc}
+\toprule
+tarea & alternativa & alquiler & distrito & metraje & antigüedad & transporte & elegida \\
+\midrule
+1 & 1 & S/ 1500 & Jesús María & 75 m$^2$ & Antiguo sin ascensor & $<$5 min & 0 \\
+1 & 2 & S/ 1500 & Surquillo & 75 m$^2$ & Nuevo con ascensor & $<$5 min & 0 \\
+1 & 3 & S/ 2500 & Surquillo & 100 m$^2$ & Antiguo sin ascensor & $<$5 min & 1 \\
+1 & ninguna & & & & & & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+Referencias (nivel con el que se compara cada atributo): San Miguel, 50 m$^2$, nuevo con ascensor, a menos de 5 minutos del metro o Metropolitano. El alquiler entra como número, en miles de soles.
+\end{frame}
+
+
+% ============================================================
+\section{La opción ``ninguna''}
+% ============================================================
+
+\begin{frame}{Cómo entra ``ninguna'' en el modelo}
+``Ninguna'' es una alternativa más dentro de cada tarea. No tiene atributos, solo una \textbf{constante}:
+\[
+  V_{\text{ninguna}} = \beta_0
+  \qquad\qquad
+  V_j = \beta_{\text{alquiler}}\, \text{alquiler}_j + \beta_{\text{Lince}}\, \text{Lince}_j + \dots
+\]
+\begin{itemize}
+  \item En los datos: una columna \texttt{ninguna} que vale 1 en la fila ``ninguna'' y 0 en los departamentos; en esa fila los atributos valen 0.
+  \item $\beta_0$ es la \textbf{constante específica de alternativa} (en inglés, \emph{alternative-specific constant}, ASC): la utilidad de no alquilar ninguno, comparada con un departamento de referencia que costara 0 soles.
+  \item La probabilidad sigue siendo el logit, ahora con 4 alternativas:
+\end{itemize}
+\[
+  P(j) = \frac{e^{V_j}}{e^{V_A} + e^{V_B} + e^{V_C} + e^{\beta_0}}
+\]
+\end{frame}
+
+
+\begin{frame}{Modelo base con ``ninguna''}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & $\hat{\beta}$ & IC 95\% \\
+\midrule
+Ninguna (constante) & -3.74 & [-4.07; -3.40] \\
+Alquiler (por 1000 soles) & -1.16 & [-1.26; -1.07] \\
+Jesús María (vs San Miguel) & \phantom{-}0.23 & [\phantom{-}0.04; \phantom{-}0.42] \\
+Surquillo (vs San Miguel) & \phantom{-}0.22 & [\phantom{-}0.03; \phantom{-}0.41] \\
+Lince (vs San Miguel) & \phantom{-}0.15 & [-0.04; \phantom{-}0.34] \\
+75 m$^2$ (vs 50) & \phantom{-}0.49 & [\phantom{-}0.32; \phantom{-}0.66] \\
+100 m$^2$ (vs 50) & \phantom{-}0.90 & [\phantom{-}0.73; \phantom{-}1.07] \\
+5-15 años con ascensor (vs nuevo) & -0.24 & [-0.40; -0.07] \\
+Antiguo sin ascensor (vs nuevo) & -0.80 & [-0.97; -0.63] \\
+5-15 min (vs menos de 5) & -0.21 & [-0.37; -0.05] \\
+Más de 15 min (vs menos de 5) & -0.78 & [-0.95; -0.61] \\
+\bottomrule
+\end{tabular}
+\end{center}
+\footnotesize Todos los signos son los esperados. Lince es el único nivel cuyo intervalo incluye el 0: no se distingue de San Miguel.
+\end{frame}
+
+
+\begin{frame}{Qué dice la constante}
+Tomemos el departamento de referencia: San Miguel, 50 m$^2$, nuevo con ascensor, a menos de 5 minutos del metro. Si su alquiler es $a$ miles de soles, su utilidad es $-1.16\,a$.
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item La persona típica queda indiferente entre ese departamento y no alquilar cuando $-1.16\,a = -3.74$, es decir, $a = 3.74 / 1.16 = 3.22$: unos \textbf{S/ 3220}.
+  \item Por debajo de ese alquiler, es más probable que lo alquile a que se quede sin ninguno; por encima, al revés. Es un \textbf{precio de reserva} promedio.
+  \item Un departamento mejor (más metraje, más cerca del metro) tiene un precio de reserva más alto.
+\end{itemize}
+
+\vspace{0.2cm}
+Sin ``ninguna'' no se puede calcular: con elección forzada, la persona siempre alquila uno.
+\end{frame}
+
+
+\begin{frame}[fragile]{El modelo en R}
+\begin{lstlisting}
+# Una columna por valoracion; en la fila "ninguna" todas valen 0 salvo "ninguna"
+codificar <- function(d) {
+  d %>% mutate(
+    ninguna  = as.integer(alternativa == "ninguna"),
+    alquiler = ifelse(ninguna == 1, 0, as.numeric(gsub("[^0-9]", "", alquiler_mensual)) / 1000),
+    lince    = as.integer(distrito == "Lince"),
+    m100     = as.integer(metraje == "100 m²"),
+    ...)
+}
+
+# Cada tarea tiene 4 filas: los 3 departamentos y "ninguna"
+fit_base <- clogit(elegida ~ ninguna + alquiler + jesus_maria + surquillo + lince +
+                     m75 + m100 + antig_5_15 + antiguo + transp_5_15 + transp_15 +
+                     strata(tarea_id), data = base)
+\end{lstlisting}
+\end{frame}
+
+
+% ============================================================
+\section{Disposición a pagar}
+% ============================================================
+
+\begin{frame}{Disposición a pagar}
+En la PD5 el sueldo era algo bueno ($\beta > 0$). Ahora el alquiler es un costo: $\beta_{\text{alquiler}} < 0$. Por eso la fórmula lleva un signo menos:
+\[
+  \text{WTP}_a = -\frac{\beta_a}{\beta_{\text{alquiler}}} \times 1000 \text{ soles}
+\]
+
+\vspace{0.2cm}
+Ejemplo, 100 m$^2$ frente a 50 m$^2$: $-0.900 / (-1.161) \times 1000 = 775$ soles al mes.
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item Se lee: la persona típica pagaría hasta 775 soles más de alquiler por un departamento de 100 m$^2$ en lugar de uno de 50 m$^2$ igual en lo demás.
+  \item Un atributo con $\beta$ negativo da una WTP negativa: cuánto habría que bajar el alquiler para compensarlo.
+  \item El error estándar se calcula con el método delta, como en la PD5.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Disposición a pagar con la base simulada}
+\begin{center}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Frente a la referencia & Soles al mes & IC 95\% \\
+\midrule
+100 m$^2$ (vs 50) & \phantom{-}775 & [\phantom{-}626; \phantom{-}924] \\
+75 m$^2$ (vs 50) & \phantom{-}420 & [\phantom{-}272; \phantom{-}567] \\
+Jesús María (vs San Miguel) & \phantom{-}198 & [\phantom{-0}33; \phantom{-}364] \\
+Surquillo (vs San Miguel) & \phantom{-}190 & [\phantom{-0}26; \phantom{-}354] \\
+Lince (vs San Miguel) & \phantom{-}130 & [\phantom{0}-35; \phantom{-}295] \\
+5-15 años con ascensor (vs nuevo) & -204 & [-343; \phantom{0}-64] \\
+5-15 min (vs menos de 5) & -182 & [-319; \phantom{0}-45] \\
+Más de 15 min (vs menos de 5) & -670 & [-819; -521] \\
+Antiguo sin ascensor (vs nuevo) & -687 & [-838; -536] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Vivir lejos del metro (más de 15 minutos) cuesta casi lo mismo que un edificio antiguo sin ascensor: unos 680 soles.
+  \item Los intervalos son anchos (unos $\pm 150$ soles): la WTP es un cociente y acumula el error de los dos $\beta$.
+  \item Solo vale dentro del rango mostrado (alquileres entre 1500 y 3500).
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Diferencias entre personas}
+% ============================================================
+
+\begin{frame}{¿El promedio describe a alguien?}
+Si la mitad de la muestra pagaría mucho por un departamento grande y la otra mitad casi nada, la WTP promedio queda en un punto que no describe a nadie.
+
+\vspace{0.2cm}
+Las mismas tres formas de la semana 11 (MaxDiff):
+\begin{enumerate}
+  \item \textbf{Grupos observados}: estimar el modelo por separado según una variable que conocemos (género, edad, distrito).
+  \item \textbf{Clases latentes}: dejar que los datos encuentren grupos que no conocemos de antemano.
+  \item \textbf{Hierarchical Bayes}: estimar las valoraciones de cada persona.
+\end{enumerate}
+
+\vspace{0.2cm}
+Un logit en el que las valoraciones varían entre personas se llama \textbf{logit mixto} (\emph{mixed logit}). HB es una forma de estimarlo; las clases latentes son el caso en que las valoraciones toman solo unos pocos valores (Train 2009).
+\end{frame}
+
+
+\begin{frame}{Grupos observados: mujeres y hombres}
+El modelo base, una vez para mujeres (121) y otra para hombres (89). Las otras 13 (``no binario'' o ``prefiero no responder'') son muy pocas para un modelo aparte. Se comparan las \textbf{WTP}, no los $\beta$, con $z = (\text{WTP}_1 - \text{WTP}_2)/\sqrt{\text{EE}_1^2 + \text{EE}_2^2}$ (EE: error estándar de cada WTP).
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+WTP (soles al mes) & Mujeres & Hombres & Diferencia & $z$ \\
+\midrule
+100 m$^2$ (vs 50) & \phantom{-}959 & \phantom{-}636 & \phantom{-}323 & \phantom{-}2.0 \\
+Antiguo sin ascensor (vs nuevo) & -906 & -571 & -335 & -2.0 \\
+Más de 15 min (vs menos de 5) & -867 & -542 & -325 & -2.0 \\
+75 m$^2$ (vs 50) & \phantom{-}523 & \phantom{-}339 & \phantom{-}185 & \phantom{-}1.2 \\
+Surquillo (vs San Miguel) & \phantom{-}256 & \phantom{-}177 & \phantom{-0}78 & \phantom{-}0.4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Las mujeres pagarían unos 320 soles más por un departamento grande, por uno nuevo y por estar cerca del metro. Las diferencias están justo en el límite de significancia ($|z| = 2.0$).
+  \item ¿Por qué WTP y no $\beta$? Si un grupo responde con más ruido, todos sus $\beta$ salen más chicos (lo vimos al comparar la PD5 con los $\beta$ verdaderos). En la WTP, que es un cociente, ese efecto se cancela.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Clases latentes}
+Suponemos $C$ grupos no observados. Cada grupo $c$ tiene sus propias valoraciones $\beta^{(c)}$ y un tamaño $\pi_c$. La verosimilitud de la persona $n$ combina sus 8 tareas bajo cada clase ($j_{nt}$: lo que eligió en la tarea $t$):
+\[
+  L_n = \sum_{c=1}^{C} \pi_c \prod_{t=1}^{8} P\big(j_{nt} \mid \beta^{(c)}\big)
+\]
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{ccc}
+\toprule
+Clases & log-verosimilitud & BIC \\
+\midrule
+1 & $-1884$ & 3828 \\
+2 & $-1842$ & \textbf{3808} \\
+3 & $-1830$ & 3850 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Como en la semana 11, se estima con 1, 2 y 3 clases y se elige el menor BIC $= -2 \ln L + (\text{n.º de parámetros}) \times \ln N$. Con 1 clase hay 11 parámetros: $-2 \times (-1884) + 11 \times \ln 223 = 3768 + 59 = 3828$. Con 2 clases, 23 parámetros (dos juegos de 11 y el tamaño). El BIC elige \textbf{2 clases}.
+\end{frame}
+
+
+\begin{frame}{Dos clases: precio y comodidad}
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Clase 1 (59\%)} & \multicolumn{2}{c}{Clase 2 (41\%)} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+ & $\hat{\beta}$ & WTP & $\hat{\beta}$ & WTP \\
+\midrule
+Alquiler (por 1000 soles) & -1.85 & & -0.49 & \\
+100 m$^2$ (vs 50) & \phantom{-}0.73 & \phantom{-}397 & \phantom{-}1.31 & \phantom{-}2700 \\
+Antiguo sin ascensor (vs nuevo) & -0.61 & -329 & -1.15 & -2361 \\
+Más de 15 min (vs menos de 5) & -0.85 & -458 & -0.88 & -1804 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item La clase 1 cuida el precio: un alquiler más alto le pesa casi 4 veces más.
+  \item La clase 2 paga por comodidad. Sus WTP son enormes: varias pasan de 2000 soles, más que la diferencia entre el alquiler más bajo y el más alto mostrados (1500 a 3500): solo dicen que el precio casi no la frena.
+  \item Los datos se simularon con dos segmentos (61\% y 39\%). El modelo los recupera sin conocerlos: el 82\% de las personas queda en la clase de su segmento verdadero.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}[fragile]{Hierarchical Bayes: valoraciones por persona}
+Como en la semana 11: cada persona tiene su propio vector $\beta^{(n)}$, que viene de una distribución normal común, $\beta^{(n)} \sim \mathcal{N}(\bar{\beta}, \Sigma)$. Se estima por simulación (MCMC, con el paquete \texttt{bayesm}) y se usa la media posterior de cada persona.
+
+\begin{lstlisting}
+# Una lista por persona: y = alternativa elegida en cada tarea (1, 2, 3 o 4 = ninguna),
+# X = las 4 filas de cada tarea, apiladas
+lgtdata <- lapply(personas, function(s) list(y = y_s, X = X_s))
+
+hb <- rhierMnlRwMixture(Data  = list(p = 4, lgtdata = lgtdata),
+                        Prior = list(ncomp = 1),               # una normal comun
+                        Mcmc  = list(R = 20000, keep = 10))    # se guardan 2000
+
+# Media posterior por persona, sin la primera mitad (calentamiento)
+beta_ind <- apply(hb$betadraw[, , -(1:1000)], c(1, 2), mean)
+\end{lstlisting}
+Con 8 tareas por persona no alcanza para estimar 11 valores de cada una por separado: HB acerca a cada persona al promedio cuanto menos informan sus respuestas.
+\end{frame}
+
+
+\begin{frame}{Lo que permite HB}
+Con la valoración de cada persona se calcula su propia WTP. Para 100 m$^2$ frente a 50 m$^2$:
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & Percentil 25 & Mediana & Percentil 75 \\
+\midrule
+WTP por 100 m$^2$ (soles al mes) & 490 & 733 & 1202 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Una de cada cuatro personas pagaría menos de 490 soles más; otra de cada cuatro, más de 1200.
+  \item El $\beta$ del alquiler va de -2.5 a -0.8 entre los percentiles 10 y 90: algunas personas son tres veces más sensibles al precio que otras.
+  \item Mediana de la WTP por 100 m$^2$ según el segmento simulado: 551 soles en ``precio'' y 1338 en ``comodidad''. HB encuentra la diferencia sin saber quién es quién.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Tres enfoques comparados}
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & Grupos observados & Clases latentes & HB \\
+\midrule
+Qué estima & un $\beta$ por grupo & un $\beta$ por clase & un $\beta$ por persona \\
+Grupos & definidos antes & descubiertos & no hay grupos \\
+Cómo se decide & $z$ de la diferencia en WTP & BIC & distribución posterior \\
+Se reporta & WTP por grupo & WTP por clase & distribución de la WTP \\
+Necesita & la variable de grupo & varias tareas por persona & varias tareas por persona \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+Igual que en el MaxDiff, no compiten: se pueden usar los tres y comparar lo que encuentra cada uno. Aquí los tres apuntan a lo mismo: hay quienes cuidan el precio y quienes pagan por comodidad.
+\end{frame}
+
+
+% ============================================================
+\section{Simulador de mercado}
+% ============================================================
+
+\begin{frame}{Simulador de mercado}
+Con los $\beta$ estimados se puede calcular la probabilidad de elección de \emph{cualquier} conjunto de ofertas, aunque nadie las haya visto juntas. A eso se le llama \textbf{simulador de mercado}; a la probabilidad promedio de cada oferta, \textbf{\% de preferencia} (en inglés, \emph{share of preference}).
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & A & B & C \\
+\midrule
+Alquiler & S/ 1500 & S/ 2500 & S/ 3500 \\
+Distrito & San Miguel & Jesús María & Lince \\
+Metraje & 50 m$^2$ & 75 m$^2$ & 100 m$^2$ \\
+Antigüedad & Antiguo sin ascensor & 5-15 años con ascensor & Nuevo con ascensor \\
+Transporte & Más de 15 min & 5-15 min & Menos de 5 min \\
+\bottomrule
+\end{tabular}
+\end{center}
+Más la opción de no alquilar ninguno. Pregunta: ¿qué pasa si C baja su alquiler a S/ 2500?
+\end{frame}
+
+
+\begin{frame}{Resultados del simulador}
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Logit (modelo base)} & \multicolumn{2}{c}{HB (por persona)} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+\% de preferencia & Antes & C a S/ 2500 & Antes & C a S/ 2500 \\
+\midrule
+A (barato, básico) & 20.0 & 12.5 & 22.2 & 12.1 \\
+B (intermedio) & 39.7 & 24.9 & 36.5 & 21.4 \\
+C (caro, completo) & 27.2 & 54.4 & 29.4 & 60.0 \\
+Ninguna & 13.1 & \phantom{0}8.2 & 11.8 & \phantom{0}6.5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Con logit: $p = e^{V_j} / \sum e^{V}$ con los $\beta$ del modelo base.
+  \item Con HB: se calcula esa probabilidad para cada persona con sus propios $\beta$ y se promedia.
+  \item Bajar mil soles duplica la preferencia por C, que pasa a ser la opción más elegida.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{El simulador y el supuesto IIA}
+\begin{itemize}
+  \item Con logit, C les quita a todos \emph{en la misma proporción}: el cociente A/B es $20.0 / 39.7 = 0.50$ antes y $12.5 / 24.9 = 0.50$ después. Es el supuesto IIA que vimos en la teoría.
+  \item Con HB no: el cociente pasa de $22.2 / 36.5 = 0.61$ a $12.1 / 21.4 = 0.57$. Como cada persona tiene sus propios $\beta$, lo que C le quita a cada opción depende de quiénes la elegían y de qué tan sensibles al precio son.
+\end{itemize}
+
+\vspace{0.2cm}
+Por eso los simuladores suelen usar valoraciones individuales (HB o clases latentes) en lugar del logit agregado.
+
+\vspace{0.2cm}
+Cuidado al leerlo:
+\begin{itemize}
+  \item Es \% de preferencia, no participación de mercado: supone que todos conocen las tres ofertas y que las tres están disponibles.
+  \item Solo vale dentro del rango de niveles mostrado.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Cuándo usarlo}
+% ============================================================
+
+\begin{frame}{Cuándo conviene un conjoint}
+\begin{itemize}
+  \item La decisión real combina varias características (un trabajo, un candidato, un departamento, un programa social).
+  \item Interesa cuánto pesa cada característica \emph{frente a las otras}, o su valor en soles.
+  \item La pregunta directa es difícil o invita a responder lo que suena bien.
+\end{itemize}
+
+\vspace{0.2cm}
+No conviene:
+\begin{itemize}
+  \item Con una lista de ítems sueltos sin atributos: ahí va MaxDiff.
+  \item Con demasiados atributos: en estudios de consumo, la calidad de las decisiones cae con más de 10 (citado en Hainmueller, Hopkins y Yamamoto 2014).
+  \item Cuando la elección real tiene consecuencias que la encuesta no reproduce: el conjoint mide lo que la persona dice que elegiría.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Más errores comunes}
+Los errores al leer un logit (leer un $\beta$ sin su referencia, comparar unidades distintas, salir del rango) siguen valiendo. Además:
+\begin{itemize}
+  \item Errores estándar sin agrupar por persona: intervalos demasiado angostos.
+  \item Leer un AMCE positivo como ``la mayoría prefiere ese nivel'': es un promedio, puede venir de una minoría con preferencias fuertes (Bansak et al. 2019).
+  \item Leer la diferencia entre grupos como un efecto causal de pertenecer al grupo: el grupo no se sorteó (caso 3).
+  \item Comparar los $\beta$ de dos grupos en vez de sus WTP: el ruido distinto entre grupos cambia la escala de los $\beta$.
+  \item Leer el \% de preferencia del simulador como participación de mercado: supone que todos conocen y pueden elegir todas las ofertas.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Cierre}
+% ============================================================
+
+\begin{frame}{Límites del conjoint}
+\begin{itemize}
+  \item \textbf{Elección hipotética}: la persona dice qué elegiría, sin pagar nada. La disposición a pagar declarada puede ser mayor que la real (\textbf{sesgo hipotético}). En la revisión de Ryan y Gerard (2003), ningún estudio comparó lo que la gente dijo con lo que eligió de verdad.
+  \item \textbf{Deseabilidad social}: en atributos sensibles (raza, género, origen) la persona puede responder lo que suena bien. Mezclar el atributo sensible con otros puede ayudar a disimular cuál interesa, pero no elimina el problema.
+  \item \textbf{Rango}: no se puede decir nada de alquileres o niveles que no se mostraron.
+  \item \textbf{Atributos omitidos}: la persona imagina lo que no se dice (si no se dice el piso, cada uno supone uno distinto).
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Qué reportar de un conjoint}
+\begin{itemize}
+  \item Diseño: atributos y niveles, cómo se armaron los perfiles, tareas por persona, perfiles por tarea, si hubo ``ninguna''.
+  \item Muestra y limpieza: cuántas personas, cuántas se excluyeron y por qué.
+  \item Modelo base: $\beta$ con IC, o AMCE con errores agrupados por persona.
+  \item Valores en soles (WTP) con IC, si hay precio o sueldo.
+  \item Diferencias entre personas: al menos una de las tres formas.
+  \item Si se simula un mercado: qué ofertas, con qué modelo, y la advertencia de que es \% de preferencia.
+\end{itemize}
+\end{frame}
+
+
+
+\end{document}

@@ -1,0 +1,288 @@
+{
+  "name": "11 - Contacto inicial sem7 (template Meta abre ventana 24h)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f11a1111-1111-1111-1111-111111111111",
+      "name": "Trigger manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "estado_inflacion",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "nodo",
+              "condition": "eq",
+              "keyValue": "pendiente_template"
+            }
+          ]
+        }
+      },
+      "id": "f11a2222-2222-2222-2222-222222222222",
+      "name": "Get pendientes de template",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        460,
+        400
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "participantes_inflacion",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cliente_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.cliente_id }}"
+            }
+          ]
+        }
+      },
+      "id": "f11a3333-3333-3333-3333-333333333333",
+      "name": "Get datos participante",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        680,
+        400
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepara el envio del template Meta a cada participante.\n// El template abre la ventana 24h; despues el bot puede mandar\n// mensajes libres (el experimento inflacion-empleo va en WF 12).\n//\n// Se usa el mismo template SID que en sem 6 (ya aprobado por Meta).\n\nconst TEMPLATE_INICIAL_SID = 'REEMPLAZAR_META_CONTENT_SID';\n\nfor (const item of $input.all()) {\n  const p = item.json;\n  item.json.to_whatsapp = `whatsapp:${p.telefono}`;\n  item.json.content_sid = TEMPLATE_INICIAL_SID;\n  item.json.content_variables = JSON.stringify({\n    '1': p.nombre || 'participante'\n  });\n}\n\nreturn $input.all();"
+      },
+      "id": "f11a4444-4444-4444-4444-444444444444",
+      "name": "Preparar template",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.twilio.com/2010-04-01/Accounts/REEMPLAZAR_TWILIO_ACCOUNT_SID/Messages.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "twilioApi",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "From",
+              "value": "whatsapp:REEMPLAZAR_WHATSAPP_SENDER_E164"
+            },
+            {
+              "name": "To",
+              "value": "={{ $json.to_whatsapp }}"
+            },
+            {
+              "name": "ContentSid",
+              "value": "={{ $json.content_sid }}"
+            },
+            {
+              "name": "ContentVariables",
+              "value": "={{ $json.content_variables }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f11a5555-5555-5555-5555-555555555555",
+      "name": "Twilio: mandar template",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        400
+      ],
+      "credentials": {
+        "twilioApi": {
+          "id": "REEMPLAZAR_TWILIO",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "mensajes_inflacion",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $('Preparar template').item.json.cliente_id }}"
+            },
+            {
+              "fieldId": "direccion",
+              "fieldValue": "out"
+            },
+            {
+              "fieldId": "cuerpo",
+              "fieldValue": "=[TEMPLATE {{ $('Preparar template').item.json.content_sid }}] vars={{ $('Preparar template').item.json.content_variables }}"
+            },
+            {
+              "fieldId": "nodo",
+              "fieldValue": "template_inicial"
+            }
+          ]
+        }
+      },
+      "id": "f11a6666-6666-6666-6666-666666666666",
+      "name": "Log template enviado",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        320
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "estado_inflacion",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cliente_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar template').item.json.cliente_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "nodo",
+              "fieldValue": "esperando_apertura"
+            }
+          ]
+        }
+      },
+      "id": "f11a7777-7777-7777-7777-777777777777",
+      "name": "Actualizar estado -> esperando_apertura",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        480
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Trigger manual": {
+      "main": [
+        [
+          {
+            "node": "Get pendientes de template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get pendientes de template": {
+      "main": [
+        [
+          {
+            "node": "Get datos participante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get datos participante": {
+      "main": [
+        [
+          {
+            "node": "Preparar template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar template": {
+      "main": [
+        [
+          {
+            "node": "Twilio: mandar template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twilio: mandar template": {
+      "main": [
+        [
+          {
+            "node": "Log template enviado",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Actualizar estado -> esperando_apertura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "instanceId": "curso-1int46"
+  },
+  "tags": [
+    {
+      "name": "1INT46-semana7-inflacion"
+    }
+  ],
+  "active": false
+}

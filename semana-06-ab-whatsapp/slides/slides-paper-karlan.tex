@@ -1,0 +1,312 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 4 - Slides del paper (semana 6)
+% Discusion de Karlan, McConnell, Mullainathan & Zinman (2016)
+% Getting to the top of mind. Management Science 62(12), 3393-3411.
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{array}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+% ============================================================
+\title{Getting to the top of mind}
+\subtitle{Karlan, McConnell, Mullainathan y Zinman (2016) \, Discusi\'on de lectura}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Bloque IV \, Facultad de Ciencias Sociales PUCP}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Sobre esta discusi\'on}
+  \begin{itemize}
+    \item Comentamos Karlan, D., McConnell, M., Mullainathan, S.\ y Zinman, J.\ (2016). \emph{Getting to the top of mind: How reminders increase saving}. \emph{Management Science}, 62(12), 3393-3411.
+    \item Paper fundacional de campo digital en contextos en desarrollo.
+    \item Cierra una d\'ecada de trabajo experimental en Per\'u, Bolivia y Filipinas.
+    \item Es la lectura obligatoria del bloque IV.
+  \end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Contexto y motivaci\'on}
+% ============================================================
+
+\begin{frame}{Los autores}
+  \begin{itemize}
+    \item \textbf{Dean Karlan}: en 2016 en Yale University (actualmente en Northwestern). Cofundador de \emph{Innovations for Poverty Action} (IPA). Ha liderado cientos de RCTs en pa\'ises en desarrollo.
+    \item \textbf{Margaret McConnell}: Harvard T.H. Chan School of Public Health (Department of Global Health and Population). Salud p\'ublica y econom\'ia del desarrollo.
+    \item \textbf{Sendhil Mullainathan}: en 2016 en Harvard University (actualmente en Chicago Booth). Co-fundador de \emph{ideas42}.
+    \item \textbf{Jonathan Zinman}: Dartmouth College. Econom\'ia del comportamiento aplicada a decisiones financieras.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pregunta central del paper}
+  \begin{block}{}
+    \textquestiondown Puede un simple recordatorio por SMS aumentar la tasa de ahorro de clientes de bancos en pa\'ises en desarrollo?
+  \end{block}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Contexto: los clientes abren cuentas de ahorro con metas declaradas y luego no ahorran.
+    \item Hip\'otesis: no es que no quieran ahorrar; es que la meta se olvida en la vida diaria.
+    \item Intervenci\'on propuesta: SMS mensual recordando la meta.
+    \item Escala: pequeña comparada con otros RCTs, pero replicada en tres pa\'ises para validez.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{El marco te\'orico}
+  Los autores parten del concepto de \emph{atenci\'on limitada}:
+  \begin{itemize}
+    \item El humano tiene \emph{ancho de banda cognitivo} limitado (Mullainathan y Shafir 2013).
+    \item Las decisiones financieras compiten con muchas otras demandas de atenci\'on.
+    \item Las intenciones (\emph{"voy a ahorrar"}) no se olvidan por falta de voluntad; se pierden porque no est\'an \emph{en la mente} en el momento oportuno.
+    \item Un recordatorio no da informaci\'on nueva; simplemente re-activa una intenci\'on pre-existente.
+    \item Es el mecanismo del \emph{"top of mind"} que da t\'itulo al paper.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Los tres experimentos}
+% ============================================================
+
+\begin{frame}{Panorama de los experimentos}
+  \small
+  \begin{tabular}{@{}p{0.16\linewidth} p{0.25\linewidth} p{0.20\linewidth} p{0.30\linewidth}@{}}
+    \toprule
+    \textbf{Pa\'is} & \textbf{Instituci\'on} & \textbf{Canal} & \textbf{Marketing / Contexto} \\
+    \midrule
+    Filipinas & 1st Valley Bank (for-profit MFI)     & SMS   & Door-to-door en Western Mindanao \\
+    Per\'u    & Caja de Ica (banco estatal regional) & Carta & TV y radio en la regi\'on Ica \\
+    Bolivia   & Ecofuturo (for-profit MFI)           & SMS   & TV y radio en mercados urbanos \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.4em}
+  Los tres experimentos aleatorizan a nivel individual entre recibir mensajes de recordatorio y no recibir, dentro de clientes con cuentas de ahorro con \emph{commitment} (meta y/o fecha declarada).
+\end{frame}
+
+\begin{frame}{Experimento peruano en detalle}
+  \begin{itemize}
+    \item Contexto: \textbf{Caja de Ica}, banco estatal en la regi\'on de Ica. Marketing v\'ia TV y radio, cobertura urbana y rural.
+    \item Producto: Plan Ahorro, cuenta con commitment (dep\'osito mensual m\'inimo y fecha objetivo entre 6 y 12 meses).
+    \item Aleatorizaci\'on: individual entre recibir recordatorio y no.
+    \item Canal: \textbf{carta} (no SMS), a diferencia de los otros dos sitios.
+    \item Contenido variado por diseño factorial: timing (regular vs.\ late), menci\'on de meta, menci\'on de incentivo financiero, frame gain/loss.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contenido de los mensajes aleatorizado}
+  Karlan et al.\ aleatorizaron m\'ultiples dimensiones dentro del brazo tratamiento:
+  \begin{itemize}
+    \item \textbf{Timing}: solo regular vs.\ regular + recordatorio tard\'io (si no depositaron a tiempo).
+    \item \textbf{Menci\'on de meta}: mensaje gen\'erico vs.\ menci\'on expl\'icita de meta declarada.
+    \item \textbf{Menci\'on de incentivo financiero}: menci\'on o no de tasa de inter\'es preferencial.
+    \item \textbf{Frame}: ganancia (``lograr\'as tu meta'') vs.\ p\'erdida (``no lograr\'as tu meta'').
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aleatorizaci\'on e implementaci\'on}
+  \begin{itemize}
+    \item Aleatorizaci\'on generada al ingresar clientes al programa.
+    \item Env\'io autom\'atico v\'ia proveedor SMS local.
+    \item Registro de entrega en la base de datos del banco.
+    \item Outcome medido a partir del saldo mensual reportado por el banco.
+    \item No hay contaminaci\'on entre brazos: cada cliente recibe (o no) sus propios mensajes.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Resultados}
+% ============================================================
+
+\begin{frame}{Estimador principal}
+  Karlan et al.\ reportan el efecto de recibir el SMS sobre alcanzar la meta al final del periodo:
+  \[
+    Y_i = \alpha + \tau T_i + \mathbf{X}_i^\top \boldsymbol{\beta} + \varepsilon_i
+  \]
+  \begin{itemize}
+    \item $Y_i$: indicador de que el cliente alcanz\'o la meta declarada.
+    \item $T_i$: recibi\'o el SMS mensual (1) o no (0).
+    \item $\mathbf{X}_i$: caracter\'isticas de linea de base (edad, ingreso, monto meta).
+  \end{itemize}
+  \vspace{0.2em}
+  Se reporta con errores robustos y con muestra pooled entre pa\'ises.
+\end{frame}
+
+\begin{frame}{Resultados centrales}
+  \begin{itemize}
+    \item El paper concluye (abstract) que \emph{los recordatorios aumentan el commitment attainment} en los tres sitios.
+    \item Las magnitudes point-estimate son similares entre pa\'ises pero las comparaciones cruzadas son \emph{estad\'isticamente imprecisas} (limitaci\'on que los autores reconocen).
+    \item El costo por mensaje es muy bajo (SMS o carta), lo que sugiere alta costo-efectividad.
+    \item El efecto es sobre outcomes administrativos observados en los bancos, no autoreportados.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contenido: qu\'e funciona (seg\'un el abstract)}
+  Al comparar contenidos:
+  \begin{itemize}
+    \item Los mensajes que mencionan \textbf{tanto la meta de ahorro como el incentivo financiero} son particularmente efectivos.
+    \item Variaciones de \emph{frame} (gain vs.\ loss) no producen diferencias significativas.
+    \item Recibir un recordatorio tard\'io adicional no muestra efecto aditivo claro.
+    \item Interpretaci\'on de los autores: la combinaci\'on meta + incentivo maximiza el efecto \emph{top of mind} al ofrecer m\'ultiples ``anzuelos'' cognitivos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Heterogeneidad y limitaciones de potencia}
+  \begin{itemize}
+    \item Los autores exploran heterogeneidad por caracter\'isticas de baseline y por diseño de recordatorio.
+    \item Las diferencias entre sitios en tamaño del efecto no son estad\'isticamente distinguibles.
+    \item El paper enfatiza que los resultados no descartan efectos id\'enticos entre pa\'ises: los point estimates son similares, aunque las muestras por sitio no bastan para tests cruzados finos.
+    \item Sugieren interpretar los resultados agregados con cautela y las comparaciones site-specific con m\'as cautela a\'un.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Mecanismo propuesto}
+  Los autores proponen un modelo simple de atenci\'on limitada:
+  \begin{itemize}
+    \item El cliente subahorra no porque no quiera, sino porque en el momento de decidir gasto vs.\ ahorro la meta no est\'a \emph{top of mind}.
+    \item Un recordatorio, aunque no aporte informaci\'on nueva, re-activa la meta en el momento oportuno.
+    \item El hecho de que combinar meta + incentivo maximice el efecto sugiere que \emph{varios elementos salientes} refuerzan la atenci\'on m\'as que uno solo.
+    \item Su marco te\'orico dialoga con Bordalo, Gennaioli \& Shleifer (2013) sobre salience y con Mullainathan \& Shafir (2013) sobre scarcity.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Interpretaci\'on y contribuci\'on}
+% ============================================================
+
+\begin{frame}{Contribuci\'on te\'orica}
+  \begin{itemize}
+    \item Documenta con rigor experimental el efecto de la atenci\'on limitada en decisiones financieras.
+    \item Muestra que el efecto es \emph{cognitivo}, no motivacional ni informacional.
+    \item Extiende el marco te\'orico de \emph{scarcity} y \emph{cognitive bandwidth} al campo de finanzas personales.
+    \item Es referencia obligada en cualquier discusi\'on sobre nudges financieros hoy.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contribuci\'on metodol\'ogica}
+  \begin{itemize}
+    \item Consolida el uso de SMS masivo como m\'etodo experimental en pa\'ises en desarrollo.
+    \item Combina replicaci\'on en tres pa\'ises: gana validez externa.
+    \item Aleatorizaci\'on de contenido dentro del brazo tratamiento permite estudiar mecanismos.
+    \item Modelo a seguir para proyectos aplicados en el Per\'u.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contribuci\'on aplicada}
+  \begin{itemize}
+    \item Costo por mensaje muy bajo (SMS o carta): la costo-efectividad esperada es alta si los efectos se sostienen.
+    \item El estudio ha sido citado en la literatura posterior sobre nudges financieros en microfinanzas.
+    \item Sirve como blueprint met\'odico para intervenciones en salud (adherencia), educaci\'on (asistencia) y participaci\'on c\'ivica.
+    \item Es una referencia habitual en discusiones sobre nudges en el sector financiero.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Cr\'iticas y limitaciones}
+% ============================================================
+
+\begin{frame}{Limitaciones metodol\'ogicas}
+  \begin{itemize}
+    \item Las muestras por sitio (aprox. 1,000 a 5,000 seg\'un pa\'is) limitan la potencia estad\'istica para comparaciones cross-site.
+    \item Los point estimates son similares entre pa\'ises pero las diferencias no son estad\'isticamente distinguibles.
+    \item Solo tres pa\'ises: la generalizaci\'on a otros contextos requiere replicaci\'on.
+    \item Los clientes ya opt-in al programa de ahorro; la selecci\'on limita la validez externa.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Limitaciones interpretativas}
+  \begin{itemize}
+    \item Los efectos son modestos en magnitud absoluta.
+    \item \textquestiondown El aumento en ahorro es genuino o desplaza otros gastos importantes?
+    \item El paper no mide efectos secundarios: si la gente ahorra m\'as, \textquestiondown reduce el gasto en salud, educaci\'on de hijos, u otras cosas importantes?
+    \item Los autores reconocen esto como una limitaci\'on abierta y sugieren estudios futuros que integren gasto de hogar.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Cr\'iticas contempor\'aneas}
+  \begin{itemize}
+    \item \textbf{Meta-evidencia}: DellaVigna y Linos (2022) sugieren que efectos de nudges tienden a ser m\'as chicos al escalar; Karlan et al.\ pueden ser en el extremo superior de la distribuci\'on.
+    \item \textbf{Fatiga}: si los recordatorios se hacen rutinarios, el efecto puede decaer con el tiempo.
+    \item \textbf{\'Etica}: los mensajes van a poblaci\'on vulnerable; la l\'inea entre nudge \'util y coerci\'on requiere vigilancia.
+    \item Aun as\'i, el paper sigue siendo un est\'andar dorado en su g\'enero.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Qu\'e nos llevamos}
+% ============================================================
+
+\begin{frame}{Qu\'e llevamos al resto del curso}
+  \begin{itemize}
+    \item Un \textbf{template de diseño}: aleatorizaci\'on individual + SMS mensual + medici\'on de outcome administrativo.
+    \item Un \textbf{marco te\'orico}: la atenci\'on limitada como mecanismo detr\'as de muchas fallas de decisi\'on.
+    \item Un \textbf{est\'andar de aleatorizaci\'on del contenido}: variar el mensaje dentro del brazo tratamiento para entender mecanismos.
+    \item Una \textbf{ambici\'on realista}: en experimentos de campo digital con nudges, efectos modestos pero costo-efectivos son un buen resultado.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Puntos de discusi\'on para la clase}
+  \begin{enumerate}
+    \item ?Los recordatorios son un efecto \emph{grande} o \emph{chico} para un banco? Compara con lo que un banco podr\'ia gastar en marketing tradicional.
+    \item El mensaje m\'as efectivo combina meta e incentivo. \textquestiondown Por qu\'e esta combinaci\'on funciona mejor que cada elemento por separado?
+    \item Si tuvieras que replicar este diseño en el Per\'u hoy, \textquestiondown qu\'e usar\'ias como canal: SMS, WhatsApp o email? \textquestiondown Por qu\'e?
+    \item \textquestiondown Existen consideraciones \'eticas particulares al enviar recordatorios financieros a poblaci\'on vulnerable?
+    \item Los nudges son controvertidos: algunos argumentan que corrigen fallas cognitivas; otros que manipulan. \textquestiondown Cu\'al es tu posici\'on?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Discusi\'on abierta.
+  \vfill
+  \small \color{muted} Pasamos a la sesi\'on pr\'actica: PD3, diseño de un A/B test.
+  \vfill
+\end{frame}
+
+\end{document}

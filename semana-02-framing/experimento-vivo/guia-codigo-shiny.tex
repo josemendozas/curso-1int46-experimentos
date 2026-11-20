@@ -1,0 +1,552 @@
+\documentclass[11pt,a4paper]{article}
+
+% =====================================================================
+% Guia pedagogica: como esta construido el codigo del experimento Shiny
+% Curso 1INT46 - Bloque 2 - PUCP 2026-2
+% =====================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=acento,
+  urlcolor=acento,
+  citecolor=acento,
+  pdftitle={Guia codigo Shiny experimento - Curso 1INT46},
+  pdfauthor={Jose Antonio Mendoza Sanchez}
+}
+
+\titleformat{\section}{\Large\bfseries\color{acento}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{acento}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{muted}}{\thesubsubsection}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Codigo del experimento Shiny}
+\fancyhead[R]{\small\color{muted}Curso 1INT46 PUCP}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\renewcommand{\headrule}{\color{muted}\hrulefill}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt,
+  xrightmargin=8pt,
+  aboveskip=8pt,
+  belowskip=8pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keywordstyle=\color{acento}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{destaque},
+  numbers=none,
+  extendedchars=true,
+  inputencoding=utf8,
+  language=R,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+    {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+\newtcolorbox{nota}{
+  colback=suave, colframe=acento, boxrule=0.5pt,
+  arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title=\textbf{\color{white}Nota}
+}
+
+\newtcolorbox{concepto}{
+  colback=codebg, colframe=muted, boxrule=0.5pt,
+  arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title=\textbf{\color{acento}Concepto}
+}
+
+\newtcolorbox{alerta}{
+  colback=codebg, colframe=destaque, boxrule=0.6pt,
+  arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title=\textbf{\color{destaque}Atención}
+}
+
+% =====================================================================
+\begin{document}
+% =====================================================================
+
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+
+{\color{muted}\Large Curso 1INT46 \, Facultad de Ciencias Sociales PUCP}\\[0.4cm]
+{\color{muted}\large Semestre 2026-2 \, Bloque 2}\\[3cm]
+
+{\color{acento}\Huge\bfseries Cómo está construido el código}\\[0.6cm]
+{\color{acento}\LARGE El experimento Shiny, línea por línea}\\[0.4cm]
+{\color{muted}\large Una lectura pedagógica de \texttt{app.R}}\\[3cm]
+
+\begin{tcolorbox}[colback=suave, colframe=acento, width=0.85\textwidth]
+\centering
+\textbf{¿Para qué sirve esta guía?}\\[0.2cm]
+\small Para entender cómo funciona el código del experimento, no solo cómo desplegarlo. Con esta lectura vas a poder adaptar la app a tu propio experimento en el Trabajo Grupal 1: cambiar el estímulo, agregar covariables, cambiar el diseño visual.
+\end{tcolorbox}
+
+\vfill
+{\color{muted}\small Jose Antonio Mendoza Sanchez \, PUCP 2026-2}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Anatomía de una app Shiny}
+
+Toda app Shiny tiene tres piezas mínimas:
+
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item Un objeto \texttt{ui} que describe qué ve el usuario (formularios, botones, texto).
+  \item Un objeto \texttt{server} que es una función con la lógica: qué pasa cuando el usuario aprieta un botón, escribe algo, o pasa el tiempo.
+  \item Una llamada final \texttt{shinyApp(ui, server)} que arranca la app conectando ambos.
+\end{enumerate}
+
+En \texttt{app.R} las tres piezas están al final del archivo. Todo lo demás son \emph{ingredientes} que preparamos antes: constantes de configuración, librerías, autenticación con Google.
+
+\begin{concepto}
+\textbf{Reactividad}. En Shiny, algunos objetos son \emph{reactivos}: cuando cambian, otras partes de la app se recalculan automáticamente. En nuestro código el objeto reactivo clave es \texttt{pagina()}, que dice en qué página está el respondiente. Cuando lo cambiamos, la UI se re-renderiza sola.
+\end{concepto}
+
+% =====================================================================
+\section{Bloque 1: Configuración editable (líneas 22-41)}
+
+Al inicio del script agrupamos todas las constantes que se pueden querer cambiar. Ponerlas en un solo bloque, con nombres en MAYÚSCULAS, es una convención para que quede claro qué es \emph{configurable} y qué es \emph{lógica}.
+
+\begin{lstlisting}
+SHEET_ID              <- "TU_SHEET_ID"
+SERVICE_ACCOUNT_JSON  <- "service-account.json"
+
+TITULO_ESTUDIO <- "Encuesta breve — Curso 1INT46 (PUCP)"
+
+VERSION_A_TEXTO <- "¿Qué tan de acuerdo estás con que el Estado peruano invierta más en programas de <b>asistencia social</b>?"
+VERSION_B_TEXTO <- "¿Qué tan de acuerdo estás con que el Estado peruano invierta más en programas para <b>familias en pobreza</b>?"
+
+VERSION_A_LABEL <- "asistencia social"
+VERSION_B_LABEL <- "familias en pobreza"
+
+CHECK_OPCIONES <- c(
+  "Asistencia social",
+  "Familias en pobreza",
+  "No recuerdo"
+)
+\end{lstlisting}
+
+\subsection{Por qué separamos texto y label}
+
+Fijate que hay dos variables por versión: una \texttt{TEXTO} y una \texttt{LABEL}.
+
+\begin{itemize}
+  \item \texttt{VERSION\_A\_TEXTO}: lo que \emph{ve} el respondiente. Puede ser una oración larga y hasta llevar HTML (\texttt{<b>}\dots\texttt{</b>}) para poner negrita en la palabra clave del framing.
+  \item \texttt{VERSION\_A\_LABEL}: lo que \emph{se guarda} en la columna \texttt{version} del Sheet. Corto, sin HTML, ideal para el análisis.
+\end{itemize}
+
+Separarlos evita que en el análisis tengas que lidiar con etiquetas de 3 líneas con tags HTML incrustados.
+
+\subsection{HTML dentro del texto}
+
+La palabra clave del framing (\emph{asistencia social} vs \emph{familias en pobreza}) va en \texttt{<b>}\dots\texttt{</b>} para que se muestre en negrita. Después, en la UI, tenemos que envolver el texto con la función \texttt{HTML()} para decirle a Shiny que interprete el HTML en lugar de mostrarlo literal (más sobre esto en la Sección 5).
+
+\begin{concepto}
+\textbf{Manipulation check bien diseñado}. Las opciones del check (\texttt{CHECK\_OPCIONES}) tienen que incluir la palabra clave que vio el respondiente. Aca hay 3: la palabra de A, la palabra de B y ``No recuerdo''. El script calcula automaticamente si la respuesta del check coincide con la version asignada.
+\end{concepto}
+
+\newpage
+
+% =====================================================================
+\section{Bloque 2: Librerías y autenticación (líneas 44-51)}
+
+\begin{lstlisting}
+library(shiny)
+library(googlesheets4)
+library(dplyr)
+library(tibble)
+
+gs4_auth(path = SERVICE_ACCOUNT_JSON)
+\end{lstlisting}
+
+\begin{itemize}
+  \item \texttt{shiny}: el framework de la app.
+  \item \texttt{googlesheets4}: paquete oficial para leer y escribir Google Sheets desde R.
+  \item \texttt{dplyr} y \texttt{tibble}: para construir la fila de datos que se envía al Sheet.
+\end{itemize}
+
+La línea \texttt{gs4\_auth(path = ...)} le dice a \texttt{googlesheets4}: ``para autenticarte, no me pidas el navegador; usá el JSON del service account que está en esta ruta''. Es una llamada que se ejecuta \emph{una sola vez} al iniciar la app en el servidor.
+
+\begin{concepto}
+\textbf{Service account}. Es una ``cuenta robot'' que representa a la app cuando accede a Google Sheets. El JSON contiene su clave privada. Se genera en Google Cloud Console y se comparte el correo del service account con el Sheet como Editor. Detalles en la guía de deploy.
+\end{concepto}
+
+% =====================================================================
+\section{Bloque 3: La UI (líneas 56-68)}
+
+\begin{lstlisting}
+ui <- fluidPage(
+  tags$head(tags$style(HTML("
+    body { max-width: 640px; margin: 0 auto; padding: 20px;
+           font-family: system-ui, sans-serif; }
+    .pregunta { font-size: 1.15em; margin: 1em 0; }
+    .escala label { display: block; margin: 0.3em 0; }
+    .footer { color: #5A6472; font-size: 0.85em; margin-top: 2em; }
+  "))),
+  h3(TITULO_ESTUDIO),
+  uiOutput("main"),
+  div(class = "footer",
+      "Curso 1INT46 · Facultad de Ciencias Sociales PUCP · semestre 2026-2")
+)
+\end{lstlisting}
+
+\subsection{\texttt{fluidPage}: contenedor base}
+
+Es el contenedor principal de una app Shiny simple. Hace que el layout se ajuste al ancho de la pantalla.
+
+\subsection{\texttt{tags\$head} + CSS: estilos visuales}
+
+Adentro del \texttt{tags\$head} inyectamos CSS crudo. Las cuatro reglas hacen:
+
+\begin{itemize}
+  \item \texttt{body}: limita el ancho a 640px, centra el contenido, usa la fuente del sistema. Se ve bien en móvil y en desktop.
+  \item \texttt{.pregunta}: tamaño más grande para la pregunta principal.
+  \item \texttt{.escala label}: cada opción de la escala Likert en su propia línea, con margen.
+  \item \texttt{.footer}: color gris y tipografía chica para el pie.
+\end{itemize}
+
+\begin{nota}
+No hace falta ser experto en CSS para adaptar esto. Cambiar colores es \texttt{color: \#XXXXXX}, cambiar tamaño es \texttt{font-size: 1.2em}. Podés copiar y modificar las reglas de arriba.
+\end{nota}
+
+\subsection{\texttt{uiOutput("main")}: contenedor dinámico}
+
+Este es el truco clave. En vez de definir todas las páginas en la UI, dejamos un \emph{hueco} llamado \texttt{"main"} que va a ser rellenado desde el server. Lo que se muestre en ese hueco depende de en qué página está el respondiente. Así podemos mostrar 3 páginas distintas (pregunta, check, gracias) con un solo contenedor.
+
+% =====================================================================
+\section{Bloque 4: Server, aleatorización y estado (líneas 70-80)}
+
+\begin{lstlisting}
+server <- function(input, output, session) {
+
+  tratamiento <- sample(c(0, 1), 1)
+  version_label <- if (tratamiento == 1) VERSION_B_LABEL else VERSION_A_LABEL
+  version_texto <- if (tratamiento == 1) VERSION_B_TEXTO else VERSION_A_TEXTO
+  session_id    <- paste0("s_", as.integer(Sys.time()), "_",
+                          sample.int(1e6, 1))
+
+  pagina <- reactiveVal("pregunta")
+\end{lstlisting}
+
+\subsection{La función \texttt{server}}
+
+Se ejecuta \textbf{una vez por cada respondiente que abre la app}. Cada apertura es una \emph{sesión} distinta, con sus propias variables. Por eso la aleatorización se hace acá adentro: cada nueva sesión saca una asignación fresca al azar.
+
+\subsection{Aleatorización 50/50}
+
+\texttt{sample(c(0, 1), 1)} devuelve 0 o 1 con probabilidad 0.5 cada uno. Guardamos ese número en \texttt{tratamiento}: es la variable clave del experimento. Después elegimos qué texto y qué label corresponden según el valor.
+
+\begin{concepto}
+\textbf{Aleatorización server-side}. Al hacer la aleatorización en el servidor y no en el navegador del respondiente, evitamos que el usuario pueda ver o manipular el sorteo. También queda un único registro por sesión: no puede recargar la página para caer en el otro brazo (la sesión persiste hasta que cierra la ventana).
+\end{concepto}
+
+\subsection{\texttt{session\_id}}
+
+Cada sesión genera un identificador único combinando el timestamp Unix con un número aleatorio de 6 dígitos. Sirve para dos cosas: (a) identificar respuestas potencialmente duplicadas en el análisis, (b) trazar qué fila corresponde a qué sesión si hay un error.
+
+\subsection{\texttt{reactiveVal}: memoria reactiva del estado}
+
+\texttt{pagina <- reactiveVal("pregunta")} crea una variable reactiva que arranca con el valor \texttt{"pregunta"}. Cuando la cambiamos con \texttt{pagina("check")}, cualquier parte de la app que dependa de \texttt{pagina()} se re-ejecuta automáticamente. Es el mecanismo de navegación entre las tres pantallas.
+
+\begin{alerta}
+Cuidado con la sintaxis: \texttt{pagina()} lee el valor (con paréntesis vacíos), \texttt{pagina("check")} lo escribe (con un argumento). Es un patrón raro al principio pero se hace natural con la práctica.
+\end{alerta}
+
+\newpage
+
+% =====================================================================
+\section{Bloque 5: Renderizado condicional de la UI (líneas 82-127)}
+
+\begin{lstlisting}
+output$main <- renderUI({
+
+  if (pagina() == "pregunta") {
+    tagList(
+      p(class = "pregunta", HTML(version_texto)),
+      div(class = "escala",
+        radioButtons("apoyo", label = NULL,
+          choiceNames = list(
+            "1 — Totalmente en desacuerdo", "2", "3",
+            "4 — Ni de acuerdo ni en desacuerdo", "5", "6",
+            "7 — Totalmente de acuerdo"
+          ),
+          choiceValues = 1:7,
+          selected = character(0)
+        )
+      ),
+      actionButton("go_check", "Continuar",
+                   class = "btn btn-primary")
+    )
+
+  } else if (pagina() == "check") {
+    tagList(
+      p(class = "pregunta",
+        "Última pregunta. En la pregunta anterior, ",
+        "¿sobre qué te consultamos?"),
+      div(class = "escala",
+        radioButtons("check", label = NULL,
+          choices = CHECK_OPCIONES,
+          selected = character(0)
+        )
+      ),
+      actionButton("submit", "Enviar respuestas",
+                   class = "btn btn-primary")
+    )
+
+  } else {   # pagina de gracias
+    tagList(
+      h4("¡Gracias por participar!"),
+      p("Tus respuestas quedaron registradas.")
+    )
+  }
+})
+\end{lstlisting}
+
+\subsection{\texttt{renderUI}: construye HTML dinámicamente}
+
+Esta función devuelve HTML que se pone dentro del \texttt{uiOutput("main")} de la UI. Como llama a \texttt{pagina()}, cada vez que \texttt{pagina} cambia, esta función se re-ejecuta y actualiza lo que ve el respondiente.
+
+\subsection{Las tres ramas}
+
+\begin{itemize}
+  \item Si \texttt{pagina() == "pregunta"}: muestra el estímulo (con HTML para la negrita), la escala Likert y el botón ``Continuar''.
+  \item Si \texttt{pagina() == "check"}: muestra la pregunta del manipulation check, las 3 opciones y el botón ``Enviar respuestas''.
+  \item Sino: página de gracias.
+\end{itemize}
+
+\subsection{Detalles de los inputs}
+
+\subsubsection*{\texttt{radioButtons} con \texttt{choiceNames} y \texttt{choiceValues}}
+
+En vez de usar \texttt{choices = c(...)} directo, separamos:
+
+\begin{itemize}
+  \item \texttt{choiceNames}: lo que ve el respondiente (etiquetas legibles).
+  \item \texttt{choiceValues}: lo que se guarda en \texttt{input\$apoyo} cuando responde (números limpios 1 a 7).
+\end{itemize}
+
+Es la misma idea que separar \texttt{TEXTO} y \texttt{LABEL} en la configuración: distinguir presentación de dato guardado.
+
+\subsubsection*{\texttt{selected = character(0)}}
+
+Arranca sin ninguna opción marcada. Fuerza al respondiente a elegir activamente, en vez de dejar la opción 1 preseleccionada por defecto.
+
+\subsubsection*{\texttt{HTML(version\_texto)}}
+
+Como \texttt{version\_texto} tiene \texttt{<b>}\dots\texttt{</b>}, hay que envolverlo con \texttt{HTML()} para que Shiny lo renderice en vez de mostrarlo literal. Sin \texttt{HTML()}, el respondiente vería \texttt{<b>asistencia social</b>} como texto plano.
+
+\subsubsection*{\texttt{actionButton}}
+
+Un botón que dispara un evento cuando se aprieta. El primer argumento (\texttt{"go\_check"} o \texttt{"submit"}) es el ID del botón, que después usamos en los observers para saber cuál se apretó.
+
+\newpage
+
+% =====================================================================
+\section{Bloque 6: Observers y navegación (líneas 129-133)}
+
+\begin{lstlisting}
+observeEvent(input$go_check, {
+  req(input$apoyo)
+  pagina("check")
+})
+\end{lstlisting}
+
+\subsection{\texttt{observeEvent}}
+
+Escucha un evento y ejecuta código cuando ocurre. Acá dice: ``cuando se apriete el botón \texttt{go\_check}, ejecutá el bloque de código''.
+
+\subsection{\texttt{req(input\$apoyo)}}
+
+Este es un filtro protector. Si \texttt{input\$apoyo} está vacío (el respondiente no eligió ninguna opción y aprieta ``Continuar''), \texttt{req()} corta la ejecución silenciosamente y el botón no hace nada. Sin esto, un respondiente podría saltar directo a la página del check sin haber contestado.
+
+\subsection{\texttt{pagina("check")}}
+
+Escribe el nuevo valor en la variable reactiva. Esto dispara el re-renderizado de \texttt{output\$main}, que ahora entra en la rama del check.
+
+\begin{concepto}
+\textbf{Patrón request-validate-transition}. Los tres pasos que hace este observer (esperar el evento, validar el input, cambiar el estado) son el patrón estándar para pasar de una página a la siguiente en apps Shiny multi-página.
+\end{concepto}
+
+% =====================================================================
+\section{Bloque 7: Envío al Sheet (líneas 136-164)}
+
+\begin{lstlisting}
+observeEvent(input$submit, {
+  req(input$check)
+
+  opcion_correcta <- if (tratamiento == 1) CHECK_OPCIONES[2] else CHECK_OPCIONES[1]
+  check_ok <- as.integer(input$check == opcion_correcta)
+
+  fila <- tibble(
+    timestamp   = as.character(Sys.time()),
+    session_id  = session_id,
+    tratamiento = tratamiento,
+    version     = version_label,
+    apoyo       = as.integer(input$apoyo),
+    check       = input$check,
+    check_ok    = check_ok
+  )
+
+  tryCatch(
+    sheet_append(SHEET_ID, fila),
+    error = function(e) {
+      message("Error al escribir al sheet: ", conditionMessage(e))
+    }
+  )
+
+  pagina("gracias")
+})
+\end{lstlisting}
+
+Este es el observer más denso. Hace cuatro cosas: valida, calcula el manipulation check, arma la fila y la escribe.
+
+\subsection{Cálculo del \texttt{check\_ok}}
+
+Si el respondiente vio la versión B (tratamiento == 1), la opción correcta del check es la segunda del vector \texttt{CHECK\_OPCIONES}. Si vio A, es la primera. \texttt{check\_ok} es 1 si su respuesta coincide con la que le tocó y 0 en caso contrario. Se calcula en el server (no se le muestra al respondiente) y viaja directo al Sheet.
+
+\subsection{Armar la fila}
+
+Con \texttt{tibble()} construimos una tabla de una sola fila con las 7 columnas exactamente en el orden que espera el Sheet. Los tipos son importantes: \texttt{as.integer()} para los numéricos, \texttt{as.character()} para las cadenas. Si mezclás tipos, \texttt{sheet\_append} puede fallar.
+
+\subsection{\texttt{sheet\_append} dentro de \texttt{tryCatch}}
+
+\texttt{sheet\_append(SHEET_ID, fila)} agrega la fila al final de la primera hoja del Sheet indicado. La envolvemos en \texttt{tryCatch} para que \textbf{si el envío falla} (por conexión perdida, permisos revocados, cuota API excedida), la app no se rompa. En lugar de eso registra el error en el log del servidor y sigue mostrando ``Gracias'' al respondiente. Es un principio general: nunca dejes que un error de red le explote la app al usuario final.
+
+\begin{alerta}
+En este diseño, si el envío falla el respondiente igual ve ``Gracias'' pero su respuesta \emph{no queda en el Sheet}. En un experimento real donde cada dato cuenta, quizás quieras cambiar el mensaje de la página de gracias para reflejar cuando hubo error, o guardar un backup local. Para el experimento en clase, el diseño simple alcanza.
+\end{alerta}
+
+\subsection{\texttt{pagina("gracias")}}
+
+Como en el observer anterior: cambia el estado, se re-renderiza la UI, ahora ve la página de gracias.
+
+\newpage
+
+% =====================================================================
+\section{Bloque 8: Arrancar la app (línea 167)}
+
+\begin{lstlisting}
+shinyApp(ui, server)
+\end{lstlisting}
+
+Última línea del archivo. Conecta la UI con el server y arranca la app. Cuando corrés \texttt{shiny::runApp("app.R")} localmente, o cuando shinyapps.io ejecuta el archivo en el servidor, es esta llamada la que hace todo funcionar.
+
+% =====================================================================
+\section{Cómo adaptar esta app para tu experimento}
+
+En la mayoría de los casos, para tu Trabajo Grupal 1 o cualquier experimento propio, \textbf{solo tenés que tocar el Bloque 1} (configuración editable). El resto del código sirve tal cual.
+
+\subsection{Cambiar el tema del experimento}
+
+\begin{enumerate}[leftmargin=*]
+  \item Cambiar \texttt{VERSION\_A\_TEXTO} y \texttt{VERSION\_B\_TEXTO} con tus dos versiones. Podés usar \texttt{<b>}\dots\texttt{</b>} para resaltar la palabra clave.
+  \item Cambiar \texttt{VERSION\_A\_LABEL} y \texttt{VERSION\_B\_LABEL} con etiquetas cortas para la base.
+  \item Cambiar \texttt{CHECK\_OPCIONES}: la primera opción tiene que ser la palabra clave de A, la segunda la de B, y una tercera ``No recuerdo'' como distractor.
+  \item Cambiar \texttt{TITULO\_ESTUDIO} si querés.
+\end{enumerate}
+
+Nada más. La aleatorización, el manipulation check y el envío al Sheet siguen funcionando.
+
+\subsection{Cambiar la escala de respuesta}
+
+Si en vez de Likert 1-7 querés una escala 1-5 o binaria, modificás la parte de \texttt{radioButtons} en el renderUI:
+
+\begin{lstlisting}
+radioButtons("apoyo", label = NULL,
+  choiceNames = list("Sí, definitivamente", "Quizás", "No, en absoluto"),
+  choiceValues = c(1, 0.5, 0),
+  selected = character(0)
+)
+\end{lstlisting}
+
+Recordá actualizar el análisis después: los valores 0.5 y demás no van a estar en escala Likert entera.
+
+\subsection{Agregar covariables (edad, género)}
+
+Vas a necesitar una \textbf{tercera página} entre la pregunta y el check. Se agrega una rama más al \texttt{renderUI}:
+
+\begin{lstlisting}
+} else if (pagina() == "covariables") {
+  tagList(
+    p(class = "pregunta", "Antes de terminar, dos datos rapidos:"),
+    numericInput("edad", "Edad:", value = NA, min = 18, max = 99),
+    radioButtons("genero", "Genero:",
+      choices = c("Mujer", "Hombre", "Otro"),
+      selected = character(0)),
+    actionButton("go_check", "Continuar", class = "btn btn-primary")
+  )
+}
+\end{lstlisting}
+
+Y ajustás el flujo: el botón de la primera página ahora va a \texttt{pagina("covariables")}, y el botón de covariables va a \texttt{pagina("check")}. También agregás columnas \texttt{edad} y \texttt{genero} en el \texttt{tibble} y en el Sheet.
+
+\subsection{Cambiar los colores}
+
+En el CSS del \texttt{tags\$head}, cambiar los códigos hex. Por ejemplo para hacer los botones azules:
+
+\begin{lstlisting}
+.btn-primary { background-color: #1E4266; border-color: #1E4266; }
+\end{lstlisting}
+
+\subsection{Aleatorizar entre 3 o más versiones}
+
+Cambiar \texttt{sample(c(0, 1), 1)} por \texttt{sample(c(0, 1, 2), 1)}, y agregar variables \texttt{VERSION\_C\_TEXTO}, \texttt{VERSION\_C\_LABEL}, con un \texttt{if} de tres ramas.
+
+% =====================================================================
+\section{Buenas prácticas al escribir tu propia app}
+
+\begin{enumerate}[leftmargin=*, itemsep=4pt]
+  \item \textbf{Todo lo configurable arriba, en MAYÚSCULAS}. Facilita la adaptación futura.
+  \item \textbf{Separar presentación de dato guardado}: usar \texttt{choiceNames} vs \texttt{choiceValues}, \texttt{TEXTO} vs \texttt{LABEL}.
+  \item \textbf{Aleatorizar server-side}, no en el navegador.
+  \item \textbf{Usar \texttt{req()} en cada observer} para validar que los inputs necesarios existen.
+  \item \textbf{Envolver la escritura al Sheet en \texttt{tryCatch}} para que un fallo de red no rompa la app.
+  \item \textbf{No guardar información identificable} en el Sheet (nombre, DNI, correo, teléfono) salvo que sea imprescindible y hayas obtenido consentimiento.
+  \item \textbf{Probar la app localmente antes de deployar}: en RStudio, botón Run App arriba a la derecha cuando el archivo \texttt{app.R} está abierto.
+\end{enumerate}
+
+\begin{nota}
+Para deployar a shinyapps.io y correr el análisis con los datos reales, ver la guía complementaria \texttt{guia-deploy-experimento.pdf} en esta misma carpeta.
+\end{nota}
+
+\end{document}

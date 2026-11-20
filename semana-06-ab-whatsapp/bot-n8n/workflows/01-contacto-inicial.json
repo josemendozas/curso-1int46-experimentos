@@ -1,0 +1,272 @@
+{
+  "name": "01 - Contacto inicial (template Meta abre ventana 24h)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f1a11111-1111-1111-1111-111111111111",
+      "name": "Trigger manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "participantes",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "brazo",
+              "condition": "is",
+              "keyValue": "NULL"
+            }
+          ]
+        }
+      },
+      "id": "f1a22222-2222-2222-2222-222222222222",
+      "name": "Get participantes pendientes",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        460,
+        400
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase curso"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepara el envio del template Meta a cada participante.\n// El template abre la ventana 24h; despues el bot puede mandar\n// mensajes libres (el experimento Karlan real va en el flujo 2).\n\nconst TEMPLATE_INICIAL_SID = 'HXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';\n\nfor (const item of $input.all()) {\n  const p = item.json;\n  item.json.to_whatsapp = `whatsapp:${p.telefono}`;\n  item.json.content_sid = TEMPLATE_INICIAL_SID;\n  item.json.content_variables = JSON.stringify({\n    '1': p.nombre || 'participante'\n  });\n}\n\nreturn $input.all();"
+      },
+      "id": "f1a33333-3333-3333-3333-333333333333",
+      "name": "Preparar template",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC_TU_ACCOUNT_SID_AQUI/Messages.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "twilioApi",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "From",
+              "value": "whatsapp:+51[TU_NUMERO_TWILIO]"
+            },
+            {
+              "name": "To",
+              "value": "={{ $json.to_whatsapp }}"
+            },
+            {
+              "name": "ContentSid",
+              "value": "={{ $json.content_sid }}"
+            },
+            {
+              "name": "ContentVariables",
+              "value": "={{ $json.content_variables }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f1a44444-4444-4444-4444-444444444444",
+      "name": "Twilio: mandar template",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        400
+      ],
+      "credentials": {
+        "twilioApi": {
+          "id": "REEMPLAZAR_TWILIO",
+          "name": "Twilio LVL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "mensajes",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $('Preparar template').item.json.cliente_id }}"
+            },
+            {
+              "fieldId": "direccion",
+              "fieldValue": "out"
+            },
+            {
+              "fieldId": "cuerpo",
+              "fieldValue": "=[TEMPLATE {{ $('Preparar template').item.json.content_sid }}] vars={{ $('Preparar template').item.json.content_variables }}"
+            },
+            {
+              "fieldId": "nodo",
+              "fieldValue": "template_inicial"
+            }
+          ]
+        }
+      },
+      "id": "f1a55555-5555-5555-5555-555555555555",
+      "name": "Log template enviado",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        300
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase curso"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "estado",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $('Preparar template').item.json.cliente_id }}"
+            },
+            {
+              "fieldId": "nodo",
+              "fieldValue": "esperando_apertura"
+            }
+          ]
+        }
+      },
+      "id": "f1a66666-6666-6666-6666-666666666666",
+      "name": "Estado esperando_apertura",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        500
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase curso"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "outcomes",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $('Preparar template').item.json.cliente_id }}"
+            }
+          ]
+        }
+      },
+      "id": "f1a77777-7777-7777-7777-777777777777",
+      "name": "Crear fila outcomes",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        620
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase curso"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Trigger manual": {
+      "main": [
+        [
+          {
+            "node": "Get participantes pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get participantes pendientes": {
+      "main": [
+        [
+          {
+            "node": "Preparar template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar template": {
+      "main": [
+        [
+          {
+            "node": "Twilio: mandar template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twilio: mandar template": {
+      "main": [
+        [
+          {
+            "node": "Log template enviado",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Estado esperando_apertura",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Crear fila outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "instanceId": "curso-1int46"
+  },
+  "tags": [
+    {
+      "name": "1INT46-semana6-karlan"
+    }
+  ]
+}

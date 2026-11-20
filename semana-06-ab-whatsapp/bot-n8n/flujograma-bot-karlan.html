@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Flujograma bot Karlan por WhatsApp · Curso 1INT46</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    margin: 0 auto;
+    padding: 32px 40px;
+    max-width: 1200px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 26px; margin-bottom: 4px; letter-spacing: 0.2px; }
+  .subtitle { color: #666; font-size: 13px; margin-bottom: 24px; }
+  h2 { font-size: 18px; margin-top: 36px; margin-bottom: 12px; letter-spacing: 0.4px; text-transform: uppercase; color: #1E4266; border-bottom: 1px solid #d1d5db; padding-bottom: 6px; }
+  h3 { font-size: 14px; margin-top: 22px; margin-bottom: 10px; color: #4a5568; text-transform: uppercase; letter-spacing: 0.4px; }
+  h4 { font-size: 13px; margin: 14px 0 6px 0; color: #1E4266; }
+  .lead { background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 16px 20px; font-size: 13px; margin-bottom: 20px; }
+  .lead strong { color: #1E4266; }
+  .mermaid { background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 24px; margin: 14px 0; display: flex; justify-content: center; overflow-x: auto; }
+  pre { background: #1e293b; color: #e2e8f0; border-radius: 6px; padding: 14px 18px; overflow-x: auto; font-size: 12px; font-family: "SF Mono", Monaco, monospace; line-height: 1.5; }
+  code { background: #edf2f7; padding: 1px 5px; border-radius: 3px; font-size: 12px; font-family: "SF Mono", Monaco, monospace; }
+  pre code { background: transparent; padding: 0; color: inherit; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .card { background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 14px 16px; font-size: 12.5px; }
+  .card h4 { margin: 0 0 6px 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #1E4266; }
+  .card .type { font-size: 10.5px; color: #6b7280; font-family: monospace; margin-bottom: 8px; display: block; }
+  .card .does { color: #1a1a1a; }
+  .card .touch { font-size: 11.5px; color: #6b7280; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e0e0e0; }
+  .card .touch strong { color: #4a5568; }
+  .note { font-size: 12px; color: #b45309; background: #fef3c7; border-left: 3px solid #b45309; padding: 10px 14px; border-radius: 3px; margin: 12px 0; }
+  .success { font-size: 12px; color: #166534; background: #dcfce7; border-left: 3px solid #16a34a; padding: 10px 14px; border-radius: 3px; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px; }
+  th { background: #edf2f7; text-align: left; padding: 10px 12px; border-bottom: 2px solid #cbd5e0; color: #1E4266; }
+  td { padding: 10px 12px; border-bottom: 1px solid #edf2f7; vertical-align: top; }
+  ul.compact { margin: 4px 0 4px 20px; padding: 0; font-size: 13px; }
+  ul.compact li { margin-bottom: 6px; }
+  .nav { background: #edf2f7; padding: 12px 16px; border-radius: 6px; font-size: 13px; margin-bottom: 20px; }
+  .nav a { color: #1E4266; text-decoration: none; margin-right: 10px; white-space: nowrap; }
+  .wf-badge { display: inline-block; background: #1E4266; color: white; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-right: 6px; font-family: monospace; }
+
+  /* Setup timeline vertical */
+  .setup-timeline { position: relative; padding: 8px 0 8px 0; margin: 20px 0; }
+  .setup-timeline::before {
+    content: ""; position: absolute; left: 30px; top: 20px; bottom: 20px;
+    width: 2px; background: #cbd5e0;
+  }
+  .setup-step {
+    position: relative; padding-left: 76px; margin-bottom: 18px;
+    min-height: 60px;
+  }
+  .setup-step .num {
+    position: absolute; left: 6px; top: 0;
+    width: 48px; height: 48px; border-radius: 50%;
+    background: #1E4266; color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 18px; font-family: "SF Mono", Monaco, monospace;
+    border: 3px solid white; box-shadow: 0 0 0 1px #cbd5e0;
+    z-index: 2;
+  }
+  .setup-step.critical .num { background: #d97706; }
+  .setup-step.done .num { background: #16a34a; }
+  .setup-step .head {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .setup-step .title { font-size: 15px; font-weight: 700; color: #1a1a1a; }
+  .setup-step .tag {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.6px;
+    padding: 2px 8px; border-radius: 4px; font-weight: 700;
+  }
+  .tag-install { background: #dbeafe; color: #1e3a8a; }
+  .tag-account { background: #f3e8ff; color: #6b21a8; }
+  .tag-config { background: #dcfce7; color: #14532d; }
+  .tag-extern { background: #fef3c7; color: #78350f; }
+  .setup-step .dur { font-size: 11.5px; color: #6b7280; font-weight: 500; }
+  .setup-step .body { font-size: 13.5px; color: #334155; line-height: 1.55; }
+  .setup-step .body ul { margin: 4px 0 6px 18px; padding: 0; }
+  .setup-step .body li { margin: 2px 0; }
+  .setup-step .cmd {
+    display: block; background: #f8fafc; border: 1px solid #e2e8f0;
+    border-left: 3px solid #1E4266; padding: 6px 10px; margin: 6px 0;
+    font-family: "SF Mono", Monaco, monospace; font-size: 12px;
+    color: #0f172a; border-radius: 3px; overflow-x: auto; white-space: nowrap;
+  }
+  .setup-step .warn {
+    font-size: 12px; color: #78350f; background: #fef3c7;
+    border-left: 2px solid #d97706; padding: 5px 10px; margin: 6px 0;
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Flujograma bot Karlan por WhatsApp</h1>
+<div class="subtitle">Curso 1INT46 · Bloque IV · Semana 6 · Replicacion de Karlan et al. (2016) via WhatsApp Business</div>
+
+<div class="lead">
+Sistema experimental A/B por WhatsApp que replica <strong>Karlan et al. (2016)</strong>. Los participantes se auto-inscriben via QR, el docente dispara el envio del template, el bot pregunta la meta de ahorro, aleatoriza a control o tratamiento, y dias despues pide el monto ahorrado. Todo el flujo esta implementado en <strong>4 workflows n8n + 4 tablas Supabase</strong>.
+<br><br>
+<strong>Este documento explica que hace el sistema y como se comporta.</strong> Para instalarlo y ponerlo en marcha paso a paso (Mac y Windows), ver <code>guia-tecnica-completa.html</code> (43 secciones).
+</div>
+
+<div class="nav">
+Secciones:
+<a href="#arquitectura">1. Arquitectura</a> ·
+<a href="#flujo">2. Flujo del piloto</a> ·
+<a href="#estados">3. Maquina de estados</a> ·
+<a href="#datos">4. Modelo de datos</a> ·
+<a href="#anatomia">5. Anatomia de los workflows</a> ·
+<a href="#criticos">6. Puntos criticos</a>
+</div>
+
+<h2 id="arquitectura">1. Arquitectura del sistema</h2>
+
+<p>Tres dominios: <strong>local</strong> (lo que corre en tu Mac), <strong>cloud</strong> (servicios contratados), y <strong>participante</strong> (celular del alumno).</p>
+
+<div class="mermaid">
+graph LR
+    subgraph "Local (Mac o PC)"
+        DOC[Docente<br/>ejecuta workflows]
+        N8N[n8n<br/>orquestador]
+        CF[cloudflared<br/>tunel publico]
+        R[R local<br/>analisis ITT]
+    end
+    subgraph "Cloud"
+        TW[Twilio<br/>BSP mensajeria]
+        META[Meta WhatsApp<br/>Cloud API]
+        SB[Supabase<br/>Postgres]
+    end
+    subgraph "Participante"
+        WA[WhatsApp<br/>en celular]
+    end
+
+    DOC -->|dispara| N8N
+    N8N <-->|lee/escribe| SB
+    N8N -->|POST API| TW
+    N8N <-->|webhook| CF
+    CF <-->|expone puerto 5678| N8N
+    TW <-->|Meta approval| META
+    META <-->|entrega mensajes| WA
+    TW -->|POST webhook| CF
+    R -->|REST API| SB
+</div>
+
+<h2 id="flujo">2. Flujo del piloto (secuencia temporal)</h2>
+
+<p>Cuatro fases: inscripcion (dispara alumno), envio de template (dispara docente), conversacion Karlan (dispara alumno respondiendo), y follow-up de outcome (dispara docente dias despues).</p>
+
+<div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant P as Participante
+    participant N as n8n
+    participant S as Supabase
+    participant T as Twilio
+
+    Note over P,T: FASE 0 — Inscripcion (Workflow 00)
+    P->>N: Escanea QR + llena form (nombre + telefono)
+    N->>S: INSERT participante (cliente_id A001, brazo NULL)
+    N->>S: INSERT estado pendiente_template
+    N-->>P: "Gracias, ya estas inscrito"
+
+    Note over P,T: FASE 1 — Envio template (Workflow 01, docente dispara)
+    N->>S: SELECT participantes con brazo NULL
+    N->>T: POST template Meta
+    T->>P: Entrega template WhatsApp
+    N->>S: UPDATE estado = esperando_apertura
+    N->>S: INSERT fila vacia en outcomes
+
+    Note over P,T: FASE 2 — Conversacion Karlan (Workflow 02, se auto-dispara)
+    P->>T: Responde "hola" (abre ventana 24h)
+    T->>N: POST webhook karlan-webhook
+    N->>S: Busca participante + estado
+    N-->>P: "Cuanto queres ahorrar? (numero)"
+    N->>S: UPDATE estado = esperando_meta
+    P->>T: "500"
+    T->>N: POST webhook
+    N->>S: UPDATE brazo = 0 o 1 (random), meta_ahorro = 500
+    N-->>P: mensaje control O tratamiento (segun brazo)
+    N->>S: UPDATE estado = completo
+
+    Note over P,T: FASE 3 — Follow-up outcome (Workflow 03, dias despues)
+    N->>T: POST mensaje "Cuanto ahorraste?"
+    T->>P: Entrega mensaje
+    P->>T: "620"
+    T->>N: POST webhook karlan-webhook
+    N->>S: UPDATE outcomes.monto_ahorrado = 620, deposito_real = 1
+</div>
+
+<h2 id="estados">3. Maquina de estados del bot</h2>
+
+<p>Cada participante tiene un solo estado (<code>nodo</code>) en la tabla <code>estado</code>. Los transitos los decide el nodo <strong>Decidir respuesta</strong> del Workflow 02 (state machine JS de 76 lineas).</p>
+
+<div class="mermaid">
+stateDiagram-v2
+    [*] --> pendiente_template : se inscribe via QR (WF 00)
+    pendiente_template --> esperando_apertura : docente dispara WF 01
+    esperando_apertura --> esperando_meta : participante escribe cualquier cosa
+    esperando_meta --> completo : declara meta numerica, se aleatoriza brazo
+    completo --> esperando_outcome : docente dispara WF 03 (dias despues)
+    esperando_outcome --> completo_final : declara monto ahorrado
+    completo_final --> [*]
+</div>
+
+<div class="note">
+<strong>Ojo</strong>: el nombre <code>completo</code> es el estado post-onboarding (meta declarada, brazo asignado, esperando N dias antes del follow-up). No significa "fin del estudio".
+</div>
+
+<h2 id="datos">4. Modelo de datos (4 tablas + vista)</h2>
+
+<div class="mermaid">
+erDiagram
+    participantes {
+        TEXT cliente_id PK
+        TEXT telefono UK
+        TEXT nombre
+        INTEGER meta_ahorro
+        TEXT ciudad
+        TEXT experiencia_bancaria
+        INTEGER brazo "0=control, 1=tratamiento"
+        TIMESTAMPTZ fecha_inicio
+    }
+    estado {
+        TEXT cliente_id PK,FK
+        TEXT nodo "state machine"
+        TIMESTAMPTZ fecha_ultimo
+    }
+    outcomes {
+        TEXT cliente_id PK,FK
+        INTEGER deposito_real "1 si monto >= meta"
+        INTEGER monto_ahorrado "soles auto-reportado"
+        INTEGER completo
+        TIMESTAMPTZ fecha_cierre
+    }
+    mensajes {
+        BIGSERIAL id PK
+        TEXT cliente_id FK
+        TEXT direccion "in o out"
+        TEXT cuerpo
+        TEXT twilio_sid
+        TEXT nodo "estado al momento"
+        TIMESTAMPTZ timestamp
+    }
+
+    participantes ||--o| estado : "1:1"
+    participantes ||--o| outcomes : "1:1"
+    participantes ||--o{ mensajes : "1:N"
+</div>
+
+<p style="font-size: 13px; color: #6b7280; margin-top: 12px;">
+La vista <code>vista_analisis</code> hace <code>LEFT JOIN</code> de las 4 tablas por <code>cliente_id</code>. Es lo que lee R para el analisis.
+</p>
+
+<h2 id="anatomia">5. Anatomia de los workflows</h2>
+
+<p>El sistema tiene <strong>4 workflows n8n</strong>, con un total de <strong>34 nodos</strong>. Cada workflow se muestra abajo con su grafo Mermaid y una card por nodo explicando <em>que hace, cuando se dispara, y que tabla toca</em>.</p>
+
+<h3><span class="wf-badge">WF 00</span>Inscripcion via QR — 5 nodos</h3>
+
+<p>Se activa automaticamente cuando un alumno escanea el QR y envia el form. Registra al participante y lo deja en estado <code>pendiente_template</code>.</p>
+
+<div class="mermaid">
+graph LR
+    A[Form: inscripcion] --> B[Get participantes existentes]
+    B --> C[Generar cliente_id]
+    C --> D[Insert participante]
+    D --> E[Insert estado pendiente]
+
+    style A fill:#dbeafe
+    style E fill:#dcfce7
+</div>
+
+<div class="row-3">
+  <div class="card">
+    <h4>1. Form: inscripcion</h4>
+    <span class="type">formTrigger · path=inscripcion-1int46</span>
+    <div class="does">Expone un formulario HTML publico con dos campos (Nombre, Telefono). Cuando alguien submite, arranca el flujo.</div>
+    <div class="touch"><strong>Trigger:</strong> alumno escanea QR y envia</div>
+  </div>
+  <div class="card">
+    <h4>2. Get participantes existentes</h4>
+    <span class="type">supabase · SELECT participantes</span>
+    <div class="does">Trae toda la tabla participantes para saber cual es el ultimo <code>A###</code> asignado.</div>
+    <div class="touch"><strong>Tabla:</strong> participantes (read)</div>
+  </div>
+  <div class="card">
+    <h4>3. Generar cliente_id</h4>
+    <span class="type">code · 39 lineas JS</span>
+    <div class="does">Calcula el proximo id (A001, A002...). Normaliza el telefono (agrega +51 si falta).</div>
+    <div class="touch"><strong>Salida:</strong> {cliente_id, telefono, nombre}</div>
+  </div>
+  <div class="card">
+    <h4>4. Insert participante</h4>
+    <span class="type">supabase · INSERT participantes</span>
+    <div class="does">Crea la fila del alumno. <code>brazo</code> queda NULL (se asigna despues, cuando declare meta).</div>
+    <div class="touch"><strong>Tabla:</strong> participantes (write)</div>
+  </div>
+  <div class="card">
+    <h4>5. Insert estado pendiente</h4>
+    <span class="type">supabase · INSERT estado</span>
+    <div class="does">Marca al alumno como <code>pendiente_template</code> — listo para que docente dispare WF 01.</div>
+    <div class="touch"><strong>Tabla:</strong> estado (write)</div>
+  </div>
+</div>
+
+<h3><span class="wf-badge">WF 01</span>Contacto inicial — 7 nodos</h3>
+
+<p>Docente lo dispara <strong>manualmente</strong> desde n8n. Manda el template Meta a todos los que tienen <code>brazo IS NULL</code>, para abrir la ventana de 24h.</p>
+
+<div class="mermaid">
+graph LR
+    A[Trigger manual] --> B[Get participantes brazo NULL]
+    B --> C[Preparar template]
+    C --> D[Twilio: mandar template]
+    D --> E[Log mensaje]
+    D --> F[Estado esperando_apertura]
+    D --> G[Crear fila outcomes]
+
+    style A fill:#fef3c7
+    style D fill:#dbeafe
+</div>
+
+<div class="row-3">
+  <div class="card">
+    <h4>1. Trigger manual</h4>
+    <span class="type">manualTrigger</span>
+    <div class="does">Docente aprieta "Execute Workflow" en la UI de n8n.</div>
+    <div class="touch"><strong>Trigger:</strong> click manual</div>
+  </div>
+  <div class="card">
+    <h4>2. Get participantes brazo NULL</h4>
+    <span class="type">supabase · SELECT participantes</span>
+    <div class="does">Filtro: <code>brazo IS NULL</code> — solo los recien inscritos, sin template enviado.</div>
+    <div class="touch"><strong>Tabla:</strong> participantes (read)</div>
+  </div>
+  <div class="card">
+    <h4>3. Preparar template</h4>
+    <span class="type">code · 16 lineas JS</span>
+    <div class="does">Arma el payload de Twilio: <code>To=whatsapp:+51...</code>, <code>ContentSid=HXxxxx...</code>.</div>
+    <div class="touch"><strong>Salida:</strong> 1 payload por participante</div>
+  </div>
+  <div class="card">
+    <h4>4. Twilio: mandar template</h4>
+    <span class="type">httpRequest · POST Twilio API</span>
+    <div class="does">Envia el template Meta a WhatsApp. Este es el paso que abre la ventana de 24h.</div>
+    <div class="touch"><strong>Servicio:</strong> Twilio Messages API</div>
+  </div>
+  <div class="card">
+    <h4>5. Log mensaje</h4>
+    <span class="type">supabase · INSERT mensajes</span>
+    <div class="does">Registra el envio con direccion <code>out</code> y el <code>twilio_sid</code>.</div>
+    <div class="touch"><strong>Tabla:</strong> mensajes (write)</div>
+  </div>
+  <div class="card">
+    <h4>6. Estado esperando_apertura</h4>
+    <span class="type">supabase · INSERT estado (upsert)</span>
+    <div class="does">Cambia el estado de <code>pendiente_template</code> a <code>esperando_apertura</code>.</div>
+    <div class="touch"><strong>Tabla:</strong> estado (write)</div>
+  </div>
+  <div class="card">
+    <h4>7. Crear fila outcomes</h4>
+    <span class="type">supabase · INSERT outcomes</span>
+    <div class="does">Deja la fila vacia lista, para que WF 02 y WF 03 la puedan UPDATE despues.</div>
+    <div class="touch"><strong>Tabla:</strong> outcomes (write)</div>
+  </div>
+</div>
+
+<h3><span class="wf-badge">WF 02</span>Experimento Karlan — 16 nodos (state machine)</h3>
+
+<p>Es el corazon. Se activa <strong>cada vez</strong> que el participante manda un mensaje. Twilio hace POST a <code>/webhook/karlan-webhook</code>, n8n identifica en que estado esta el participante, decide la respuesta, actualiza estado, y responde con TwiML.</p>
+
+<div class="mermaid">
+graph TB
+    A[Webhook Twilio] --> B[Parsear payload]
+    B --> C[Buscar participante]
+    C --> D{Es participante?}
+    D -- No --> E[Ignorar TwiML vacio]
+    D -- Si --> F[Get estado]
+    F --> G[Combinar contexto]
+    G --> H[Log mensaje IN]
+    H --> I[Decidir respuesta]
+    I --> J{Asignacion de brazo?}
+    I --> K{Tiene outcome?}
+    I --> L[Actualizar estado]
+    I --> M[Log mensaje OUT]
+    I --> N[TwiML respuesta]
+    J -- Si --> O[Guardar brazo + meta]
+    K -- Si --> P[Guardar outcome]
+
+    style A fill:#dbeafe
+    style I fill:#fef3c7
+    style N fill:#dcfce7
+</div>
+
+<div class="row-3">
+  <div class="card">
+    <h4>1. Webhook Twilio</h4>
+    <span class="type">webhook · POST /karlan-webhook</span>
+    <div class="does">Punto de entrada. Twilio hace POST cada vez que el participante manda un mensaje.</div>
+    <div class="touch"><strong>Trigger:</strong> mensaje WhatsApp</div>
+  </div>
+  <div class="card">
+    <h4>2. Parsear payload</h4>
+    <span class="type">code · 8 lineas JS</span>
+    <div class="does">Extrae <code>Body</code> (texto) y <code>From</code> (telefono) del form-encoded de Twilio.</div>
+    <div class="touch"><strong>Salida:</strong> {telefono, cuerpo}</div>
+  </div>
+  <div class="card">
+    <h4>3. Buscar participante</h4>
+    <span class="type">supabase · SELECT participantes</span>
+    <div class="does">Busca por <code>telefono = From</code>.</div>
+    <div class="touch"><strong>Tabla:</strong> participantes (read)</div>
+  </div>
+  <div class="card">
+    <h4>4. Es participante?</h4>
+    <span class="type">if</span>
+    <div class="does">Si no lo encuentra en la BD, cae a "Ignorar". Si si, sigue el flujo.</div>
+    <div class="touch"><strong>Guard:</strong> filtra spam / numeros ajenos</div>
+  </div>
+  <div class="card">
+    <h4>5. Ignorar (no participante)</h4>
+    <span class="type">respondToWebhook · TwiML vacio</span>
+    <div class="does">Responde <code>&lt;Response/&gt;</code> vacio a Twilio para que no reintente.</div>
+    <div class="touch"><strong>Salida:</strong> XML vacio</div>
+  </div>
+  <div class="card">
+    <h4>6. Get estado</h4>
+    <span class="type">supabase · SELECT estado</span>
+    <div class="does">Lee el <code>nodo</code> actual del participante (esperando_meta, completo, etc).</div>
+    <div class="touch"><strong>Tabla:</strong> estado (read)</div>
+  </div>
+  <div class="card">
+    <h4>7. Combinar contexto</h4>
+    <span class="type">code · 16 lineas JS</span>
+    <div class="does">Junta {participante, estado, mensaje entrante} en un solo objeto para el state machine.</div>
+    <div class="touch"><strong>Salida:</strong> contexto unificado</div>
+  </div>
+  <div class="card">
+    <h4>8. Log mensaje IN</h4>
+    <span class="type">supabase · INSERT mensajes</span>
+    <div class="does">Registra el mensaje entrante con direccion <code>in</code> y el nodo del estado actual.</div>
+    <div class="touch"><strong>Tabla:</strong> mensajes (write)</div>
+  </div>
+  <div class="card">
+    <h4>9. Decidir respuesta</h4>
+    <span class="type">code · 76 lineas JS (state machine)</span>
+    <div class="does">El cerebro. Segun <code>nodo</code>, elige el mensaje de respuesta, si asigna brazo, si guarda outcome, y el proximo estado.</div>
+    <div class="touch"><strong>Salida:</strong> {respuesta, nuevo_nodo, brazo, meta, outcome}</div>
+  </div>
+  <div class="card">
+    <h4>10. Es asignacion de brazo?</h4>
+    <span class="type">if</span>
+    <div class="does">Si el nodo anterior era <code>esperando_meta</code>, hay que guardar brazo + meta.</div>
+    <div class="touch"><strong>Guard:</strong> solo cuando aleatoriza</div>
+  </div>
+  <div class="card">
+    <h4>11. Guardar brazo + meta</h4>
+    <span class="type">supabase · UPDATE participantes</span>
+    <div class="does">Escribe <code>brazo</code> (0 o 1) y <code>meta_ahorro</code>. Es el momento en que ocurre la aleatorizacion.</div>
+    <div class="touch"><strong>Tabla:</strong> participantes (write)</div>
+  </div>
+  <div class="card">
+    <h4>12. Tiene outcome?</h4>
+    <span class="type">if</span>
+    <div class="does">Si el nodo anterior era <code>esperando_outcome</code>, hay que guardar el monto.</div>
+    <div class="touch"><strong>Guard:</strong> solo en fase follow-up</div>
+  </div>
+  <div class="card">
+    <h4>13. Guardar outcome</h4>
+    <span class="type">supabase · UPDATE outcomes</span>
+    <div class="does">Escribe <code>monto_ahorrado</code> y calcula <code>deposito_real = 1</code> si monto &ge; meta.</div>
+    <div class="touch"><strong>Tabla:</strong> outcomes (write)</div>
+  </div>
+  <div class="card">
+    <h4>14. Actualizar estado</h4>
+    <span class="type">supabase · UPDATE estado</span>
+    <div class="does">Cambia el <code>nodo</code> al proximo estado del state machine.</div>
+    <div class="touch"><strong>Tabla:</strong> estado (write)</div>
+  </div>
+  <div class="card">
+    <h4>15. Log mensaje OUT</h4>
+    <span class="type">supabase · INSERT mensajes</span>
+    <div class="does">Registra el mensaje que se le va a mandar de vuelta al participante.</div>
+    <div class="touch"><strong>Tabla:</strong> mensajes (write)</div>
+  </div>
+  <div class="card">
+    <h4>16. TwiML respuesta</h4>
+    <span class="type">respondToWebhook · TwiML XML</span>
+    <div class="does">Responde con XML <code>&lt;Response&gt;&lt;Message&gt;...&lt;/Message&gt;&lt;/Response&gt;</code>. Twilio lo convierte en mensaje WhatsApp.</div>
+    <div class="touch"><strong>Salida:</strong> XML al participante</div>
+  </div>
+</div>
+
+<h3><span class="wf-badge">WF 03</span>Follow-up outcome — 6 nodos</h3>
+
+<p>Docente lo dispara <strong>manualmente</strong> N dias despues del envio inicial. Le pregunta al participante cuanto ahorro. La respuesta la captura el <strong>WF 02</strong> (mismo webhook).</p>
+
+<div class="mermaid">
+graph LR
+    A[Trigger manual] --> B[Get onboarding OK]
+    B --> C[Preparar follow-up]
+    C --> D[Twilio: mandar follow-up]
+    D --> E[Log follow-up]
+    D --> F[Estado esperando_outcome]
+
+    style A fill:#fef3c7
+    style D fill:#dbeafe
+</div>
+
+<div class="row-3">
+  <div class="card">
+    <h4>1. Trigger manual</h4>
+    <span class="type">manualTrigger</span>
+    <div class="does">Docente decide cuando disparar el follow-up (semanas despues, segun protocolo).</div>
+    <div class="touch"><strong>Trigger:</strong> click manual</div>
+  </div>
+  <div class="card">
+    <h4>2. Get onboarding OK</h4>
+    <span class="type">supabase · SELECT vista_analisis</span>
+    <div class="does">Filtro: participantes que ya declararon meta y brazo (nodo = <code>completo</code>).</div>
+    <div class="touch"><strong>Vista:</strong> vista_analisis (read)</div>
+  </div>
+  <div class="card">
+    <h4>3. Preparar follow-up</h4>
+    <span class="type">code · 12 lineas JS</span>
+    <div class="does">Arma mensaje: "Hola X, hace N dias te propusiste ahorrar S/. Y. Cuanto lograste? Responde solo el numero".</div>
+    <div class="touch"><strong>Salida:</strong> 1 payload por participante</div>
+  </div>
+  <div class="card">
+    <h4>4. Twilio: mandar follow-up</h4>
+    <span class="type">httpRequest · POST Twilio API</span>
+    <div class="does">Envia el mensaje. Si aun esta dentro de la ventana 24h, va como mensaje libre; si no, requiere template.</div>
+    <div class="touch"><strong>Servicio:</strong> Twilio Messages API</div>
+  </div>
+  <div class="card">
+    <h4>5. Log follow-up</h4>
+    <span class="type">supabase · INSERT mensajes</span>
+    <div class="does">Registra el envio.</div>
+    <div class="touch"><strong>Tabla:</strong> mensajes (write)</div>
+  </div>
+  <div class="card">
+    <h4>6. Estado esperando_outcome</h4>
+    <span class="type">supabase · UPDATE estado</span>
+    <div class="does">Cambia <code>nodo</code> a <code>esperando_outcome</code>, para que WF 02 sepa que la proxima respuesta es el monto.</div>
+    <div class="touch"><strong>Tabla:</strong> estado (write)</div>
+  </div>
+</div>
+
+<h2 id="criticos">6. Puntos criticos y advertencias</h2>
+
+<ul class="compact">
+  <li><strong>Node.js version:</strong> exigir v24 o superior. La LTS actual (v22) no cumple.</li>
+  <li><strong>Approval de Meta:</strong> el template puede tardar 1-3 dias. Empezar temprano.</li>
+  <li><strong>URL de cloudflared cambia cada arranque:</strong> hay que actualizar el webhook del sender en Twilio (via API o UI) y regenerar el QR del WF 00.</li>
+  <li><strong>Terminales n8n y cloudflared:</strong> no cerrarlas mientras el sistema esta en uso.</li>
+  <li><strong>Secret keys:</strong> nunca subir a GitHub. Guardar en <code>~/.n8n/</code> con <code>chmod 600</code> (Mac) o en carpeta local fuera de repos (Windows).</li>
+  <li><strong>Meta ventana 24h:</strong> los mensajes libres del bot solo funcionan dentro de la ventana desde el ultimo mensaje del participante. Fuera de la ventana solo se puede enviar template pagado.</li>
+  <li><strong>Aleatorizacion:</strong> se hace en el nodo <em>Decidir respuesta</em> con <code>Math.random()</code>. Es seudoaleatoria; para curso alcanza.</li>
+  <li><strong>Form Trigger no acepta Respond to Webhook:</strong> usar <code>responseMode: onReceived</code> con <code>formSubmittedText</code> inline.</li>
+</ul>
+
+<div class="subtitle" style="margin-top: 40px; text-align: center;">
+Workflows JSON en <code>workflows/</code> · Schema Supabase en <code>supabase-reset.sql</code> · Analisis R en <code>analizar.R</code> · QR de inscripcion en <code>qr-inscripcion.png</code>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    themeVariables: {
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      fontSize: '14px',
+      primaryColor: '#dbeafe',
+      primaryTextColor: '#1a1a1a',
+      lineColor: '#4a5568',
+      secondaryColor: '#dcfce7',
+      tertiaryColor: '#f3e8ff'
+    },
+    flowchart: { htmlLabels: true, curve: 'basis' },
+    sequence: { actorMargin: 60, showSequenceNumbers: false }
+  });
+</script>
+
+</body>
+</html>

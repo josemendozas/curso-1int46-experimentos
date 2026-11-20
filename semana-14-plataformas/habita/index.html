@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habita · Departamentos en alquiler en Lima</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  Experimento vivo sem 14 (1INT46, FCCSS PUCP, 2026-2). Cinco diseños en una sola visita:
+  1. Interleaving: la lista de 8 avisos mezcla (team draft) el ranking A "más barato
+     primero" y el ranking B "recomendado" (utilidad con los beta del conjoint).
+  2. Puerta pintada: el botón "Tour 360°" no existe; se registra el clic.
+  3. Switchback: el reloj se parte en franjas de 30 segundos; en las franjas tratadas
+     TODOS ven avisos de "alta demanda". Se mide el tiempo para decidir.
+  4. Degradación: a cada persona se le sortea un retraso de carga (0, 1 o 2.5 segundos).
+     Se mide qué tan fácil le pareció la página (1 a 5).
+  6. Holdout: 20% de las personas nunca ve el aviso de demanda. Comparando búsqueda por
+     búsqueda se ve si el efecto del aviso se gasta (efecto novedad).
+  5. Bandit: al final se ofrece activar alertas (otra puerta pintada) con 4 textos.
+     El texto se elige con Thompson sampling usando las respuestas que ya llegaron.
+  Guarda una fila por aviso mostrado en la pestaña plataformas_s14 (vía Apps Script).
+-->
+<style>
+  :root {
+    --tinta: #0F172A; --texto: #334155; --gris: #64748B; --linea: #E2E8F0; --fondo: #F8FAFC;
+    --marca: #FF5A36; --marca2: #FF8A3D; --marca-osc: #E2431F; --azul: #0B1F3A; --verde: #10B981;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: "Plus Jakarta Sans", -apple-system, Segoe UI, sans-serif; color: var(--tinta);
+         background: var(--fondo); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; cursor: pointer; }
+  .oculto { display: none !important; }
+
+  /* Barra superior */
+  .nav { background: rgba(255,255,255,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linea);
+         position: sticky; top: 0; z-index: 20; }
+  .nav-in { max-width: 1120px; margin: auto; padding: 12px 16px; display: flex; align-items: center; gap: 28px; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.4rem; letter-spacing: -0.03em; }
+  .logo b { background: linear-gradient(90deg, var(--marca), var(--marca2)); -webkit-background-clip: text; color: transparent; }
+  .nav-der { margin-left: auto; display: flex; gap: 4px; }
+  .nav-der button { background: none; border: none; border-radius: 10px; padding: 8px 12px; color: var(--texto); font-weight: 600;
+                    font-size: .9rem; display: flex; align-items: center; gap: 6px; }
+  .nav-der button:hover { background: #F1F5F9; }
+  .cuenta { background: var(--marca); color: #fff; border-radius: 999px; font-size: .72rem; padding: 1px 7px; }
+  @media (max-width: 560px) { .nav-der button { padding: 8px 8px; font-size: .84rem; } #nav-como { display: none; } }
+  .lista-favs { text-align: left; margin: 0 0 18px; padding: 0; list-style: none; }
+  .lista-favs li { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; color: var(--texto); }
+  .lista-favs b { color: var(--tinta); }
+  .progreso { height: 3px; background: linear-gradient(90deg, var(--marca), var(--marca2)); width: 0; transition: width .4s; }
+
+  /* Portada */
+  .hero { position: relative; overflow: hidden; color: #fff; padding: 64px 16px 120px;
+          background: radial-gradient(1200px 500px at 85% -10%, #FF8A3D55, transparent 60%),
+                      linear-gradient(160deg, #0B1F3A 0%, #12325C 55%, #1D4E89 100%); }
+  .hero-in { max-width: 1120px; margin: auto; position: relative; z-index: 2; }
+  .pastilla { display: inline-flex; gap: 8px; align-items: center; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+              border-radius: 999px; padding: 6px 12px; font-size: 0.82rem; margin-bottom: 18px; }
+  .pastilla i { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); display: inline-block; }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; margin: 0 0 14px; letter-spacing: -0.035em; max-width: 680px; }
+  .hero h1 em { font-style: normal; white-space: nowrap; background: linear-gradient(90deg, #FFB088, var(--marca2)); -webkit-background-clip: text; color: transparent; }
+  .hero p { margin: 0 0 26px; color: #CBD5E1; font-size: 1.05rem; max-width: 560px; }
+  .buscador { background: #fff; border-radius: 16px; padding: 8px; display: flex; gap: 4px; flex-wrap: wrap; max-width: 760px;
+              box-shadow: 0 20px 50px rgba(2,8,23,.35); color: var(--tinta); }
+  .buscador div { flex: 1 1 150px; padding: 10px 14px; border-radius: 10px; }
+  .buscador small { display: block; color: var(--gris); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .skyline { position: absolute; right: -40px; bottom: 0; width: 620px; max-width: 70%; opacity: .55; z-index: 1; }
+  @media (max-width: 720px) { .skyline { opacity: .25; } .buscador div { flex-basis: 100%; } }
+  .btn-marca { background: linear-gradient(90deg, var(--marca), var(--marca2)); color: #fff; border: none; border-radius: 12px;
+               padding: 13px 22px; font-weight: 700; box-shadow: 0 8px 20px rgba(255,90,54,.3); transition: transform .1s, box-shadow .2s; }
+  .btn-marca:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(255,90,54,.38); }
+  .btn-marca:active { transform: translateY(0); }
+  .tarjeta-curso { position: relative; z-index: 3; max-width: 760px; margin: -76px auto 56px; background: #fff; border-radius: 18px;
+                   box-shadow: 0 20px 50px rgba(15,23,42,.10); padding: 26px 28px; border: 1px solid var(--linea); }
+  .tarjeta-curso h2 { margin: 0 0 10px; font-size: 1.2rem; letter-spacing: -0.01em; }
+  .tarjeta-curso p { color: var(--texto); line-height: 1.6; margin: 0 0 12px; }
+  .tarjeta-curso .pie { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 6px; color: var(--gris); font-size: .88rem; }
+  @media (max-width: 720px) { .tarjeta-curso { margin: -76px 12px 40px; padding: 22px; } }
+
+  /* Resultados */
+  .cont { max-width: 1120px; margin: auto; padding: 22px 16px 48px; }
+  .migas { color: var(--gris); font-size: 0.84rem; margin-bottom: 6px; }
+  .cabecera { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cabecera h1 { font-size: 1.55rem; margin: 0; letter-spacing: -0.025em; }
+  .paso { margin-left: auto; display: flex; gap: 6px; align-items: center; color: var(--gris); font-size: .85rem; font-weight: 600; }
+  .paso i { width: 22px; height: 6px; border-radius: 3px; background: var(--linea); display: inline-block; }
+  .paso i.on { background: linear-gradient(90deg, var(--marca), var(--marca2)); }
+  .filtros-txt { color: var(--gris); font-size: .88rem; margin: 0 0 18px; }
+  .grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 760px) { .grilla { grid-template-columns: minmax(0, 1fr); } }
+
+  .tarjeta { background: #fff; border: 1px solid var(--linea); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+             transition: transform .15s, box-shadow .2s; animation: entra .35s ease both; }
+  .tarjeta:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(15,23,42,.10); }
+  @keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .foto { position: relative; aspect-ratio: 16 / 9; }
+  .foto svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .corazon { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; border-radius: 50%; border: none;
+             background: rgba(255,255,255,.92); display: grid; place-items: center; }
+  .corazon.on svg path { fill: var(--marca); stroke: var(--marca); }
+  .demanda { position: absolute; left: 12px; top: 12px; background: rgba(15,23,42,.82); color: #fff; font-size: .78rem; font-weight: 600;
+             border-radius: 999px; padding: 5px 10px; display: flex; gap: 6px; align-items: center; }
+  .demanda i { width: 7px; height: 7px; border-radius: 50%; background: #F43F5E; display: inline-block; animation: late 1.2s infinite; }
+  @keyframes late { 50% { opacity: .3; } }
+  .cuerpo { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+  .fila-precio { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .precio { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+  .precio span { font-size: .88rem; font-weight: 500; color: var(--gris); }
+  .m2 { color: var(--gris); font-size: .82rem; margin-left: auto; }
+  .titulo { margin: 2px 0 12px; color: var(--texto); font-weight: 500; }
+  .rasgos { display: flex; flex-direction: column; gap: 7px; font-size: .9rem; color: var(--texto); }
+  .rasgos div { display: flex; align-items: flex-start; gap: 8px; }
+  .rasgos svg { flex: none; margin-top: 2px; }
+  .publicado { color: var(--gris); font-size: .8rem; margin-top: 12px; }
+  .acciones { display: flex; gap: 10px; margin-top: 14px; }
+  .acciones button { flex: 1; }
+  .btn-tour { background: #fff; border: 1.5px solid var(--azul); color: var(--azul); border-radius: 12px; padding: 11px 12px; font-weight: 700;
+              display: flex; gap: 6px; align-items: center; justify-content: center; }
+  .btn-tour:hover { background: #F1F5F9; }
+
+  /* Carga (esqueleto) */
+  .esqueleto { background: #fff; border: 1px solid var(--linea); border-radius: 18px; overflow: hidden; }
+  .esqueleto .f { aspect-ratio: 16 / 9; }
+  .esqueleto .l { height: 14px; margin: 14px 18px; border-radius: 6px; }
+  .esqueleto .f, .esqueleto .l { background: linear-gradient(90deg, #EEF2F6 0%, #F8FAFC 50%, #EEF2F6 100%); background-size: 200% 100%;
+                                 animation: brillo 1.1s infinite linear; }
+  @keyframes brillo { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+  /* Pantallas finales */
+  .panel { max-width: 560px; margin: 56px auto; background: #fff; border-radius: 20px; padding: 32px 28px; text-align: center;
+           border: 1px solid var(--linea); box-shadow: 0 20px 50px rgba(15,23,42,.08); }
+  .panel h2 { margin: 8px 0 8px; letter-spacing: -0.02em; }
+  .panel p { color: var(--texto); line-height: 1.55; margin: 0 0 18px; }
+  @media (max-width: 600px) { .panel { margin: 32px 12px; padding: 26px 20px; } }
+  .estrellas { display: flex; justify-content: center; gap: 8px; margin: 8px 0 6px; }
+  .estrellas button { background: none; border: none; padding: 4px; }
+  .estrellas button svg path { fill: #E2E8F0; transition: fill .1s; }
+  .estrellas button.on svg path { fill: #F59E0B; }
+  .extremos { display: flex; justify-content: space-between; color: var(--gris); font-size: .8rem; max-width: 300px; margin: 0 auto 20px; }
+  .btn-sec { background: none; border: none; color: var(--gris); padding: 12px 18px; font-weight: 600; }
+  .campana { width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 6px; display: grid; place-items: center;
+             background: linear-gradient(135deg, #FFF1EC, #FFE4D6); }
+
+  /* Ventana emergente y mensajes */
+  .velo { position: fixed; inset: 0; background: rgba(15,23,42,.5); backdrop-filter: blur(3px); display: none; align-items: center;
+          justify-content: center; z-index: 50; padding: 16px; }
+  .velo.ver { display: flex; }
+  .modal { background: #fff; border-radius: 20px; padding: 28px; max-width: 420px; width: 100%; text-align: center; animation: entra .2s ease both; }
+  .modal h3 { margin: 10px 0 8px; font-size: 1.2rem; }
+  .modal-texto { color: var(--texto); margin: 0 0 20px; line-height: 1.5; }
+  .aviso-ok { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--tinta); color: #fff;
+              padding: 12px 18px; border-radius: 12px; font-size: 0.9rem; opacity: 0; transition: all .25s; pointer-events: none; z-index: 60; }
+  .aviso-ok.ver { opacity: 1; transform: translateX(-50%); }
+  footer { text-align: center; color: var(--gris); font-size: 0.8rem; padding: 28px 16px 44px; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#FF5A36"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient></defs>
+        <rect width="30" height="30" rx="9" fill="url(#lg)"/><path d="M8 15.5 15 9l7 6.5V22h-4.5v-4.5h-5V22H8z" fill="#fff"/></svg>
+      <b>habita</b>
+    </div>
+    <nav class="nav-der">
+      <button type="button" id="nav-como">Cómo funciona</button>
+      <button type="button" id="nav-favs"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9C1.2 8.8 3 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5 19 5 20.8 8.8 19.3 12c-2.3 4.6-7.3 9-7.3 9z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Favoritos <span class="cuenta" id="n-favs">0</span></button>
+      <button type="button" id="nav-ayuda">Ayuda</button>
+    </nav>
+  </div>
+  <div class="progreso" id="progreso"></div>
+</header>
+
+<!-- Portada con consentimiento -->
+<main id="portada">
+  <section class="hero">
+    <svg class="skyline" viewBox="0 0 620 260" aria-hidden="true">
+      <g fill="#FFFFFF" fill-opacity=".14">
+        <rect x="10" y="120" width="70" height="140"/><rect x="90" y="70" width="60" height="190"/><rect x="160" y="140" width="80" height="120"/>
+        <rect x="250" y="40" width="70" height="220"/><rect x="330" y="100" width="60" height="160"/><rect x="400" y="60" width="90" height="200"/>
+        <rect x="500" y="130" width="60" height="130"/><rect x="565" y="90" width="55" height="170"/>
+      </g>
+      <g fill="#FFB088" fill-opacity=".55">
+        <rect x="262" y="60" width="10" height="12"/><rect x="282" y="60" width="10" height="12"/><rect x="262" y="90" width="10" height="12"/>
+        <rect x="302" y="120" width="10" height="12"/><rect x="415" y="80" width="10" height="12"/><rect x="455" y="110" width="10" height="12"/>
+        <rect x="102" y="90" width="10" height="12"/><rect x="122" y="150" width="10" height="12"/><rect x="580" y="110" width="10" height="12"/>
+      </g>
+    </svg>
+    <div class="hero-in">
+      <div class="pastilla"><i></i> Avisos nuevos cada día en Lima Moderna</div>
+      <h1>Tu próximo depa en Lima, <em>a un clic</em>.</h1>
+      <p>Departamentos en alquiler en San Miguel, Jesús María, Surquillo y Lince.</p>
+      <div class="buscador">
+        <div><small>Operación</small>Alquiler</div>
+        <div><small>Tipo</small>Departamento</div>
+        <div><small>Ubicación</small>Lima Moderna</div>
+        <button class="btn-marca" type="button" id="empezar-hero">Buscar</button>
+      </div>
+    </div>
+  </section>
+  <section class="tarjeta-curso">
+    <h2>Antes de empezar</h2>
+    <p>Habita es un portal de práctica del curso 1INT46 (FCCSS PUCP). Vas a hacer 5 búsquedas y, en cada una, elegir el departamento que irías a visitar. Al final hay dos preguntas cortas. Toma unos 4 minutos.</p>
+    <p>No pedimos tu nombre ni datos que te identifiquen; las respuestas se usan solo en forma agregada para la clase. Participar es voluntario y puedes cerrar la página cuando quieras. Al final de la clase explicamos qué estábamos probando.</p>
+    <p>Imagina que de verdad buscas departamento y elige como lo harías en la vida real.</p>
+    <div class="pie"><button class="btn-marca" id="empezar" type="button">Empezar a buscar →</button><span>5 búsquedas · 4 minutos</span></div>
+  </section>
+</main>
+
+<!-- Resultados -->
+<main id="resultados" class="cont oculto">
+  <div class="migas">Alquiler › Departamentos › Lima Moderna</div>
+  <div class="cabecera">
+    <h1 id="titulo-res">Departamentos en alquiler</h1>
+    <div class="paso" id="paso"></div>
+  </div>
+  <p class="filtros-txt">Lima Moderna · S/ 1,500 a S/ 3,500 · 50 a 100 m² · Ordenados por relevancia</p>
+  <div class="grilla" id="lista"></div>
+</main>
+
+<!-- Pregunta de facilidad -->
+<main id="facilidad" class="oculto">
+  <div class="panel">
+    <h2>¿Qué tan fácil fue encontrar un depa en Habita?</h2>
+    <p>Una pregunta, y casi terminamos.</p>
+    <div class="estrellas" id="estrellas"></div>
+    <div class="extremos"><span>Muy difícil</span><span>Muy fácil</span></div>
+    <button class="btn-marca" id="seguir" type="button" disabled style="opacity:.5">Continuar</button>
+  </div>
+</main>
+
+<!-- Alertas (bandit) -->
+<main id="alertas" class="oculto">
+  <div class="panel">
+    <div class="campana"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" fill="none" stroke="#FF5A36" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h2 id="alerta-titulo"></h2>
+    <p id="alerta-texto"></p>
+    <button class="btn-marca" id="alerta-si" type="button">Sí, avísame</button>
+    <button class="btn-sec" id="alerta-no" type="button">Ahora no</button>
+  </div>
+</main>
+
+<!-- Final -->
+<main id="final" class="oculto">
+  <div class="panel">
+    <svg id="check" class="oculto" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#D1FAE5"/><path d="m15 25 6 6 12-13" stroke="#059669" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+    <h2 id="final-titulo">Un momento…</h2>
+    <p id="final-texto">Guardando tus respuestas.</p>
+  </div>
+</main>
+
+<div class="velo" id="velo"><div class="modal">
+  <div class="campana" id="modal-icono"><svg width="28" height="28" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="3.6" fill="none" stroke="#FF5A36" stroke-width="1.8"/><path d="M12 3v18" stroke="#FF5A36" stroke-width="1.8"/></svg></div>
+  <h3 id="modal-titulo">Tour virtual 360°</h3>
+  <div id="modal-texto" class="modal-texto">El tour virtual 360° estará disponible pronto. ¡Gracias por tu interés!</div>
+  <button class="btn-marca" id="cerrar-modal" type="button">Volver a los avisos</button>
+</div></div>
+<div class="aviso-ok" id="aviso-ok">Anotado. Veamos más opciones.</div>
+
+<footer>Habita es un portal ficticio, creado para una actividad del curso 1INT46 · FCCSS PUCP · 2026-2</footer>
+
+<script>
+// =============================================================
+// CONFIGURACIÓN
+// =============================================================
+const URL_GUARDAR = "";        // URL del Apps Script (ver apps-script.gs); vacío = modo prueba
+const N_BUSQUEDAS = 5, N_CATALOGO = 20, N_LISTA = 8;
+const FRANJA_SEG = 30;         // switchback: largo de cada franja
+const SEMILLA = 19112026;      // switchback: misma secuencia de franjas en todos los celulares
+const RETRASOS = [0, 1000, 2500];   // degradación: milisegundos de carga extra
+const P_HOLDOUT = 0.2;         // holdout: proporción de personas que nunca ve el aviso de demanda
+const TEXTOS_ALERTA = [        // bandit: cuatro maneras de ofrecer alertas
+  { titulo: "¿Te avisamos cuando aparezca un depa como este?", texto: "Te mandamos los avisos nuevos que se parezcan a los que elegiste." },
+  { titulo: "Activa tus alertas gratis", texto: "Sé de los primeros en ver los avisos nuevos. Sin costo." },
+  { titulo: "Los buenos depas se alquilan rápido", texto: "Activa alertas y te avisamos apenas se publique uno como el que elegiste." },
+  { titulo: "Avisos nuevos en DISTRITO", texto: "Te avisamos cuando se publique un depa en DISTRITO parecido al que elegiste." }
+];
+
+// Niveles (los mismos del conjoint de la semana 12)
+const ALQUILER = [1500, 2500, 3500];
+const DISTRITO = ["San Miguel", "Jesús María", "Surquillo", "Lince"];
+const METRAJE = [50, 75, 100];
+const ANTIGUEDAD = ["Nuevo con ascensor", "5-15 años con ascensor", "Antiguo sin ascensor"];
+const TRANSPORTE = ["<5 min caminando al metro", "5-15 min", ">15 min"];
+
+// Valoraciones del modelo base del conjoint (alquiler por 1000 soles). Las usa el ranking B.
+const BETA = { alquiler: -1.161, jesus_maria: 0.230, surquillo: 0.221, lince: 0.151, m75: 0.487,
+               m100: 0.900, antig_5_15: -0.237, antiguo: -0.798, transp_5_15: -0.211, transp_15: -0.778 };
+
+const TXT_ANTIG = { "Nuevo con ascensor": "Edificio nuevo, con ascensor",
+                    "5-15 años con ascensor": "Edificio de 5 a 15 años, con ascensor",
+                    "Antiguo sin ascensor": "Edificio antiguo, sin ascensor" };
+const TXT_TRANSP = { "<5 min caminando al metro": "A menos de 5 min caminando del Metro o Metropolitano",
+                     "5-15 min": "A 5-15 min del Metro o Metropolitano",
+                     ">15 min": "A más de 15 min del Metro o Metropolitano" };
+
+// =============================================================
+// AZAR
+// =============================================================
+const azar = a => a[Math.floor(Math.random() * a.length)];
+const barajar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function hash01(n) {                       // número fijo entre 0 y 1 para cada entero (mulberry32)
+  let t = (n + 0x6D2B79F5) | 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function normal() { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); }
+function gamma(a) {                        // Marsaglia y Tsang (a >= 1)
+  const d = a - 1 / 3, c = 1 / Math.sqrt(9 * d);
+  for (;;) { let x, v; do { x = normal(); v = 1 + c * x; } while (v <= 0); v = v ** 3;
+    const u = Math.random(); if (Math.log(u) < 0.5 * x * x + d - d * v + d * Math.log(v)) return d * v; }
+}
+const beta = (a, b) => { const x = gamma(a); return x / (x + gamma(b)); };
+
+// =============================================================
+// DISEÑOS
+// =============================================================
+function generarCatalogo(n) {
+  const vistos = new Set(), cat = [];
+  for (let k = 0; k < n; k++) {
+    const d = { alquiler: azar(ALQUILER), distrito: azar(DISTRITO), metraje: azar(METRAJE),
+                antiguedad: azar(ANTIGUEDAD), transporte: azar(TRANSPORTE) };
+    const clave = JSON.stringify(d);
+    if (!vistos.has(clave)) { vistos.add(clave); cat.push(d); }      // como distinct() en R
+  }
+  return cat.map((d, i) => ({ ...d, id: i + 1, foto: Math.random(), dias: 1 + Math.floor(Math.random() * 20),
+                              mirando: 2 + Math.floor(Math.random() * 6) }));
+}
+
+function utilidad(d) {
+  return BETA.alquiler * d.alquiler / 1000 +
+    BETA.jesus_maria * (d.distrito === "Jesús María") + BETA.surquillo * (d.distrito === "Surquillo") +
+    BETA.lince * (d.distrito === "Lince") + BETA.m75 * (d.metraje === 75) + BETA.m100 * (d.metraje === 100) +
+    BETA.antig_5_15 * (d.antiguedad === "5-15 años con ascensor") + BETA.antiguo * (d.antiguedad === "Antiguo sin ascensor") +
+    BETA.transp_5_15 * (d.transporte === "5-15 min") + BETA.transp_15 * (d.transporte === ">15 min");
+}
+
+// 1. Interleaving con team draft: en cada ronda una moneda decide quién elige primero;
+//    cada ranking agrega su mejor aviso que aún no está en la lista.
+function teamDraft(rankA, rankB, k) {
+  const lista = [], equipo = [];
+  while (lista.length < k) {
+    for (const e of barajar(["A", "B"])) {
+      if (lista.length >= k) break;
+      const r = e === "A" ? rankA : rankB;
+      lista.push(r.find(id => !lista.includes(id))); equipo.push(e);
+    }
+  }
+  return lista.map((id, i) => ({ id, equipo: equipo[i], posicion: i + 1 }));
+}
+
+function generarBusqueda() {
+  const cat = generarCatalogo(N_CATALOGO);
+  const desempate = cat.map(() => Math.random());
+  const rankA = cat.map((d, i) => i).sort((i, j) => cat[i].alquiler - cat[j].alquiler || desempate[i] - desempate[j]).map(i => cat[i].id);
+  const rankB = cat.slice().sort((a, b) => utilidad(b) - utilidad(a)).map(d => d.id);
+  return teamDraft(rankA, rankB, N_LISTA).map(x => ({ ...x, ...cat.find(d => d.id === x.id) }));
+}
+
+// 3. Switchback: la franja depende del reloj; todos los celulares ven la misma condición
+function franjaAhora() {
+  const f = Math.floor(Date.now() / 1000 / FRANJA_SEG);
+  return { franja: f, urgencia: hash01(f ^ SEMILLA) < 0.5 ? 1 : 0 };
+}
+
+// 5. Bandit (Thompson): una extracción de la beta de cada texto; gana la mayor
+async function elegirTextoAlerta() {
+  let conteos = TEXTOS_ALERTA.map(() => ({ n: 0, si: 0 }));
+  if (URL_GUARDAR) {
+    try {
+      const r = await fetch(URL_GUARDAR + "?q=bandit");
+      const j = await r.json();
+      conteos = TEXTOS_ALERTA.map((_, k) => j[k + 1] || { n: 0, si: 0 });
+    } catch (e) { /* sin datos: todos parten iguales */ }
+  }
+  const sorteo = conteos.map(c => beta(1 + c.si, 1 + c.n - c.si));
+  return 1 + sorteo.indexOf(Math.max(...sorteo));
+}
+
+// =============================================================
+// ESTADO
+// =============================================================
+const estado = {
+  busqueda: 0, inicio: null, cargando: false,
+  busquedas: Array.from({ length: N_BUSQUEDAS }, generarBusqueda),
+  eleccion: [], tiempo: [], tours: new Set(), favs: new Set(), franja: [], urgencia: [],
+  retraso: azar(RETRASOS),                                        // 4. Degradación: por persona
+  holdout: Math.random() < P_HOLDOUT ? 1 : 0,                     // 6. Holdout: por persona
+  facilidad: null, brazo: null, alerta_si: null, eleccionTexto: null,
+  sesion: "s_" + new Date().toISOString().replace(/\D/g, "").slice(0, 14) + "_" + Math.random().toString(36).slice(2, 12)
+};
+
+// =============================================================
+// DIBUJO
+// =============================================================
+// Fachada ilustrada: colores al azar; pisos según el edificio (sin ascensor, 3 o 4 pisos)
+function fachada(u, antig) {
+  const antiguo = antig === "Antiguo sin ascensor", nuevo = antig === "Nuevo con ascensor";
+  const cielos = [["#BFDBFE", "#EFF6FF"], ["#FBCFE8", "#FFF1F2"], ["#FDE68A", "#FFFBEB"], ["#A7F3D0", "#ECFDF5"]];
+  const muros = nuevo ? ["#F8FAFC", "#E2E8F0", "#E7E5E4"] : antiguo ? ["#D6C7AE", "#CBBBA0", "#D4C5B9"] : ["#E7E1D7", "#DCE3EA", "#EADFD1"];
+  const [c1, c2] = cielos[Math.floor(u * 4)], muro = muros[Math.floor(u * 97) % 3];
+  const pisos = antiguo ? 3 + Math.floor(u * 53) % 2 : 5 + Math.floor(u * 53) % 4, cols = 3 + Math.floor(u * 31) % 2;
+  const fh = Math.min(26, 136 / pisos);              // alto de cada piso: el edificio entra en la foto
+  const bw = 150 + cols * 10, bx = 160 - bw / 2, alto = pisos * fh + 18, by = 168 - alto, w = (bw - 24) / cols - 8;
+  const id = "g" + Math.floor(u * 1e9);
+  let v = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`;
+  v += `<rect width="320" height="180" fill="url(#${id})"/>`;
+  v += `<rect x="${bx - 70}" y="${by + 30}" width="60" height="${alto - 30}" fill="#CBD5E1" opacity=".5"/><rect x="${bx + bw + 12}" y="${by + 50}" width="56" height="${alto - 50}" fill="#CBD5E1" opacity=".45"/>`;
+  v += `<rect x="${bx}" y="${by}" width="${bw}" height="${alto}" fill="${muro}"/><rect x="${bx - 4}" y="${by - 6}" width="${bw + 8}" height="8" fill="#94A3B8"/>`;
+  for (let p = 0; p < pisos; p++) for (let c = 0; c < cols; c++) {
+    const luz = hash01(Math.floor(u * 1e6) + p * 7 + c) < 0.18;
+    const x = bx + 14 + c * (w + 8), y = by + 12 + p * fh, h = fh * 0.6;
+    v += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${luz ? "#FDE68A" : "#7DA2C8"}"/>`;
+    if (nuevo) v += `<rect x="${x - 2}" y="${y + h}" width="${w + 4}" height="3" fill="#475569" opacity=".55"/>`;
+  }
+  v += `<rect x="${160 - 14}" y="${168 - 26}" width="28" height="26" rx="2" fill="#475569"/>`;
+  v += `<rect x="0" y="166" width="320" height="14" fill="#CBD5C0"/><circle cx="40" cy="156" r="16" fill="#86A874"/><circle cx="284" cy="154" r="18" fill="#7FA36B"/>`;
+  return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${v}</svg>`;
+}
+
+const ICONO = {
+  area: '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"/></svg>',
+  edif: '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M4 21V4h11v17M15 10h5v11M8 8h1M11 8h1M8 12h1M11 12h1M8 16h1M11 16h1M2 21h20" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  metro: '<svg width="16" height="16" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3" fill="none" stroke="#64748B" stroke-width="1.8"/><path d="M5 11h14M8 21l2-4M16 21l-2-4" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  tour: '<svg width="17" height="17" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="3.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 3v18" stroke="currentColor" stroke-width="1.9"/></svg>',
+  corazon: '<svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9C1.2 8.8 3 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5 19 5 20.8 8.8 19.3 12c-2.3 4.6-7.3 9-7.3 9z" fill="none" stroke="#334155" stroke-width="1.8"/></svg>',
+  estrella: '<svg width="38" height="38" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>'
+};
+
+function tarjeta(d, i, urgencia) {
+  const m2 = Math.round(d.alquiler / d.metraje);
+  return `<article class="tarjeta" style="animation-delay:${i * 40}ms">
+    <div class="foto">${fachada(d.foto, d.antiguedad)}
+      ${urgencia ? `<span class="demanda"><i></i>${d.mirando} personas lo están viendo</span>` : ""}
+      <button class="corazon ${estado.favs.has(estado.busqueda + "-" + (i + 1)) ? "on" : ""}" type="button" data-fav="${i + 1}" aria-label="Guardar en favoritos">${ICONO.corazon}</button>
+    </div>
+    <div class="cuerpo">
+      <div class="fila-precio"><div class="precio">S/ ${d.alquiler.toLocaleString("en-US")} <span>/ mes</span></div><div class="m2">S/ ${m2} por m²</div></div>
+      <div class="titulo">Departamento en ${d.distrito}</div>
+      <div class="rasgos">
+        <div>${ICONO.area}${d.metraje} m²</div>
+        <div>${ICONO.edif}${TXT_ANTIG[d.antiguedad]}</div>
+        <div>${ICONO.metro}${TXT_TRANSP[d.transporte]}</div>
+      </div>
+      <div class="publicado">Publicado hace ${d.dias} ${d.dias === 1 ? "día" : "días"}</div>
+      <div class="acciones">
+        <button class="btn-tour" type="button" data-tour="${i + 1}">${ICONO.tour}Tour 360°</button>
+        <button class="btn-marca" type="button" data-visitar="${i + 1}">Quiero visitarlo</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+const esqueletos = n => Array.from({ length: n }, () =>
+  '<div class="esqueleto"><div class="f"></div><div class="l" style="width:40%"></div><div class="l" style="width:70%"></div><div class="l" style="width:55%"></div></div>').join("");
+
+function mostrar(id) {
+  for (const s of ["portada", "resultados", "facilidad", "alertas", "final"])
+    document.getElementById(s).classList.toggle("oculto", s !== id);
+  window.scrollTo(0, 0);
+}
+
+function pintarBusqueda() {
+  const b = estado.busqueda;
+  document.getElementById("paso").innerHTML = `Búsqueda ${b + 1} de ${N_BUSQUEDAS} ` +
+    Array.from({ length: N_BUSQUEDAS }, (_, k) => `<i class="${k <= b ? "on" : ""}"></i>`).join("");
+  document.getElementById("progreso").style.width = (100 * b / N_BUSQUEDAS) + "%";
+  document.getElementById("titulo-res").textContent = b === 0 ? "Departamentos en alquiler" : "Más departamentos para ti";
+  document.getElementById("lista").innerHTML = esqueletos(4);
+  mostrar("resultados");
+  estado.cargando = true;
+  setTimeout(() => {                                   // 0.35 s de carga normal + retraso sorteado
+    const { franja } = franjaAhora(), urgencia = estado.holdout ? 0 : franjaAhora().urgencia;
+    estado.franja[b] = franja; estado.urgencia[b] = urgencia;
+    document.getElementById("lista").innerHTML = estado.busquedas[b].map((d, i) => tarjeta(d, i, urgencia)).join("");
+    estado.inicio = Date.now(); estado.cargando = false;
+  }, 350 + estado.retraso);
+}
+
+function pintarEstrellas() {
+  document.getElementById("estrellas").innerHTML = [1, 2, 3, 4, 5].map(k =>
+    `<button type="button" data-est="${k}" class="${estado.facilidad >= k ? "on" : ""}" aria-label="${k}">${ICONO.estrella}</button>`).join("");
+}
+
+async function pintarAlerta() {
+  estado.brazo = await elegirTextoAlerta();
+  const t = TEXTOS_ALERTA[estado.brazo - 1], d = estado.eleccionTexto;
+  document.getElementById("alerta-titulo").textContent = t.titulo.replace("DISTRITO", d);
+  document.getElementById("alerta-texto").textContent = t.texto.replace("DISTRITO", d);
+  mostrar("alertas");
+}
+
+const ICONO_MODAL = {
+  tour: '<svg width="28" height="28" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="3.6" fill="none" stroke="#FF5A36" stroke-width="1.8"/><path d="M12 3v18" stroke="#FF5A36" stroke-width="1.8"/></svg>',
+  fav: '<svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9C1.2 8.8 3 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5 19 5 20.8 8.8 19.3 12c-2.3 4.6-7.3 9-7.3 9z" fill="none" stroke="#FF5A36" stroke-width="1.9"/></svg>',
+  info: '<svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#FF5A36" stroke-width="1.9"/><path d="M12 11v6M12 7.5v.5" stroke="#FF5A36" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  campana: '<svg width="28" height="28" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" fill="none" stroke="#FF5A36" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+function modal(titulo, texto, boton, icono = "info") {
+  document.getElementById("modal-icono").innerHTML = ICONO_MODAL[icono];
+  document.getElementById("modal-titulo").textContent = titulo;
+  document.getElementById("modal-texto").innerHTML = texto;
+  document.getElementById("cerrar-modal").textContent = boton;
+  document.getElementById("velo").classList.add("ver");
+}
+
+// =============================================================
+// EVENTOS
+// =============================================================
+document.getElementById("empezar").onclick = pintarBusqueda;
+document.getElementById("nav-como").onclick = () => modal("Cómo funciona Habita",
+  "Habita es un portal de práctica del curso 1INT46. Haces 5 búsquedas y en cada una eliges el depa que irías a visitar. Puedes guardar los que te gusten con el corazón. Al final te hacemos dos preguntas cortas.", "Entendido");
+document.getElementById("nav-ayuda").onclick = () => modal("Ayuda",
+  "Si la página no carga o algo no funciona, recarga la página. Si sigue fallando, avísale al docente. Tus respuestas solo se envían al terminar las 5 búsquedas.", "Entendido");
+document.getElementById("nav-favs").onclick = () => {
+  const lista = [...estado.favs].map(k => { const [b, p] = k.split("-").map(Number); return estado.busquedas[b][p - 1]; });
+  modal("Tus favoritos", lista.length
+    ? '<ul class="lista-favs">' + lista.map(d => `<li><b>S/ ${d.alquiler.toLocaleString("en-US")}</b> · ${d.distrito} · ${d.metraje} m²</li>`).join("") + "</ul>"
+    : "Todavía no guardaste ningún depa. Toca el corazón de un aviso para guardarlo aquí.", "Cerrar", "fav");
+};
+document.getElementById("empezar-hero").onclick = () => document.getElementById("empezar").scrollIntoView({ block: "center" });
+document.getElementById("velo").onclick = e => {
+  if (e.target.id === "velo" || e.target.id === "cerrar-modal") {
+    document.getElementById("velo").classList.remove("ver");
+    if (estado.alerta_si === 1 && document.getElementById("final").classList.contains("oculto")) guardar();
+  }
+};
+
+document.getElementById("lista").onclick = e => {
+  const t = e.target.closest("button"); if (!t || estado.cargando) return;
+  const b = estado.busqueda;
+  if (t.dataset.fav) {                                    // favoritos (se guardan, no cambian la lista)
+    const k = b + "-" + t.dataset.fav;
+    estado.favs.has(k) ? estado.favs.delete(k) : estado.favs.add(k);
+    t.classList.toggle("on", estado.favs.has(k));
+    document.getElementById("n-favs").textContent = estado.favs.size;
+    return;
+  }
+  if (t.dataset.tour) {                                   // 2. Puerta pintada
+    estado.tours.add(b + "-" + t.dataset.tour);
+    modal("Tour virtual 360°", "El tour virtual 360° estará disponible pronto. ¡Gracias por tu interés!", "Volver a los avisos", "tour");
+    return;
+  }
+  if (t.dataset.visitar) {                                // elección
+    if (Date.now() - estado.inicio < 1000) return;        // doble clic
+    estado.eleccion[b] = Number(t.dataset.visitar);
+    estado.tiempo[b] = (Date.now() - estado.inicio) / 1000;
+    if (b < N_BUSQUEDAS - 1) {
+      const ok = document.getElementById("aviso-ok");
+      ok.classList.add("ver"); setTimeout(() => ok.classList.remove("ver"), 1500);
+      estado.busqueda = b + 1; pintarBusqueda();
+    } else {
+      estado.eleccionTexto = estado.busquedas[b][estado.eleccion[b] - 1].distrito;
+      document.getElementById("progreso").style.width = "100%";
+      pintarEstrellas(); mostrar("facilidad");
+    }
+  }
+};
+
+document.getElementById("estrellas").onclick = e => {
+  const t = e.target.closest("button"); if (!t) return;
+  estado.facilidad = Number(t.dataset.est); pintarEstrellas();
+  const s = document.getElementById("seguir"); s.disabled = false; s.style.opacity = 1;
+};
+document.getElementById("seguir").onclick = () => { if (estado.facilidad) pintarAlerta(); };
+document.getElementById("alerta-si").onclick = () => {   // 5. Bandit (y otra puerta pintada)
+  estado.alerta_si = 1;
+  modal("Alertas de Habita", "Las alertas estarán disponibles muy pronto. ¡Gracias por tu interés!", "Terminar", "campana");
+};
+document.getElementById("alerta-no").onclick = () => { estado.alerta_si = 0; guardar(); };
+
+// =============================================================
+// GUARDAR
+// =============================================================
+function filas() {
+  const ahora = new Date().toLocaleString("sv-SE", { timeZone: "America/Lima" });
+  return estado.busquedas.flatMap((lista, b) => lista.map(d => ({
+    timestamp: ahora, session_id: estado.sesion, busqueda: b + 1, posicion: d.posicion, equipo: d.equipo,
+    alquiler: d.alquiler, distrito: d.distrito, metraje: d.metraje, antiguedad: d.antiguedad, transporte: d.transporte,
+    elegido: Number(d.posicion === estado.eleccion[b]), clic_tour: Number(estado.tours.has(b + "-" + d.posicion)),
+    tiempo_seg: Math.round(estado.tiempo[b] * 10) / 10,
+    franja: estado.franja[b], urgencia: estado.urgencia[b], retraso_ms: estado.retraso,
+    facilidad: estado.facilidad, alerta_texto: estado.brazo, alerta_si: estado.alerta_si,
+    favorito: Number(estado.favs.has(b + "-" + d.posicion)), holdout: estado.holdout
+  })));
+}
+
+async function guardar() {
+  mostrar("final");
+  const datos = filas(), texto = document.getElementById("final-texto");
+  const listo = msg => { document.getElementById("check").classList.remove("oculto");
+    document.getElementById("final-titulo").textContent = "¡Gracias por participar!"; texto.textContent = msg; };
+  if (!URL_GUARDAR) { console.table(datos); listo("Modo prueba: las respuestas no se guardaron."); return; }
+  for (let intento = 0; intento < 3; intento++) {
+    try {
+      const r = await fetch(URL_GUARDAR, { method: "POST", body: JSON.stringify(datos),
+                                           headers: { "Content-Type": "text/plain;charset=utf-8" } });
+      if ((await r.text()).trim() === "ok") { listo("Tus respuestas fueron registradas. En clase vemos qué estábamos probando."); return; }
+    } catch (e) { /* reintenta */ }
+  }
+  document.getElementById("final-titulo").textContent = "Ups, algo falló";
+  texto.textContent = "Tus respuestas no pudieron guardarse. Avísale al docente.";
+}
+</script>
+</body>
+</html>

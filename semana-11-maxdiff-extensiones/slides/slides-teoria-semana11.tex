@@ -1,0 +1,486 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Boadilla}
+\usecolortheme{seahorse}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\definecolor{negro}{HTML}{14181D}
+\definecolor{azul}{HTML}{1E4266}
+\definecolor{gris}{HTML}{5A6472}
+\definecolor{rojo}{HTML}{8B2E1F}
+
+\setbeamercolor{title}{fg=negro}
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{azul}\bfseries,
+  commentstyle=\color{gris}\itshape,
+  breaklines=true,
+  frame=single,
+  language=R
+}
+
+\title{Escalamiento mejor-peor (MaxDiff)}
+\subtitle{Extensiones}
+\author{Curso 1INT46. Bloque V. Semana 11}
+\date{}
+
+\begin{document}
+
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+
+\begin{frame}{Lo que MaxDiff básico no responde}
+El modelo de la semana 10 da una importancia promedio por ítem, relativa a la lista. Quedan preguntas abiertas:
+\begin{itemize}
+  \item ¿Algo de la lista es importante en términos absolutos, o todo es poco importante?
+  \item ¿El promedio describe a alguien, o hay grupos con prioridades distintas?
+  \item ¿Quién respondió al azar, ahora que podemos estimar a cada persona?
+  \item ¿Qué combinación de ítems llega a más personas?
+\end{itemize}
+
+\vspace{0.2cm}
+Cada extensión responde a una de estas preguntas. Todas se aplican con el script \texttt{analisis-vivo-sem11.R}.
+\end{frame}
+
+
+\begin{frame}{Los datos de hoy}
+\begin{itemize}
+  \item Experimento en vivo de la semana 10: 12 características de un trabajo, 9 tareas de 4, cada característica 3 veces por persona.
+  \item Al final, cada persona marcó cuáles son imprescindibles.
+  \item Limpieza con los criterios de la semana 10: C1 duplicados, C2 incompletos, C3 velocidad y C4 posición dejan 227 de 250 personas. El C5 (ajuste individual, RLH) se aplica con las estimaciones individuales.
+\end{itemize}
+
+\vspace{0.2cm}
+El experimento en vivo tuvo 6 respuestas, muy pocas para estimar; trabajamos con la base simulada, que tiene el mismo formato (\texttt{maxdiff-s10-simulado.csv}, 250 personas).
+\end{frame}
+
+
+\begin{frame}{Modelo base con la base simulada}
+Logit condicional de la semana 10, tras la limpieza C1 a C4 (227 personas):
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Característica & $\hat{\mu}^{c}$ & IC 95\% & Preferencia (\%) \\
+\midrule
+Sueldo & $\phantom{-}0.66$ & [$\phantom{-}0.56$, $\phantom{-}0.77$] & 15.4 \\
+Estabilidad & $\phantom{-}0.29$ & [$\phantom{-}0.19$, $\phantom{-}0.39$] & 10.6 \\
+Capacitación & $\phantom{-}0.24$ & [$\phantom{-}0.14$, $\phantom{-}0.34$] & 10.1 \\
+Beneficios & $\phantom{-}0.17$ & [$\phantom{-}0.07$, $\phantom{-}0.26$] & 9.3 \\
+Línea de carrera & $\phantom{-}0.14$ & [$\phantom{-}0.04$, $\phantom{-}0.24$] & 9.1 \\
+Cultura & $\phantom{-}0.00$ & [$-0.10$, $\phantom{-}0.10$] & 7.9 \\
+Horario flexible & $-0.06$ & [$-0.15$, $\phantom{-}0.04$] & 7.5 \\
+Remoto/híbrido & $-0.09$ & [$-0.19$, $\phantom{-}0.01$] & 7.3 \\
+Mentoría & $-0.14$ & [$-0.24$, $-0.04$] & 6.9 \\
+Impacto social & $-0.30$ & [$-0.40$, $-0.20$] & 5.9 \\
+Ubicación & $-0.39$ & [$-0.49$, $-0.29$] & 5.4 \\
+Prestigio & $-0.54$ & [$-0.64$, $-0.44$] & 4.6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\footnotesize $\hat{\mu}^{c}$: utilidad centrada (suma cero), como en la semana 10; el 0 es el promedio de la lista. Preferencia: porcentaje que elegiría cada característica como la más importante si se mostraran las 12 (suma 100).
+
+\normalsize Es el punto de partida: cada extensión de hoy se compara con esta tabla.
+\end{frame}
+
+
+% ============================================================
+\section{Importancia absoluta}
+% ============================================================
+
+\begin{frame}{El problema: todo es relativo a la lista}
+MaxDiff obliga a elegir, y por eso solo informa el orden y las distancias dentro de la lista.
+\begin{itemize}
+  \item Si las 12 características le importan mucho a alguien, igual tendrá un ``peor''.
+  \item Si ninguna le importa, igual tendrá un ``mejor''.
+  \item Dos grupos con el mismo orden pueden diferir en cuántas cosas consideran indispensables.
+\end{itemize}
+
+\vspace{0.3cm}
+El \textbf{MaxDiff anclado} agrega un umbral (``importante'', ``imprescindible'', ``lo compraría'') y ubica cada ítem por encima o por debajo de él.
+\end{frame}
+
+
+\begin{frame}{Dos formas de anclar}
+\textbf{Indirecta o de respuesta dual} (Louviere; documentada por Orme 2009). Después de cada tarea:
+\begin{center}
+\small ``¿Los cuatro son importantes? / ¿Ninguno lo es? / ¿Algunos sí y otros no?''
+\end{center}
+
+\vspace{0.2cm}
+\textbf{Directa binaria} (Lattery 2010). Después de todas las tareas, una sola pregunta sobre la lista completa: cuáles están por encima del umbral. Es la que usamos en el experimento.
+
+\vspace{0.3cm}
+Lattery (2010) compara ambas con más de 1100 personas:
+\begin{itemize}
+  \item La indirecta tomó 4.3 segundos por tarea, alrededor de un minuto en 15 tareas. La directa, con 20 ítems, unos 19 segundos en total.
+  \item Recomienda la indirecta con 4 ítems por tarea (5 como máximo). Con 6 o más, la directa.
+  \item La directa es más precisa en teoría, pero el umbral depende de qué otros ítems se vieron (``relatividad contextual'').
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Cómo se estima}
+Se agrega un ítem ficticio, el \textbf{ancla}, con utilidad fija en 0. Cada respuesta de la pregunta final es una elección binaria entre un ítem y el ancla:
+\[
+  P(\text{ítem } i \text{ imprescindible}) = \frac{\exp(\lambda \mu_i)}{1 + \exp(\lambda \mu_i)}
+\]
+\begin{itemize}
+  \item Las tareas MaxDiff informan las diferencias $\mu_i - \mu_j$; las tareas binarias informan el nivel respecto del ancla. Juntas, ya no hace falta un ítem de referencia.
+  \item $\mu_i > 0$: el ítem está por encima del umbral para la persona promedio.
+  \item $\lambda$: la pregunta binaria y las tareas MaxDiff tienen distinto nivel de ruido. $\lambda > 1$ significa que la pregunta binaria es menos ruidosa: sus respuestas siguen más de cerca a los $\mu$. Si se fuerza $\lambda = 1$, el umbral queda mal ubicado. (No es el $\lambda$ del BIBD de la semana 10.)
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}[fragile]{Anclaje en R}
+\begin{lstlisting}
+# pares: base de pares de la semana 10 (una fila por par de cada tarea)
+# tareas_ancla: una tarea binaria por persona e item: el item (x_l = 1) contra el ancla (todo 0);
+#   elegido = 1 en la fila del item si lo marco imprescindible; si no, en la del ancla
+# formula_md(): elegido ~ x... + strata(tarea_id), el logit condicional de la semana 10
+# loglik[2]: log-verosimilitud del modelo estimado
+
+ajustar_ancla <- function(lambda) {
+  ta <- tareas_ancla
+  ta[, paste0("x", 1:K)] <- ta[, paste0("x", 1:K)] * lambda
+  clogit(formula_md(paste0("x", 1:K)), data = bind_rows(pares, ta))
+}
+lambdas    <- seq(0.5, 6, by = 0.25)
+ll_lambda  <- sapply(lambdas, function(l) ajustar_ancla(l)$loglik[2])
+lambda_hat <- lambdas[which.max(ll_lambda)]
+fit_ancla  <- ajustar_ancla(lambda_hat)
+\end{lstlisting}
+Se prueba una grilla de valores de $\lambda$ y se queda el de mayor verosimilitud. Los 12 coeficientes se estiman sin referencia: el ancla cumple ese papel.
+\end{frame}
+
+
+\begin{frame}{Resultado con la base simulada}
+Anclaje con las 227 personas que quedan tras C1 a C4:
+\begin{center}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Característica & $\hat{\mu}$ respecto del umbral & IC 95\% & \% la marcó \\
+\midrule
+Sueldo & $\phantom{-}0.23$ & [$\phantom{-}0.16$, $\phantom{-}0.30$] & 64 \\
+Estabilidad & $-0.11$ & [$-0.18$, $-0.04$] & 41 \\
+Capacitación & $-0.14$ & [$-0.21$, $-0.07$] & 39 \\
+Beneficios & $-0.18$ & [$-0.25$, $-0.11$] & 39 \\
+$\vdots$ & & & \\
+Prestigio & $-0.92$ & [$-1.02$, $-0.82$] & 6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\small
+\begin{itemize}
+  \item $\hat{\lambda} = 3$: la pregunta de imprescindibles es mucho menos ruidosa que las tareas MaxDiff.
+  \item Solo el sueldo supera el umbral para la persona promedio. El MaxDiff sin anclar no podía decir eso: solo decía que el sueldo era lo primero.
+  \item Comprobación: para el sueldo, $\lambda \hat{\mu} = 3 \times 0.23 = 0.69$ y $e^{0.69} / (1 + e^{0.69}) = 0.67$, cerca del 64\% que lo marcó. Para el prestigio, 0.06.
+  \item Las diferencias entre ítems son casi las del modelo base (sueldo menos prestigio: 1.15 aquí, 1.20 allá). Lo que cambia es el cero: antes el promedio de la lista, ahora el umbral.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Heterogeneidad}
+% ============================================================
+
+\begin{frame}{¿El promedio describe a alguien?}
+Si la mitad de la muestra pone el impacto social primero y la otra mitad último, el promedio lo deja al medio: un lugar que no representa a nadie.
+
+\vspace{0.2cm}
+Tres formas de modelar las diferencias entre personas:
+\begin{enumerate}
+  \item \textbf{Grupos observados}: comparar según variables que ya conocemos (género, carrera, región).
+  \item \textbf{Clases latentes}: dejar que los datos encuentren grupos que no conocemos de antemano.
+  \item \textbf{Hierarchical Bayes}: estimar las utilidades de cada persona.
+\end{enumerate}
+
+\vspace{0.2cm}
+En la revisión de Cheung et al.\ (2016), el 68\% de los estudios de Caso 1 en salud (elegir entre ítems sueltos, como nuestro experimento) no consideraba estas diferencias.
+\end{frame}
+
+
+\begin{frame}{Grupos observados: un MaxDiff por grupo}
+Se estima el mismo modelo de la semana 10 por separado para mujeres (124) y hombres (93), y se comparan los $\hat{\mu}^{c}$ ítem por ítem. Las otras respuestas de género son muy pocas para estimar.
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Característica & Mujeres & Hombres & Diferencia & $z$ \\
+\midrule
+Impacto social & $-0.12$ & $-0.48$ & $+0.35$ & $\phantom{-}3.3$ \\
+Beneficios & $\phantom{-}0.00$ & $\phantom{-}0.35$ & $-0.35$ & $-3.3$ \\
+Cultura & $\phantom{-}0.11$ & $-0.13$ & $+0.24$ & $\phantom{-}2.3$ \\
+Sueldo & $\phantom{-}0.57$ & $\phantom{-}0.74$ & $-0.17$ & $-1.6$ \\
+Estabilidad & $\phantom{-}0.21$ & $\phantom{-}0.38$ & $-0.17$ & $-1.6$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item $z$ = diferencia dividida por su error estándar, como en la semana 10. Si $|z| > 1.96$, la diferencia es significativa al 5\%.
+  \item Impacto social y cultura pesan más para las mujeres; beneficios, más para los hombres. En sueldo y estabilidad la diferencia no es significativa.
+  \item Límites: solo encuentra diferencias asociadas a las variables que elegimos, y parte de una diferencia puede ser ruido y no preferencia: un grupo que responde con más ruido tiene todas sus utilidades más cerca de cero.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}[fragile]{Grupos observados en R}
+\begin{lstlisting}
+# grupo: genero de cada persona (solo mujeres y hombres)
+pares_g <- pares %>% inner_join(grupo, by = "session_id")
+
+# El modelo de la semana 10, una vez por grupo; centrar() da mu centrado e IC
+f <- formula_md(paste0("x", 2:K))
+mujeres <- centrar(clogit(f, data = filter(pares_g, genero == "Mujer")))
+hombres <- centrar(clogit(f, data = filter(pares_g, genero == "Hombre")))
+
+# Diferencia y z de cada item (error estandar sacado del IC: ancho / 3.92)
+se_m <- (mujeres$ls - mujeres$li) / 3.92
+se_h <- (hombres$ls - hombres$li) / 3.92
+dif  <- mujeres$mu - hombres$mu
+z    <- dif / sqrt(se_m^2 + se_h^2)
+\end{lstlisting}
+\end{frame}
+
+
+\begin{frame}{Clases latentes}
+Suponemos $C$ grupos no observados. Cada grupo $c$ tiene sus propias utilidades $\mu^{(c)}$ y un tamaño $\pi_c$ (proporción de personas). La verosimilitud de la persona $n$ combina todas sus tareas bajo cada clase ($b_{nt}$ y $w_{nt}$: el mejor y el peor que eligió en la tarea $t$):
+\[
+  L_n = \sum_{c=1}^{C} \pi_c \prod_{t=1}^{T} P\big(b_{nt}, w_{nt} \mid \mu^{(c)}\big)
+\]
+\begin{itemize}
+  \item Las tareas de una misma persona se evalúan juntas: una persona pertenece a una clase, no cada tarea por separado.
+  \item El número de clases se elige con el BIC $= -2 \ln L + (\text{n.º de parámetros}) \times \ln N$, con $N$ = número de personas: premia el ajuste y castiga agregar clases. Menor es mejor.
+  \item Cada persona tiene una probabilidad de pertenecer a cada clase; se le asigna la más alta.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Clases latentes con la base simulada}
+\begin{columns}[T]
+\column{0.42\textwidth}
+\small
+\begin{tabular}{ccc}
+\toprule
+Clases & log-verosimilitud & BIC \\
+\midrule
+1 & $-4871$ & 9802 \\
+2 & $-4685$ & \textbf{9495} \\
+3 & $-4668$ & 9525 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3cm}
+Con 1 clase hay 11 parámetros: $-2 \times (-4871) + 11 \times \ln 227 = 9742 + 60 = 9802$. Con 2, 23 parámetros (dos juegos de 11 y el tamaño).
+
+\vspace{0.2cm}
+El BIC elige 2 clases: 66\% y 34\%. La tabla muestra 6 de las 12 características.
+
+\column{0.55\textwidth}
+\small
+\begin{tabular}{lrr}
+\toprule
+ & Clase 1 & Clase 2 \\
+\midrule
+Sueldo & 1.04 & 0.15 \\
+Beneficios & 0.64 & $-0.74$ \\
+Estabilidad & 0.59 & $-0.23$ \\
+Capacitación & 0.09 & 0.59 \\
+Cultura & $-0.30$ & 0.59 \\
+Impacto social & $-0.99$ & 0.93 \\
+\bottomrule
+\end{tabular}
+\end{columns}
+
+\vspace{0.3cm}
+Una clase prioriza seguridad material; la otra, propósito y aprendizaje. Es la estructura con la que se simularon los datos (64\% y 36\% de las personas): el modelo la recupera sin saberla.
+\end{frame}
+
+
+\begin{frame}{Hierarchical Bayes: una utilidad por persona}
+Con 9 tareas por persona no alcanza para estimar 11 parámetros de cada una por separado. Hierarchical Bayes (HB) combina dos fuentes:
+\[
+  \mu^{(n)} \sim \mathcal{N}(\bar{\mu}, \Sigma)
+  \qquad\qquad
+  P(b_{nt}, w_{nt} \mid \mu^{(n)}) = \text{modelo maxdiff}
+\]
+\begin{itemize}
+  \item Lo que eligió la persona $n$ (poca información). $\mu^{(n)}$: utilidades de la persona $n$; $\sim \mathcal{N}$: vienen de una distribución normal.
+  \item Cómo se distribuyen las preferencias en la muestra (mucha información): $\bar{\mu}$ es la utilidad promedio y $\Sigma$ mide cuánto varían las personas alrededor de ella.
+\end{itemize}
+
+\vspace{0.2cm}
+La estimación de cada persona se acerca al promedio cuanto menos informativas son sus respuestas (``encogimiento''). Se estima por simulación (MCMC): se generan miles de valores posibles de las utilidades de cada persona, compatibles con sus respuestas y con la muestra (la \textbf{distribución posterior}), y se reporta su promedio (la \textbf{media posterior}). En R, con \texttt{bayesm::rhierMnlRwMixture}. Es el método estándar de Sawtooth, el software comercial más usado para MaxDiff.
+\end{frame}
+
+
+\begin{frame}[fragile]{Hierarchical Bayes en R}
+\begin{lstlisting}
+# Una lista por persona: y = numero del par elegido en cada tarea (1 a 12),
+# X = las 12 filas de pares de cada tarea, apiladas (item 1 = referencia)
+lgtdata <- lapply(personas, function(s) list(y = y_s, X = X_s))
+
+hb <- rhierMnlRwMixture(
+  Data  = list(p = 12, lgtdata = lgtdata),
+  Prior = list(ncomp = 1),                 # una sola distribucion normal comun
+  Mcmc  = list(R = 20000, keep = 10))      # 20000 simulaciones, se guarda 1 de cada 10 (2000)
+
+# Media posterior de cada persona; se descartan las primeras 1000 de las 2000 guardadas,
+# cuando la cadena todavia no se estabiliza
+beta_ind <- apply(hb$betadraw[, , -(1:1000)], c(1, 2), mean)
+\end{lstlisting}
+\end{frame}
+
+
+\begin{frame}{Lo que permite HB}
+Con la base simulada (208 personas tras el C5), para cuántas personas es cada característica la más importante:
+\begin{center}
+\small
+\begin{tabular}{lr@{\hspace{1cm}}lr}
+\toprule
+Sueldo & 35\% & Capacitación & 6\% \\
+Beneficios & 19\% & Cultura & 6\% \\
+Impacto social & 16\% & Mentoría & 5\% \\
+Estabilidad & 8\% & Otras & 5\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item En el modelo agregado, el impacto social estaba entre los últimos. Para el 16\% es lo primero.
+  \item Con utilidades individuales se puede segmentar después, simular ofertas para cada persona y calcular alcances (TURF).
+  \item Las personas cuya característica principal es el impacto social caen todas (34 de 34) en la clase 2 del modelo de clases latentes: los dos métodos coinciden.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Tres enfoques comparados}
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & Grupos observados & Clases latentes & HB \\
+\midrule
+Qué estima & un $\mu$ por grupo & un $\mu$ por clase & un $\mu$ por persona \\
+Grupos & definidos antes & descubiertos & no hay grupos \\
+Cómo se decide & $z$ por ítem & BIC & distribución posterior \\
+Interpretación & directa & hay que nombrar las clases & distribuciones \\
+Necesita & la variable de grupo & varias tareas por persona & varias tareas por persona \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+No compiten: se pueden usar los tres y comparar lo que encuentra cada uno.
+\end{frame}
+
+
+% ============================================================
+\section{Calidad con estimaciones individuales}
+% ============================================================
+
+\begin{frame}{El RLH con Hierarchical Bayes}
+El RLH (semana 10) es la probabilidad promedio (media geométrica) que el modelo da a lo que la persona eligió. En la semana 10 se calculó con el modelo agregado. Con HB se calcula con las utilidades de cada persona, que es lo que propone Orme (2019):
+\begin{enumerate}
+  \item Simular personas que responden al azar con el mismo diseño.
+  \item Estimar HB solo con ellos, en una corrida aparte (si se mezclan con los reales, deforman la distribución común).
+  \item Usar el percentil 95 de su RLH como umbral.
+\end{enumerate}
+
+\vspace{0.2cm}
+\begin{itemize}
+  \item El azar ya no da $1/12$ (uno de los 12 pares, como en la semana 10): HB ajusta utilidades también a quien responde al azar, y eso infla su RLH. Por eso el umbral se toma de los simulados.
+  \item Orme (2019) advierte que si la encuesta es corta respecto del número de ítems, aumentan los falsos positivos (personas válidas clasificadas como respuestas al azar). Reporta que es común excluir entre 15\% y 30\% de los respondientes.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{¿Qué umbral con 9 tareas?}
+En la base simulada sabemos quién respondió al azar: de las 227 personas, 15. Los otros 212 son válidos (respondieron según sus preferencias). Con 300 personas simuladas al azar como referencia (RLH mediano 0.120; percentil 95, 0.154):
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Umbral (percentil del azar) & Válidos excluidos & Al azar excluidos \\
+\midrule
+50 & 11 de 212 & 8 de 15 \\
+75 & 22 de 212 & 11 de 15 \\
+95 & 58 de 212 & 12 de 15 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item En la semana 10 dijimos que el percentil 95 sirve con estimaciones individuales. Con 9 tareas para 12 ítems no alcanza: los válidos y los que responden al azar se superponen, y el percentil 95 excluiría al 27\% de los válidos.
+  \item El script usa la mediana del azar: excluye a 19 personas y quedan 208. Con el percentil 95 excluiría a 70.
+  \item Si el objetivo es detectar respuestas al azar, el diseño necesita más tareas por persona.
+\end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{TURF}
+% ============================================================
+
+\begin{frame}{Del ítem más importante a la combinación que llega a más gente}
+Una oferta de empleo solo puede destacar 3 características. ¿Cuáles elegir?
+\begin{itemize}
+  \item Lo intuitivo es tomar las 3 primeras del ranking.
+  \item Pero si las tres le importan al mismo grupo de personas, se repite el público y se deja fuera a otros.
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{TURF} (\emph{total unduplicated reach and frequency}) busca la combinación que llega a más personas distintas. Se necesita saber, para cada persona, qué ítems la ``alcanzan''. Con MaxDiff hay tres criterios (Sawtooth):
+\begin{itemize}
+  \item su ítem preferido está en la combinación;
+  \item algún ítem de la combinación supera un umbral de probabilidad;
+  \item en lugar de contar sí o no, se suma para cada persona la probabilidad de que elija algún ítem de la combinación.
+\end{itemize}
+Con la pregunta de imprescindibles hay un cuarto, directo: la combinación incluye algo que la persona marcó.
+\end{frame}
+
+
+\begin{frame}{TURF con la base simulada}
+Alcance: la combinación incluye al menos un imprescindible de la persona. Se evalúan las 220 combinaciones de 3 características entre las 208 personas que quedan tras el C5.
+
+\vspace{0.2cm}
+\begin{center}
+\small
+\begin{tabular}{lc}
+\toprule
+Combinación & Alcance \\
+\midrule
+Sueldo + Capacitación + Impacto social & 88\% \\
+Sueldo + Impacto social + Cultura & 88\% \\
+Las 3 más marcadas: Sueldo + Estabilidad + Capacitación & 83\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Estabilidad es la segunda más marcada, pero el 96\% de quienes la marcan también marcan el sueldo. De quienes marcan impacto social, solo el 30\% marca el sueldo: llega a otro grupo.
+  \item 10\% no marcó ningún imprescindible: ninguna combinación llega a esas personas.
+  \item Precaución: en una comparación de métodos para elegir paquetes de mensajes, el TURF basado en MaxDiff tuvo el peor desempeño y sumar los porcentajes de preferencia de los ítems funcionó mejor (Liakhovitski et al.\ 2015).
+\end{itemize}
+\end{frame}
+
+
+\end{document}

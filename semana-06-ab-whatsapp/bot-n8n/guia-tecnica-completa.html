@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Guia tecnica: Bot Karlan por WhatsApp</title>
+  
+  
+  <style>
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Helvetica, Arial, sans-serif;
+background: #fafafa;
+color: #1a1a1a;
+margin: 0;
+padding: 0;
+line-height: 1.55;
+font-size: 15px;
+}
+
+#TOC {
+position: fixed;
+top: 0; left: 0;
+width: 260px;
+height: 100vh;
+overflow-y: auto;
+background: #fff;
+border-right: 1px solid #e0e0e0;
+padding: 24px 18px 40px;
+font-size: 12.5px;
+}
+#TOC::before {
+content: "GUIA TECNICA";
+display: block;
+font-size: 10.5px;
+font-weight: 700;
+letter-spacing: 1.5px;
+color: #64748b;
+margin-bottom: 3px;
+}
+#TOC::after {
+content: "Bot Karlan por WhatsApp";
+display: block;
+font-size: 13px;
+font-weight: 600;
+color: #1E4266;
+margin-bottom: 18px;
+padding-bottom: 14px;
+border-bottom: 1px solid #e2e8f0;
+}
+#TOC ul { list-style: none; margin: 0; padding: 0; }
+#TOC ul ul {
+padding-left: 12px;
+margin: 3px 0 8px 0;
+border-left: 1px solid #edf2f7;
+}
+#TOC li { line-height: 1.35; }
+#TOC a {
+display: block;
+padding: 4px 8px;
+color: #4a5568;
+text-decoration: none;
+border-radius: 3px;
+font-size: 12.5px;
+}
+#TOC a:hover { background: #edf2f7; color: #1E4266; }
+#TOC > ul > li > a {
+font-weight: 600;
+color: #1a1a1a;
+font-size: 12.5px;
+padding: 6px 8px;
+margin-top: 4px;
+}
+#TOC::-webkit-scrollbar { width: 6px; }
+#TOC::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 3px; }
+#TOC::-webkit-scrollbar-track { background: transparent; }
+
+body > *:not(#TOC):not(script):not(style) {
+margin-left: 260px;
+max-width: calc(260px + 900px);
+padding: 0 48px;
+}
+header, .title { padding-top: 28px; }
+
+h1.title {
+font-size: 26px;
+margin: 8px 0 4px 0;
+color: #1a1a1a;
+font-weight: 700;
+letter-spacing: 0.1px;
+}
+h1 {
+font-size: 22px;
+margin: 44px 0 14px;
+color: #1a1a1a;
+letter-spacing: 0.3px;
+text-transform: uppercase;
+color: #1E4266;
+border-bottom: 2px solid #1E4266;
+padding-bottom: 8px;
+font-weight: 700;
+}
+h2 {
+font-size: 17px;
+margin: 32px 0 12px;
+color: #1a1a1a;
+font-weight: 700;
+scroll-margin-top: 20px;
+display: flex;
+align-items: baseline;
+gap: 10px;
+}
+h2 .step-badge {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+min-width: 28px;
+height: 22px;
+padding: 0 8px;
+background: #1E4266;
+color: white;
+border-radius: 4px;
+font-size: 11.5px;
+font-weight: 700;
+font-family: "SF Mono", Monaco, monospace;
+flex-shrink: 0;
+position: relative;
+top: -1px;
+}
+h3 {
+font-size: 13.5px;
+margin: 22px 0 8px;
+color: #4a5568;
+text-transform: uppercase;
+letter-spacing: 0.4px;
+font-weight: 700;
+scroll-margin-top: 20px;
+}
+h4 { font-size: 13.5px; margin: 16px 0 6px; color: #334155; font-weight: 600; }
+p { margin: 6px 0 12px; }
+strong { color: #0f172a; font-weight: 600; }
+em { color: #4a5568; }
+
+ul, ol { padding-left: 22px; margin: 6px 0 14px; }
+li { margin: 4px 0; }
+li > p { margin: 3px 0; }
+li > ul, li > ol { margin: 4px 0 6px; }
+
+code {
+background: #f1f5f9;
+color: #0f172a;
+padding: 1.5px 6px;
+border-radius: 3px;
+font-family: "SF Mono", Monaco, "Cascadia Code", monospace;
+font-size: 12.5px;
+border: 1px solid #e2e8f0;
+}
+pre {
+background: #f8fafc;
+color: #0f172a;
+border: 1px solid #e2e8f0;
+border-left: 3px solid #1E4266;
+border-radius: 4px;
+padding: 12px 16px;
+overflow-x: auto;
+font-size: 12.5px;
+font-family: "SF Mono", Monaco, "Cascadia Code", monospace;
+line-height: 1.5;
+margin: 10px 0 16px;
+}
+pre code {
+background: transparent;
+color: inherit;
+padding: 0;
+border: none;
+display: block;
+}
+
+table {
+border-collapse: collapse;
+width: 100%;
+font-size: 13px;
+margin: 10px 0 16px;
+background: white;
+border: 1px solid #e0e0e0;
+border-radius: 4px;
+overflow: hidden;
+}
+th {
+background: #edf2f7;
+text-align: left;
+padding: 10px 12px;
+color: #1E4266;
+font-weight: 600;
+font-size: 12.5px;
+border-bottom: 2px solid #cbd5e0;
+}
+td {
+padding: 8px 12px;
+border-bottom: 1px solid #edf2f7;
+vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #f8fafc; }
+
+blockquote {
+margin: 12px 0 16px;
+padding: 12px 16px 12px 42px;
+background: #fef3c7;
+border-left: 3px solid #d97706;
+color: #78350f;
+font-size: 13.5px;
+border-radius: 3px;
+position: relative;
+}
+blockquote::before {
+content: "⚠";
+position: absolute;
+left: 14px; top: 10px;
+font-size: 16px;
+}
+blockquote p { margin: 3px 0; }
+blockquote strong { color: #78350f; }
+
+.callout-info {
+margin: 12px 0 16px;
+padding: 12px 16px;
+background: #dbeafe;
+border-left: 3px solid #1E4266;
+color: #1e3a8a;
+font-size: 13.5px;
+border-radius: 3px;
+}
+.callout-success {
+margin: 12px 0 16px;
+padding: 12px 16px;
+background: #dcfce7;
+border-left: 3px solid #16a34a;
+color: #166534;
+font-size: 13.5px;
+border-radius: 3px;
+}
+
+hr {
+border: none;
+border-top: 1px solid #e2e8f0;
+margin: 36px 0;
+}
+
+a { color: #1E4266; text-decoration: none; border-bottom: 1px solid transparent; }
+a:hover { border-bottom-color: #1E4266; }
+
+@media (max-width: 950px) {
+#TOC {
+position: static;
+width: 100%;
+height: auto;
+border-right: none;
+border-bottom: 1px solid #e2e8f0;
+}
+body > *:not(#TOC):not(script):not(style) {
+margin-left: 0;
+max-width: 100%;
+padding: 0 20px;
+}
+}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Guia tecnica: Bot Karlan por WhatsApp</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#guia-tecnica-completa-bot-karlan-por-whatsapp" id="toc-guia-tecnica-completa-bot-karlan-por-whatsapp">Guia tecnica
+completa: Bot Karlan por WhatsApp</a>
+<ul>
+<li><a href="#indice" id="toc-indice">Indice</a></li>
+</ul></li>
+<li><a href="#parte-1-fundamentos" id="toc-parte-1-fundamentos">Parte 1:
+Fundamentos</a>
+<ul>
+<li><a href="#arquitectura-general-del-sistema" id="toc-arquitectura-general-del-sistema">1. Arquitectura general del
+sistema</a></li>
+<li><a href="#como-se-comunica-cada-pieza" id="toc-como-se-comunica-cada-pieza">2. Como se comunica cada pieza</a>
+<ul>
+<li><a href="#envio-outbound-bot-manda-mensaje-al-participante" id="toc-envio-outbound-bot-manda-mensaje-al-participante">Envio outbound
+(bot manda mensaje al participante)</a></li>
+<li><a href="#recepcion-inbound-participante-responde-al-bot" id="toc-recepcion-inbound-participante-responde-al-bot">Recepcion
+inbound (participante responde al bot)</a></li>
+<li><a href="#analisis-docente-corre-r" id="toc-analisis-docente-corre-r">Analisis (docente corre R)</a></li>
+</ul></li>
+<li><a href="#que-necesita-el-participante" id="toc-que-necesita-el-participante">3. Que necesita el
+participante</a></li>
+<li><a href="#prerequisitos-del-entorno" id="toc-prerequisitos-del-entorno">4. Prerequisitos del entorno</a>
+<ul>
+<li><a href="#requisitos-de-la-computadora" id="toc-requisitos-de-la-computadora">4.1. Requisitos de la
+computadora</a></li>
+<li><a href="#cuentas-que-hay-que-crear" id="toc-cuentas-que-hay-que-crear">4.2. Cuentas que hay que
+crear</a></li>
+<li><a href="#prerequisitos-institucionales-importantes-no-obvios" id="toc-prerequisitos-institucionales-importantes-no-obvios">4.3.
+Prerequisitos institucionales (importantes, no obvios)</a></li>
+<li><a href="#instalar-r" id="toc-instalar-r">4.4. Instalar R</a></li>
+<li><a href="#instalar-qrencode-para-generar-el-qr-de-inscripcion" id="toc-instalar-qrencode-para-generar-el-qr-de-inscripcion">4.5.
+Instalar qrencode (para generar el QR de inscripcion)</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#parte-2-instalar-el-software-base" id="toc-parte-2-instalar-el-software-base">Parte 2: Instalar el software
+base</a>
+<ul>
+<li><a href="#instalar-node.js-version-24-o-superior" id="toc-instalar-node.js-version-24-o-superior">5. Instalar Node.js
+version 24 o superior</a>
+<ul>
+<li><a href="#en-mac" id="toc-en-mac">En Mac</a></li>
+<li><a href="#en-windows" id="toc-en-windows">En Windows</a></li>
+</ul></li>
+<li><a href="#verificar-que-node.js-quedo-bien-instalado" id="toc-verificar-que-node.js-quedo-bien-instalado">6. Verificar que
+Node.js quedo bien instalado</a></li>
+<li><a href="#instalar-n8n-via-npm" id="toc-instalar-n8n-via-npm">7.
+Instalar n8n via npm</a></li>
+<li><a href="#primer-arranque-de-n8n" id="toc-primer-arranque-de-n8n">8.
+Primer arranque de n8n</a></li>
+<li><a href="#crear-la-cuenta-owner-de-n8n" id="toc-crear-la-cuenta-owner-de-n8n">9. Crear la cuenta owner de
+n8n</a></li>
+</ul></li>
+<li><a href="#parte-3-cuentas-cloud" id="toc-parte-3-cuentas-cloud">Parte 3: Cuentas cloud</a>
+<ul>
+<li><a href="#instalar-cloudflared" id="toc-instalar-cloudflared">10.
+Instalar cloudflared</a>
+<ul>
+<li><a href="#en-mac-1" id="toc-en-mac-1">En Mac</a></li>
+<li><a href="#en-windows-1" id="toc-en-windows-1">En Windows</a></li>
+</ul></li>
+<li><a href="#crear-cuenta-twilio" id="toc-crear-cuenta-twilio">11.
+Crear cuenta Twilio</a></li>
+<li><a href="#registrar-el-sender-whatsapp-en-twilio" id="toc-registrar-el-sender-whatsapp-en-twilio">12. Registrar el sender
+WhatsApp en Twilio</a>
+<ul>
+<li><a href="#camino-a-recomendado-para-produccion-numero-propio-meta-approval" id="toc-camino-a-recomendado-para-produccion-numero-propio-meta-approval">Camino
+A (recomendado para produccion): numero propio + Meta approval</a></li>
+<li><a href="#camino-b-rapido-sin-espera-twilio-whatsapp-sandbox" id="toc-camino-b-rapido-sin-espera-twilio-whatsapp-sandbox">Camino B
+(rapido, sin espera): Twilio WhatsApp Sandbox</a></li>
+</ul></li>
+<li><a href="#entender-que-es-un-template-en-whatsapp-business" id="toc-entender-que-es-un-template-en-whatsapp-business">13. Entender
+que es un template en WhatsApp Business</a></li>
+<li><a href="#crear-el-template-en-twilio-content-template-builder" id="toc-crear-el-template-en-twilio-content-template-builder">14. Crear
+el template en Twilio Content Template Builder</a></li>
+<li><a href="#crear-cuenta-supabase-y-proyecto" id="toc-crear-cuenta-supabase-y-proyecto">15. Crear cuenta Supabase y
+proyecto</a>
+<ul>
+<li><a href="#crear-el-proyecto" id="toc-crear-el-proyecto">Crear el
+proyecto</a></li>
+<li><a href="#obtener-las-credenciales-de-la-api" id="toc-obtener-las-credenciales-de-la-api">Obtener las credenciales de
+la API</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#parte-4-base-de-datos" id="toc-parte-4-base-de-datos">Parte 4: Base de datos</a>
+<ul>
+<li><a href="#correr-el-schema-sql" id="toc-correr-el-schema-sql">16.
+Correr el schema SQL</a></li>
+<li><a href="#verificar-que-las-4-tablas-y-la-vista-existan" id="toc-verificar-que-las-4-tablas-y-la-vista-existan">17. Verificar que
+las 4 tablas y la vista existan</a></li>
+<li><a href="#insertar-los-participantes-en-la-tabla" id="toc-insertar-los-participantes-en-la-tabla">18. Insertar los
+participantes en la tabla</a></li>
+</ul></li>
+<li><a href="#parte-5-configurar-n8n" id="toc-parte-5-configurar-n8n">Parte 5: Configurar n8n</a>
+<ul>
+<li><a href="#agregar-credencial-de-twilio-en-n8n" id="toc-agregar-credencial-de-twilio-en-n8n">19. Agregar credencial de
+Twilio en n8n</a></li>
+<li><a href="#agregar-credencial-de-supabase-en-n8n" id="toc-agregar-credencial-de-supabase-en-n8n">20. Agregar credencial de
+Supabase en n8n</a></li>
+<li><a href="#importar-los-4-workflows-json" id="toc-importar-los-4-workflows-json">21. Importar los 4 workflows
+JSON</a></li>
+<li><a href="#configurar-credenciales-en-cada-nodo" id="toc-configurar-credenciales-en-cada-nodo">22. Configurar
+credenciales en cada nodo</a>
+<ul>
+<li><a href="#nodos-por-workflow" id="toc-nodos-por-workflow">Nodos por
+workflow</a></li>
+</ul></li>
+<li><a href="#entender-el-guion-del-bot-maquina-de-estados" id="toc-entender-el-guion-del-bot-maquina-de-estados">23. Entender el
+guion del bot: maquina de estados</a></li>
+<li><a href="#activar-los-workflows-0-y-2-generar-el-qr" id="toc-activar-los-workflows-0-y-2-generar-el-qr">24. Activar los
+workflows 0 y 2 + generar el QR</a>
+<ul>
+<li><a href="#generar-el-qr-del-formulario-de-inscripcion" id="toc-generar-el-qr-del-formulario-de-inscripcion">Generar el QR del
+formulario de inscripcion</a></li>
+<li><a href="#detalle-tecnico-del-form-trigger" id="toc-detalle-tecnico-del-form-trigger">Detalle tecnico del Form
+Trigger</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#parte-6-exponer-n8n-a-internet" id="toc-parte-6-exponer-n8n-a-internet">Parte 6: Exponer n8n a
+internet</a>
+<ul>
+<li><a href="#entender-que-hace-cloudflared" id="toc-entender-que-hace-cloudflared">25. Entender que hace
+cloudflared</a></li>
+<li><a href="#arrancar-cloudflared" id="toc-arrancar-cloudflared">26.
+Arrancar cloudflared</a></li>
+<li><a href="#configurar-la-url-del-webhook-en-el-sender-twilio" id="toc-configurar-la-url-del-webhook-en-el-sender-twilio">27.
+Configurar la URL del webhook en el sender Twilio</a></li>
+</ul></li>
+<li><a href="#parte-7-ejecutar-el-piloto" id="toc-parte-7-ejecutar-el-piloto">Parte 7: Ejecutar el piloto</a>
+<ul>
+<li><a href="#recolectar-participantes-con-el-workflow-0" id="toc-recolectar-participantes-con-el-workflow-0">28. Recolectar
+participantes con el workflow 0</a></li>
+<li><a href="#ejecutar-el-workflow-1-contacto-inicial" id="toc-ejecutar-el-workflow-1-contacto-inicial">29. Ejecutar el
+workflow 1 (contacto inicial)</a></li>
+<li><a href="#conversacion-tipo-del-participante" id="toc-conversacion-tipo-del-participante">30. Conversacion tipo del
+participante</a></li>
+<li><a href="#ejecutar-el-workflow-3-follow-up-outcome" id="toc-ejecutar-el-workflow-3-follow-up-outcome">31. Ejecutar el
+workflow 3 (follow-up outcome)</a></li>
+<li><a href="#verificar-en-supabase-que-los-datos-entraron-bien" id="toc-verificar-en-supabase-que-los-datos-entraron-bien">32. Verificar
+en Supabase que los datos entraron bien</a></li>
+</ul></li>
+<li><a href="#parte-8-analisis-en-r" id="toc-parte-8-analisis-en-r">Parte 8: Analisis en R</a>
+<ul>
+<li><a href="#instalar-los-paquetes-de-r-necesarios" id="toc-instalar-los-paquetes-de-r-necesarios">33. Instalar los paquetes
+de R necesarios</a></li>
+<li><a href="#correr-el-analizar.r-contra-supabase" id="toc-correr-el-analizar.r-contra-supabase">34. Correr el analizar.R
+contra Supabase</a></li>
+<li><a href="#interpretar-la-salida-del-script" id="toc-interpretar-la-salida-del-script">35. Interpretar la salida del
+script</a></li>
+<li><a href="#descargar-snapshot-y-extender-local-para-testing" id="toc-descargar-snapshot-y-extender-local-para-testing">36. Descargar
+snapshot y extender local para testing</a>
+<ul>
+<li><a href="#descargar-snapshot" id="toc-descargar-snapshot">Descargar
+snapshot</a></li>
+<li><a href="#extender-con-simulacion" id="toc-extender-con-simulacion">Extender con simulacion</a></li>
+<li><a href="#correr-analisis-sobre-datos-extendidos" id="toc-correr-analisis-sobre-datos-extendidos">Correr analisis sobre
+datos extendidos</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#parte-9-troubleshooting" id="toc-parte-9-troubleshooting">Parte 9: Troubleshooting</a>
+<ul>
+<li><a href="#problemas-de-path-y-version-de-node" id="toc-problemas-de-path-y-version-de-node">37. Problemas de PATH y
+version de Node</a></li>
+<li><a href="#problemas-de-instalacion-de-n8n" id="toc-problemas-de-instalacion-de-n8n">38. Problemas de instalacion de
+n8n</a></li>
+<li><a href="#problemas-de-credenciales-en-n8n" id="toc-problemas-de-credenciales-en-n8n">39. Problemas de credenciales
+en n8n</a></li>
+<li><a href="#problemas-del-webhook-de-twilio" id="toc-problemas-del-webhook-de-twilio">40. Problemas del webhook de
+Twilio</a>
+<ul>
+<li><a href="#la-url-de-cloudflared-cambio-caso-mas-comun" id="toc-la-url-de-cloudflared-cambio-caso-mas-comun">La URL de
+cloudflared cambio (caso mas comun)</a></li>
+</ul></li>
+<li><a href="#problemas-del-schema-en-supabase" id="toc-problemas-del-schema-en-supabase">41. Problemas del schema en
+Supabase</a></li>
+<li><a href="#problemas-al-ejecutar-workflows" id="toc-problemas-al-ejecutar-workflows">42. Problemas al ejecutar
+workflows</a></li>
+<li><a href="#problemas-del-analisis-r" id="toc-problemas-del-analisis-r">43. Problemas del analisis R</a></li>
+<li><a href="#referencias" id="toc-referencias">Referencias</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="guia-tecnica-completa-bot-karlan-por-whatsapp">Guia tecnica
+completa: Bot Karlan por WhatsApp</h1>
+<p>Curso 1INT46 - Bloque IV - Semana 6</p>
+<p>Esta guia documenta paso a paso, con detalle profundo y sin omitir
+nada, el proceso para construir un sistema experimental A/B por WhatsApp
+que replica Karlan et al. (2016).</p>
+<p>Al terminar, el docente o el grupo del TG1 podran correr un piloto
+con sus propios participantes, capturar meta y outcome numericos, y
+estimar ITT sobre 3 outcomes (binario, monto, ratio).</p>
+<h2 id="indice">Indice</h2>
+<p><strong>Parte 1: Fundamentos</strong> 1. Arquitectura general del
+sistema 2. Como se comunica cada pieza 3. Que necesita el participante
+4. Prerequisitos del entorno</p>
+<p><strong>Parte 2: Instalar el software base</strong> 5. Instalar
+Node.js version 24 o superior 6. Verificar que Node.js quedo bien
+instalado 7. Instalar n8n via npm 8. Primer arranque de n8n 9. Crear la
+cuenta owner de n8n</p>
+<p><strong>Parte 3: Cuentas cloud</strong> 10. Instalar cloudflared 11.
+Crear cuenta Twilio 12. Registrar el sender WhatsApp en Twilio 13.
+Entender que es un template en WhatsApp Business 14. Crear el template
+en Twilio Content Template Builder 15. Crear cuenta Supabase y
+proyecto</p>
+<p><strong>Parte 4: Base de datos</strong> 16. Correr el schema SQL 17.
+Verificar que las 4 tablas y la vista existan 18. Insertar los
+participantes en la tabla</p>
+<p><strong>Parte 5: Configurar n8n</strong> 19. Agregar credencial de
+Twilio en n8n 20. Agregar credencial de Supabase en n8n 21. Importar los
+4 workflows JSON 22. Configurar credenciales en cada nodo 23. Entender
+el guion del bot: maquina de estados 24. Activar los workflows 0 y 2 +
+generar el QR</p>
+<p><strong>Parte 6: Exponer n8n a internet</strong> 25. Entender que
+hace cloudflared 26. Arrancar cloudflared 27. Configurar la URL del
+webhook en el sender Twilio</p>
+<p><strong>Parte 7: Ejecutar el piloto</strong> 28. Recolectar
+participantes con el workflow 0 (QR) 29. Ejecutar el workflow 1
+(contacto inicial) 30. Conversacion tipo del participante 31. Ejecutar
+el workflow 3 (follow-up outcome) 32. Verificar en Supabase que los
+datos entraron bien</p>
+<p><strong>Parte 8: Analisis en R</strong> 33. Instalar los paquetes de
+R necesarios 34. Correr el analizar.R contra Supabase 35. Interpretar la
+salida del script 36. Descargar snapshot y extender local para
+testing</p>
+<p><strong>Parte 9: Troubleshooting</strong> 37. Problemas de PATH y
+version de Node 38. Problemas de instalacion de n8n 39. Problemas de
+credenciales en n8n 40. Problemas del webhook de Twilio (+ actualizar
+cuando el tunel cambia) 41. Problemas del schema en Supabase 42.
+Problemas al ejecutar workflows 43. Problemas del analisis R</p>
+<hr />
+<h1 id="parte-1-fundamentos">Parte 1: Fundamentos</h1>
+<h2 id="arquitectura-general-del-sistema">1. Arquitectura general del
+sistema</h2>
+<p>El bot Karlan por WhatsApp esta compuesto por 6 piezas
+interconectadas.</p>
+<pre><code>+-------------------+       +--------------------+
+|  Docente / grupo  |       |    Participante    |
+|  ejecuta flujos   |       |  (celular WhatsApp)|
++---------+---------+       +---------+----------+
+          |                           ^
+          v                           |
++-------------------+       +--------------------+
+|      n8n local    |       |   Meta / WhatsApp  |
+|  (workflows API)  |&lt;-----&gt;|      Cloud API     |
++---------+---------+       +---------+----------+
+          |                           ^
+          v                           |
++-------------------+       +--------------------+
+|      Supabase     |       |       Twilio       |
+|  (Postgres cloud) |       |  (BSP: envio + rx) |
++---------+---------+       +---------+----------+
+          ^                           |
+          |                           v
+          +---------------------------+
+          |
+          v
++-------------------+
+|     R local       |
+|  (analisis ITT)   |
++-------------------+</code></pre>
+<p>Rol de cada pieza:</p>
+<table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Rol</th>
+<th>Vive en</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Node.js</strong></td>
+<td>Motor JavaScript que corre n8n</td>
+<td>Computadora local</td>
+</tr>
+<tr>
+<td><strong>n8n</strong></td>
+<td>Orquestador visual de workflows</td>
+<td>Computadora local</td>
+</tr>
+<tr>
+<td><strong>cloudflared</strong></td>
+<td>Tunel publico hacia n8n local</td>
+<td>Computadora local</td>
+</tr>
+<tr>
+<td><strong>Twilio</strong></td>
+<td>Proveedor: manda y recibe WhatsApp</td>
+<td>Cloud</td>
+</tr>
+<tr>
+<td><strong>Meta WhatsApp</strong></td>
+<td>Canal real de mensajeria</td>
+<td>Cloud</td>
+</tr>
+<tr>
+<td><strong>Supabase</strong></td>
+<td>Base de datos Postgres</td>
+<td>Cloud</td>
+</tr>
+<tr>
+<td><strong>R</strong></td>
+<td>Analisis estadistico</td>
+<td>Computadora local</td>
+</tr>
+</tbody>
+</table>
+<p>Esta arquitectura tiene una virtud pedagogica: cada componente es
+reemplazable. n8n puede ser Python + FastAPI. Supabase puede ser
+Postgres local. Twilio puede ser Meta Cloud API directo. Los grupos del
+TG1 pueden ajustar segun sus preferencias.</p>
+<h2 id="como-se-comunica-cada-pieza"><span class="step-badge">02</span><span>Como se comunica cada pieza</span></h2>
+<p>El flujo de datos es asincrono. Sigue este orden logico:</p>
+<h3 id="envio-outbound-bot-manda-mensaje-al-participante">Envio outbound
+(bot manda mensaje al participante)</h3>
+<pre><code>Docente ejecuta workflow desde n8n
+  -&gt; n8n hace request HTTP POST a Twilio API
+  -&gt; Twilio pasa el mensaje a Meta WhatsApp Cloud API
+  -&gt; Meta entrega el mensaje al celular del participante</code></pre>
+<h3 id="recepcion-inbound-participante-responde-al-bot">Recepcion
+inbound (participante responde al bot)</h3>
+<pre><code>Participante manda WhatsApp al numero del sender
+  -&gt; Meta recibe el mensaje
+  -&gt; Meta lo entrega a Twilio (Twilio es el BSP)
+  -&gt; Twilio hace request HTTP POST al webhook configurado
+  -&gt; Cloudflared recibe la request (URL publica)
+  -&gt; Cloudflared reenvia a n8n local (localhost:5678)
+  -&gt; n8n dispara el workflow 2 con los datos del mensaje
+  -&gt; Workflow 2 procesa y guarda en Supabase
+  -&gt; Workflow 2 responde con TwiML XML
+  -&gt; Twilio parsea el TwiML y envia el mensaje de vuelta al participante</code></pre>
+<h3 id="analisis-docente-corre-r">Analisis (docente corre R)</h3>
+<pre><code>R (local) hace request HTTP a Supabase REST API
+  -&gt; Supabase devuelve JSON con las filas de vista_analisis
+  -&gt; R corre las regresiones (lm, tidy, etc.)
+  -&gt; R genera graficos y CSV local</code></pre>
+<h2 id="que-necesita-el-participante">3. Que necesita el
+participante</h2>
+<p>Del lado del participante lo unico que se requiere es un celular con
+WhatsApp instalado y con datos o wifi.</p>
+<p><strong>No</strong> necesita: - Instalar ninguna app adicional. -
+Registrarse en ningun sitio web. - Crear cuenta con el bot. - Hacer
+opt-in por SMS (a diferencia del sandbox Twilio, con el sender
+registrado en Meta se puede iniciar conversacion sin opt-in gracias al
+template aprobado).</p>
+<h2 id="prerequisitos-del-entorno"><span class="step-badge">04</span><span>Prerequisitos del entorno</span></h2>
+<h3 id="requisitos-de-la-computadora">4.1. Requisitos de la
+computadora</h3>
+<table>
+<thead>
+<tr>
+<th>Requisito</th>
+<th>Version</th>
+<th>Como verificar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sistema operativo</td>
+<td>Mac 12+ o Windows 10/11</td>
+<td>–</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td>4 GB minimo (recomendado 8 GB)</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Espacio en disco</td>
+<td>3 GB libres</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Conexion a internet</td>
+<td>Estable, cable o wifi</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Homebrew (solo Mac)</td>
+<td>Cualquier version reciente</td>
+<td><code>brew --version</code></td>
+</tr>
+<tr>
+<td>Git (opcional)</td>
+<td>Cualquier version</td>
+<td><code>git --version</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Si no hay Homebrew en Mac</strong>, instalar antes de
+todo:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/bin/bash</span> <span class="at">-c</span> <span class="st">&quot;</span><span class="va">$(</span><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh<span class="va">)</span><span class="st">&quot;</span></span></code></pre></div>
+<p>Al final imprime dos comandos para agregar Homebrew al PATH.
+Copiarlos y ejecutarlos tal cual, si no <code>brew</code> no se
+encuentra.</p>
+<h3 id="cuentas-que-hay-que-crear">4.2. Cuentas que hay que crear</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Cuenta</th>
+<th>Costo</th>
+<th>Se crea con</th>
+<th>Para que sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Twilio</td>
+<td>Trial USD 15 gratis, luego pay-as-you-go</td>
+<td>Correo + tarjeta de credito</td>
+<td>Enviar WhatsApp</td>
+</tr>
+<tr>
+<td>Supabase</td>
+<td>Free tier (500 MB DB, 50 MB storage)</td>
+<td>Correo o GitHub</td>
+<td>Base de datos</td>
+</tr>
+<tr>
+<td>Meta Business Manager</td>
+<td>Gratis</td>
+<td>Cuenta Facebook personal</td>
+<td>Aprobar templates de WhatsApp Business</td>
+</tr>
+</tbody>
+</table>
+<h3 id="prerequisitos-institucionales-importantes-no-obvios">4.3.
+Prerequisitos institucionales (importantes, no obvios)</h3>
+<p>Estos requerimientos externos suelen ser el mayor cuello de botella.
+Verificar ANTES de empezar:</p>
+<ul>
+<li><strong>Tarjeta de credito</strong>: Twilio pide una para validar la
+cuenta trial (no cobra si no gastas los USD 15). Puede ser cualquiera
+(Visa/MC/Amex). Debit no siempre funciona.</li>
+<li><strong>Cuenta Facebook personal activa</strong>: para crear el Meta
+Business Manager hace falta iniciar sesion con FB. Si no tienes
+Facebook, crear una cuenta temporal.</li>
+<li><strong>Numero de telefono libre para WhatsApp Business</strong>: el
+numero que uses para el bot NO puede tener WhatsApp comun instalado.
+Opciones: (a) usar un numero nuevo (chip nuevo o eSIM), (b) desinstalar
+WhatsApp del numero personal, (c) usar el sandbox de Twilio (gratis, sin
+numero propio, pero limitado a numeros que se autoregistran).</li>
+<li><strong>Correo institucional o personal</strong>: recibir codigos de
+verificacion. No usar correos temporales tipo mailinator.</li>
+</ul>
+<h3 id="instalar-r">4.4. Instalar R</h3>
+<p>R version 4.2 o superior. Si no esta instalado:</p>
+<ul>
+<li><strong>Mac</strong>: <code>brew install r</code></li>
+<li><strong>Windows</strong>: descargar el instalador de
+https://cran.r-project.org/bin/windows/base/ y ejecutar el
+<code>.exe</code>.</li>
+</ul>
+<p>Verificar en cualquier terminal:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">R</span> <span class="at">--version</span></span></code></pre></div>
+<p>Debe mostrar <code>R version 4.2.x</code> o superior.</p>
+<h3 id="instalar-qrencode-para-generar-el-qr-de-inscripcion">4.5.
+Instalar qrencode (para generar el QR de inscripcion)</h3>
+<ul>
+<li><strong>Mac</strong>: <code>brew install qrencode</code></li>
+<li><strong>Windows</strong>: no hay binario oficial. Usar generador
+online (ej: <code>qr-code-generator.com</code>) pegando la URL del
+formulario.</li>
+</ul>
+<hr />
+<h1 id="parte-2-instalar-el-software-base">Parte 2: Instalar el software
+base</h1>
+<h2 id="instalar-node.js-version-24-o-superior">5. Instalar Node.js
+version 24 o superior</h2>
+<p>n8n exige Node.js version 24 o mas nueva. Al momento de escribir esta
+guia (2026-09), la version mas reciente estable es v26.</p>
+<p><strong>No instalar la version LTS</strong> que sale por defecto en
+el sitio de Node.js. La LTS actual (v22) no cumple el minimo de n8n.</p>
+<h3 id="en-mac">En Mac</h3>
+<p>Con Homebrew, correr:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install node</span></code></pre></div>
+<p>Homebrew instala la version mas reciente estable disponible. Al
+momento son v26.x.</p>
+<p>Espera ~2 minutos. Durante la instalacion aparecen mensajes de
+progreso. No cerrar la terminal.</p>
+<p>Al terminar aparece algo como:</p>
+<pre><code>==&gt; Downloading https://ghcr.io/v2/homebrew/core/node/manifests/26.9.0
+==&gt; Pouring node--26.9.0.arm64_sequoia.bottle.tar.gz
+==&gt; node dependencies:
+    ca-certificates icu4c@77
+    ...</code></pre>
+<h3 id="en-windows">En Windows</h3>
+<ol type="1">
+<li>Abrir un navegador.</li>
+<li>Ir a https://nodejs.org/en/download</li>
+<li>En la seccion <strong>Prebuilt Installer</strong> elegir:
+<ul>
+<li>Version: la mas nueva (la que dice “Current”, no la “LTS”)</li>
+<li>OS: Windows</li>
+<li>Arquitectura: x64 (a menos que la maquina sea ARM)</li>
+</ul></li>
+<li>Descargar el archivo <code>.msi</code>.</li>
+<li>Doble click en el archivo descargado.</li>
+<li>En el asistente:
+<ul>
+<li>Aceptar el acuerdo de licencia.</li>
+<li>Ubicacion de instalacion: dejar la default.</li>
+<li>Custom setup: dejar los checkboxes por defecto.</li>
+<li><strong>En “Tools for Native Modules”, marcar la casilla</strong>
+que dice “Automatically install the necessary tools”. Esto instala
+Chocolatey + Python + Visual Studio Build Tools, necesarios para que n8n
+compile modulos nativos como sqlite3.</li>
+</ul></li>
+<li>Click en <code>Install</code>. Puede pedir permisos de
+administrador.</li>
+<li>Al terminar, puede abrirse una ventana negra pidiendo instalar
+Visual Studio Build Tools. <strong>Aceptar y esperar 10-15
+minutos</strong>. No cerrar esa ventana aunque parezca colgada.</li>
+<li>Al terminar, cerrar todas las ventanas.</li>
+</ol>
+<h2 id="verificar-que-node.js-quedo-bien-instalado">6. Verificar que
+Node.js quedo bien instalado</h2>
+<p>Abrir una terminal nueva (Terminal en Mac, PowerShell en Windows) y
+correr:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> <span class="at">--version</span></span></code></pre></div>
+<p><strong>Salida esperada</strong>: <code>v24.x.x</code> o
+<code>v26.x.x</code>.</p>
+<p><strong>Si aparece otra version</strong> (por ejemplo
+<code>v20.x.x</code>):</p>
+<p>Puede ser que otra aplicacion tenga su propio Node priorizado en el
+PATH. En Mac, si esta Codex, VS Code Server, anaconda u otra herramienta
+con Node embebido, el shell puede tomar ese Node antes que el de
+Homebrew.</p>
+<p>Chequear cual Node esta activo:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span> node</span></code></pre></div>
+<p>Si NO aparece <code>/opt/homebrew/bin/node</code> (Mac) o
+<code>C:\Program Files\nodejs\node.exe</code> (Windows), significa que
+hay conflicto de PATH. Ver la seccion 37.</p>
+<p>Verificar tambien npm:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> <span class="at">--version</span></span></code></pre></div>
+<p>Debe mostrar un numero como <code>10.x.x</code> o
+<code>11.x.x</code>.</p>
+<h2 id="instalar-n8n-via-npm"><span class="step-badge">07</span><span>Instalar n8n via npm</span></h2>
+<p>En cualquier terminal (Mac o Windows), correr:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install <span class="at">-g</span> n8n</span></code></pre></div>
+<p><strong>Que hace este comando</strong>: - <code>npm</code> es el
+gestor de paquetes de Node. - <code>install</code> baja el paquete. -
+<code>-g</code> es “global” (queda disponible para todo el sistema, no
+solo en el directorio actual). - <code>n8n</code> es el nombre del
+paquete.</p>
+<p>Va a tardar entre <strong>5 y 10 minutos</strong>. Aparecen
+muchisimas lineas de progreso: 2000+ paquetes se descargan. Ademas se
+compilan modulos nativos como <code>sqlite3</code>, <code>bcrypt</code>
+y <code>sharp</code> con <code>node-gyp</code>.</p>
+<p><strong>No interrumpir el proceso</strong> aunque parezca colgado. Si
+se interrumpe, la instalacion queda corrupta y hay que empezar de
+nuevo.</p>
+<p>Al terminar aparece algo como:</p>
+<pre><code>added 2267 packages in 5m</code></pre>
+<p>Verificar:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">n8n</span> <span class="at">--version</span></span></code></pre></div>
+<p>Debe mostrar un numero (por ejemplo <code>2.40.5</code> o mas
+nuevo).</p>
+<p><strong>Si aparece “command not found: n8n”</strong>: la instalacion
+no genero el symlink correctamente. Ver seccion 38.</p>
+<p><strong>Si aparece “SQLite package has not been found
+installed”</strong>: la instalacion se corrompio (probablemente se
+interrumpio). Reinstalar desde cero. Ver seccion 38.</p>
+<h2 id="primer-arranque-de-n8n"><span class="step-badge">08</span><span>Primer arranque de n8n</span></h2>
+<p>Abrir una terminal (dejarla abierta durante toda la sesion):</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">n8n</span> start</span></code></pre></div>
+<p><strong>Que hace</strong>: - Arranca el servidor HTTP en el puerto
+5678. - Inicializa la base SQLite local en
+<code>~/.n8n/database.sqlite</code>. - Carga los workflows y
+credenciales existentes. - Levanta el editor web en
+<code>http://localhost:5678</code>.</p>
+<p>Aparece un flujo largo de mensajes. Los importantes son:</p>
+<pre><code>Initializing n8n process
+n8n ready on ::, port 5678
+n8n Task Broker ready on 127.0.0.1, port 5679
+...
+Version: 2.40.5
+...
+Editor is now accessible via:
+http://localhost:5678</code></pre>
+<p><strong>No cerrar esta terminal</strong>. Si se cierra o se apaga la
+Mac, n8n se apaga. Se puede minimizar sin problema.</p>
+<p><strong>Si aparece “port 5678 is already in use”</strong>: otra
+instancia de n8n esta corriendo. Cerrar todas las terminales que tengan
+n8n o correr <code>pkill -f &quot;n8n start&quot;</code> y volver a arrancar. Ver
+seccion 42.</p>
+<h2 id="crear-la-cuenta-owner-de-n8n">9. Crear la cuenta owner de
+n8n</h2>
+<p>Abrir un navegador (Chrome o Safari) e ir a:</p>
+<pre><code>http://localhost:5678/setup</code></pre>
+<p>Aparece el formulario de “Set up owner account”.</p>
+<p>Completar:</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor sugerido</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email address</td>
+<td>Cualquier correo</td>
+<td>Es solo local, no se comparte</td>
+</tr>
+<tr>
+<td>First name</td>
+<td>Nombre real</td>
+<td></td>
+</tr>
+<tr>
+<td>Last name</td>
+<td>Apellido real</td>
+<td></td>
+</tr>
+<tr>
+<td>Password</td>
+<td>Al menos 8 caracteres</td>
+<td><strong>Guardar</strong> en un lugar seguro</td>
+</tr>
+</tbody>
+</table>
+<p>Click en <code>Next</code>.</p>
+<p>Puede aparecer una pantalla de “Customize your n8n” preguntando en
+que se usa la herramienta. Contestar o saltar
+(<code>Skip setup</code>).</p>
+<p>Puede aparecer una pantalla del “n8n Assistant” (asistente AI).
+Cerrar con la X o con la tecla Esc.</p>
+<p>Deberia caer al dashboard vacio con un boton grande
+<code>+ Workflow</code> al centro.</p>
+<p><strong>Si aparece “Sign in” en lugar de “Sign up”</strong>: hay un
+owner previo. Reset:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># En la terminal donde corre n8n, Ctrl+C</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="ex">n8n</span> user-management:reset</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Luego arrancar de nuevo</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="ex">n8n</span> start</span></code></pre></div>
+<p>Ir de nuevo a <code>http://localhost:5678/setup</code>. Ver seccion
+38.</p>
+<hr />
+<h1 id="parte-3-cuentas-cloud">Parte 3: Cuentas cloud</h1>
+<h2 id="instalar-cloudflared"><span class="step-badge">10</span><span>Instalar cloudflared</span></h2>
+<p>Cloudflared es un tunel oficial de Cloudflare. Se necesita porque n8n
+corre en <code>localhost:5678</code> (solo accesible desde la propia
+computadora), y Twilio necesita una URL publica para enviar los webhooks
+entrantes.</p>
+<h3 id="en-mac-1">En Mac</h3>
+<div class="sourceCode" id="cb19"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install cloudflared</span></code></pre></div>
+<p>Verificar:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cloudflared</span> <span class="at">--version</span></span></code></pre></div>
+<p>Debe mostrar algo como <code>cloudflared version 2026.9.1</code>.</p>
+<h3 id="en-windows-1">En Windows</h3>
+<p>Opcion 1 con winget (Windows 10 con winget):</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>winget install cloudflare<span class="op">.</span><span class="fu">cloudflared</span></span></code></pre></div>
+<p>Opcion 2 con instalador manual: 1. Ir a
+https://github.com/cloudflare/cloudflared/releases/latest 2. Bajar el
+archivo <code>.msi</code> para Windows. 3. Doble click e instalar
+(siguiente, siguiente, siguiente). 4. Verificar:
+<code>cloudflared --version</code> en PowerShell.</p>
+<p><strong>Por que Cloudflare y no ngrok o localtunnel</strong>:</p>
+<ul>
+<li>localtunnel es de un desarrollador independiente. El servidor
+gratuito es inestable, se cae cada 1-2 horas.</li>
+<li>ngrok es bueno pero requiere cuenta gratis y la URL cambia cada
+arranque.</li>
+<li>Cloudflared usa la infraestructura de Cloudflare (multibillon, misma
+que Netflix y Shopify). Estable, rapido, sin cuenta.</li>
+</ul>
+<h2 id="crear-cuenta-twilio"><span class="step-badge">11</span><span>Crear cuenta Twilio</span></h2>
+<ol type="1">
+<li>Ir a https://www.twilio.com/try-twilio</li>
+<li>Llenar el formulario de registro:
+<ul>
+<li>Nombre, apellido, correo personal, password.</li>
+</ul></li>
+<li>Aceptar terminos.</li>
+<li>Verificar el correo con el enlace que llega.</li>
+<li>Verificar el numero de celular (Twilio envia SMS o llamada con
+codigo de 6 digitos).</li>
+</ol>
+<p>Al entrar por primera vez aparecen preguntas de personalizacion.
+Responder:</p>
+<ul>
+<li>What do you want to do first? -&gt; <strong>Send
+messages</strong></li>
+<li>Are you building for yourself or someone else? -&gt; <strong>My own
+project</strong></li>
+<li>How do you plan to build? -&gt; <strong>With code</strong></li>
+<li>Language: <strong>Node.js</strong></li>
+</ul>
+<p>Al terminar cae al panel principal (Home). En la seccion
+<strong>Account Info</strong> anotar:</p>
+<ul>
+<li><strong>Account SID</strong> (empieza con <code>AC...</code>)</li>
+<li><strong>Auth Token</strong> (aparece como <code>••••••••</code>,
+click en <code>View</code> o el ojo para revelarlo).</li>
+</ul>
+<p>Ambos son secretos. Nunca compartir. Guardar en un lugar seguro.</p>
+<p><strong>Trial gratis</strong>: la cuenta arranca con USD 15 de
+credito. Cada template WhatsApp cuesta ~USD 0.02, cada mensaje libre
+dentro de ventana 24h cuesta USD 0.</p>
+<h2 id="registrar-el-sender-whatsapp-en-twilio">12. Registrar el sender
+WhatsApp en Twilio</h2>
+<p>Para enviar y recibir WhatsApp desde Twilio se necesita un numero
+registrado como sender. Hay dos caminos.</p>
+<h3 id="camino-a-recomendado-para-produccion-numero-propio-meta-approval">Camino
+A (recomendado para produccion): numero propio + Meta approval</h3>
+<p><strong>Requisitos previos</strong> (verificar antes de empezar el
+flujo, si no vas a chocar):</p>
+<ul>
+<li><strong>Chip / numero de telefono libre</strong> (S/. 5 en cualquier
+operador peruano). No puede tener WhatsApp comun instalado. Si ya lo
+tiene:
+<ul>
+<li>Desinstalar WhatsApp del celular con ese numero, O</li>
+<li>Usar un chip nuevo.</li>
+</ul></li>
+<li><strong>Cuenta Meta Business Manager</strong>. Crearla antes en
+<code>business.facebook.com</code>:
+<ol type="1">
+<li>Ir a <code>business.facebook.com</code> y “Create Account”.</li>
+<li>Iniciar sesion con tu cuenta personal de Facebook.</li>
+<li>Poner nombre del business (ej: <code>Curso 1INT46</code>) + tu
+correo institucional.</li>
+<li>Confirmar creacion.</li>
+</ol></li>
+<li><strong>Facebook Business Verification</strong>: es un proceso
+separado de Meta (no de Twilio) donde subes documento del business. Para
+el curso puedes evitarlo pidiendo “unverified sender” (permite enviar
+solo a numeros de prueba, alcanza para clase). Para produccion completa
+hay que verificar (1-3 dias).</li>
+</ul>
+<p><strong>Pasos detallados</strong> (~30-60 minutos, muchos
+clicks):</p>
+<ol type="1">
+<li>En Twilio Console ir a <strong>Messaging</strong> &gt;
+<strong>Senders</strong> &gt;
+<code>Register a WhatsApp sender</code>.</li>
+<li>Elegir <strong>“I have my own phone number”</strong>.</li>
+<li>Ingresar el numero en formato E.164
+(<code>+51987654321</code>).</li>
+<li>Twilio pregunta con que WABA (WhatsApp Business Account) conectar.
+Elegir la creada arriba en Meta Business Manager. Si no aparece, click
+en “Connect to Meta” y autorizar.</li>
+<li>En Meta se abre una ventana pidiendo permisos. Aceptar TODOS
+(business_management, whatsapp_business_management,
+whatsapp_business_messaging).</li>
+<li>Volver a Twilio. Ahora pide el <strong>display name</strong> publico
+(lo que ve el participante). Poner algo neutro como
+<code>Estudio de Ahorro 1INT46</code>.</li>
+<li>Elegir <strong>categoria del business</strong>: para el curso,
+<code>Education</code>.</li>
+<li>Meta envia un codigo de verificacion via SMS o llamada al chip.
+Ingresarlo en Twilio.</li>
+<li>Twilio pide guardar el sender. Aparece con estado
+<code>PENDING</code> -&gt; <code>ACTIVATING</code> -&gt;
+<code>ONLINE</code>. Puede tardar 5-15 minutos.</li>
+<li>Cuando esta <code>Online</code>, ya se puede enviar templates y
+recibir webhooks.</li>
+</ol>
+<p><strong>Errores comunes en este flujo</strong>:</p>
+<ul>
+<li><em>“Phone number is already in use as a WhatsApp account”</em>: el
+chip tiene WhatsApp comun. Desinstalar o usar otro.</li>
+<li><em>“WABA verification failed”</em>: la cuenta Meta Business Manager
+no esta bien creada. Volver a <code>business.facebook.com</code> y
+completar el perfil.</li>
+<li><em>“Insufficient permissions”</em>: al conectar Meta con Twilio,
+olvidaste dar algun permiso. Repetir paso 4 asegurandote de aceptar
+todos.</li>
+</ul>
+<p><strong>Guardar en un archivo local</strong> (fuera del repo
+git):</p>
+<pre><code>TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+TWILIO_AUTH_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+TWILIO_FROM_WHATSAPP=+51987654321
+SENDER_SID=XExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code></pre>
+<p>En Mac: <code>chmod 600 ~/.n8n/credenciales.txt</code> para que solo
+tu usuario lo lea.</p>
+<h3 id="camino-b-rapido-sin-espera-twilio-whatsapp-sandbox">Camino B
+(rapido, sin espera): Twilio WhatsApp Sandbox</h3>
+<p>Sirve para tests inmediatos o para la clase. Restriccion: cada
+participante debe hacer opt-in mandando una palabra clave.</p>
+<ol type="1">
+<li>En Twilio Console ir a <strong>Messaging</strong> &gt; <strong>Try
+it out</strong> &gt; <strong>Send a WhatsApp message</strong>.</li>
+<li>Anotar el numero del sandbox (siempre es
+<code>+1 415 523 8886</code>) y la palabra
+<code>join &lt;adjetivo&gt;-&lt;sustantivo&gt;</code> que asigna Twilio
+(unica por cada cuenta).</li>
+<li>Cada participante que quiera recibir mensajes debe:
+<ul>
+<li>Agregar <code>+1 415 523 8886</code> a los contactos.</li>
+<li>Mandarle la palabra
+<code>join &lt;adjetivo&gt;-&lt;sustantivo&gt;</code>.</li>
+<li>Recibir la confirmacion “You are all set”.</li>
+</ul></li>
+</ol>
+<p>Para el bot Karlan del curso se usa el <strong>Camino A</strong>
+(numero propio registrado en Meta) porque permite iniciar la
+conversacion sin opt-in previo.</p>
+<h2 id="entender-que-es-un-template-en-whatsapp-business">13. Entender
+que es un template en WhatsApp Business</h2>
+<p>Un <strong>template</strong> es un mensaje pre-aprobado por Meta.
+Sirve para iniciar una conversacion con un usuario que
+<strong>no</strong> ha escrito al numero primero.</p>
+<p><strong>Por que existen los templates</strong>: - Meta quiere
+prevenir spam. No permite que cualquier bot mande mensajes libres a
+personas al azar. - Los templates son revisados por Meta antes de que se
+puedan usar. - Cada template pertenece a una categoria (Marketing,
+Utility, Authentication) que determina el precio y las reglas.</p>
+<p><strong>Categorias</strong>:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Categoria</th>
+<th>Descripcion</th>
+<th>Precio</th>
+<th>Ejemplos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Marketing</td>
+<td>Promociones, ofertas</td>
+<td>Siempre paga</td>
+<td>“Descuento del 20%…”</td>
+</tr>
+<tr>
+<td>Utility</td>
+<td>Recordatorios, notificaciones de accion</td>
+<td>Gratis en ventana 24h, paga fuera</td>
+<td>“Recuerda tu cita mañana”, “Tu pedido esta en camino”</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>OTP, codigos de verificacion</td>
+<td>Precio aparte</td>
+<td>“Tu codigo es 123456”</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Placeholders</strong>: los templates usan <code>{{1}}</code>,
+<code>{{2}}</code>, etc. Al enviar, se reemplazan con valores concretos.
+Ejemplo:</p>
+<p>Template body:</p>
+<pre><code>Hola {{1}}, tu meta declarada es S/. {{2}}.</code></pre>
+<p>Al enviar con
+<code>ContentVariables = {&quot;1&quot;: &quot;Ana&quot;, &quot;2&quot;: &quot;500&quot;}</code>, el
+participante recibe:</p>
+<pre><code>Hola Ana, tu meta declarada es S/. 500.</code></pre>
+<p><strong>Content SID</strong>: cada template aprobado tiene un
+identificador unico con formato
+<code>HXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>. Se usa en la llamada a
+la API de Twilio.</p>
+<p><strong>Ventana de 24 horas</strong>: cuando el usuario responde al
+template (o te escribe primero), se abre una “ventana de servicio” de 24
+horas. Dentro de esa ventana el bot puede mandar cualquier mensaje libre
+(sin template). Cuando pasan 24 horas sin actividad del usuario, la
+ventana se cierra y solo se puede mandar templates de nuevo.</p>
+<h2 id="crear-el-template-en-twilio-content-template-builder">14. Crear
+el template en Twilio Content Template Builder</h2>
+<ol type="1">
+<li><p>En Twilio Console ir a <strong>Messaging</strong> &gt;
+<strong>Content Template Builder</strong>.</p></li>
+<li><p>Click en <code>Create new</code>.</p></li>
+<li><p>Formulario:</p>
+<ul>
+<li><strong>Friendly name</strong>:
+<code>karlan-onboarding-1int46</code> (identificador interno, no lo ven
+los participantes).</li>
+<li><strong>Language</strong>: <code>Spanish (es)</code>.</li>
+<li><strong>Content type</strong>: <code>Text</code> (mensaje simple,
+sin botones ni media).</li>
+</ul></li>
+<li><p>En el <strong>Body</strong>:</p>
+<pre><code>Hola {{1}}, este es un mensaje del estudio del curso 1INT46.
+Responde cualquier cosa para participar.</code></pre></li>
+<li><p>Click en <code>Create</code>. El template queda en estado
+<code>Draft</code>.</p></li>
+<li><p>Ahora click en
+<code>Submit for WhatsApp approval</code>.</p></li>
+<li><p>Elegir <strong>Category</strong>: <code>Utility</code>.</p></li>
+<li><p>Click en <code>Submit</code>.</p></li>
+<li><p>Meta revisa el template en 15 minutos a 24 horas. El estado pasa
+de <code>Pending</code> a <code>Approved</code> o
+<code>Rejected</code>.</p></li>
+<li><p>Cuando este <code>Approved</code>, anotar el <strong>Content
+SID</strong> (aparece arriba en la pantalla de detalle del
+template).</p></li>
+</ol>
+<p><strong>Reglas de contenido para que Meta apruebe</strong> (aprender
+de memoria antes de escribir):</p>
+<ol type="1">
+<li><strong>NO usar links acortados</strong>: <code>bit.ly</code>,
+<code>t.co</code>, <code>goo.gl</code>, etc. Meta rechaza automatico.
+Usar URL completa o ningun link.</li>
+<li><strong>NO usar mayusculas excesivas</strong>: “HOLA!! GANATE UN
+PREMIO!!” rechazan. Escribir en minusculas normales.</li>
+<li><strong>NO prometer beneficios financieros</strong>: “gana”,
+“regalo”, “premio”, “descuento” -&gt; rechazo o cambio a categoria
+Marketing (que es paga).</li>
+<li><strong>NO lenguaje politico, religioso, medico, adulto</strong>:
+rechazo inmediato.</li>
+<li><strong>Los placeholders deben tener contexto</strong>:
+<code>{{1}}</code> solo no funciona. Debe ser <code>Hola {{1}}</code>
+(con contexto de que va antes/despues).</li>
+<li><strong>En categoria Utility</strong>, el mensaje debe ser una
+<strong>accion/notificacion</strong>: recordatorio, confirmacion,
+actualizacion de status. NO invitaciones abiertas.</li>
+</ol>
+<p><strong>Ejemplos</strong>:</p>
+<p><em>Que SI aprueba (Utility)</em>:</p>
+<pre><code>Hola {{1}}, este es un recordatorio del estudio de ahorro del curso 1INT46. Responde cualquier cosa para continuar.</code></pre>
+<p><em>Que NO aprueba (rechazado por promocional)</em>:</p>
+<pre><code>Hola! Sumate a nuestro programa de ahorro y aprende a manejar tu dinero.</code></pre>
+<p><strong>Si Meta rechaza el template</strong>: - El sistema muestra el
+motivo en Content Template Builder al lado del template. - Editar el
+body (click en el template &gt; Edit) y volver a Submit for WhatsApp
+approval. - Cada resubmit toma otras 1-24 horas.</p>
+<p><strong>Para el curso, atajo</strong>: si el docente ya tiene un
+template aprobado de otro proyecto (ej: el LVL Bot), se puede
+reutilizar. El bot Karlan del curso usa el template
+<code>HXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code> del LVL Bot como
+placeholder mientras se aprueba uno especifico. Si estas replicando
+desde cero, hay que esperar el approval propio.</p>
+<h2 id="crear-cuenta-supabase-y-proyecto">15. Crear cuenta Supabase y
+proyecto</h2>
+<ol type="1">
+<li>Ir a https://supabase.com</li>
+<li>Click en <code>Start your project</code>.</li>
+<li>Elegir <code>Sign in with GitHub</code> (si se tiene cuenta GitHub)
+o <code>Sign in with email</code>.</li>
+<li>Verificar el correo con el enlace recibido.</li>
+</ol>
+<h3 id="crear-el-proyecto">Crear el proyecto</h3>
+<ol type="1">
+<li>En el dashboard, click en <code>New project</code>.</li>
+<li>Formulario:
+<ul>
+<li><strong>Organization</strong>: dejar la que aparece por defecto (o
+crear una nueva si no existe).</li>
+<li><strong>Name</strong>: <code>1int46-bot-ab</code> (identificador del
+proyecto).</li>
+<li><strong>Database password</strong>: click en
+<code>Generate a password</code>. <strong>Copiar y guardar en un lugar
+seguro</strong>. Esta password no se puede ver despues.</li>
+<li><strong>Region</strong>: <code>East US (North Virginia)</code>. Es
+la region cloud mas cerca a Lima geograficamente.</li>
+<li><strong>Pricing plan</strong>: Free.</li>
+</ul></li>
+<li>Click en <code>Create new project</code>.</li>
+<li>Esperar 2-3 minutos mientras se aprovisiona el proyecto.</li>
+</ol>
+<h3 id="obtener-las-credenciales-de-la-api">Obtener las credenciales de
+la API</h3>
+<p>Una vez creado el proyecto:</p>
+<ol type="1">
+<li>Sidebar izquierdo, click en el icono de engranaje (Settings) al
+final.</li>
+<li>En el submenu, click en <code>API</code>.</li>
+<li>Anotar:
+<ul>
+<li><strong>Project URL</strong>:
+<code>https://xxxxxxxxxxxx.supabase.co</code></li>
+<li><strong>Project API keys</strong>:
+<ul>
+<li><strong><code>anon</code> public</strong> (empieza con
+<code>eyJhbGciOi...</code> o <code>sb_publishable_...</code>): sirve
+para acceso publico con RLS.</li>
+<li><strong><code>service_role</code> secret</strong> (empieza con
+<code>eyJhbGciOi...</code> o <code>sb_secret_...</code>): la clave que
+n8n va a usar. Click en el ojo o <code>Reveal</code> para verla.</li>
+</ul></li>
+</ul></li>
+</ol>
+<p>La <strong>Secret key</strong> es la que n8n usa. Es equivalente al
+root del proyecto: puede leer y escribir cualquier tabla, sin
+restricciones RLS. Nunca compartir. Nunca subir a GitHub. Guardar en un
+lugar seguro.</p>
+<hr />
+<h1 id="parte-4-base-de-datos">Parte 4: Base de datos</h1>
+<h2 id="correr-el-schema-sql"><span class="step-badge">16</span><span>Correr el schema SQL</span></h2>
+<p>El schema SQL crea las 4 tablas del bot + la vista para analisis +
+inserta el usuario de prueba (T001). Todo en un solo archivo
+idempotente.</p>
+<p>En Supabase:</p>
+<ol type="1">
+<li>Sidebar izquierdo, click en <code>SQL Editor</code> (icono
+<code>&gt;_</code>).</li>
+<li>Click en <code>New query</code>.</li>
+<li>Copiar TODO el contenido del archivo
+<code>bot-ab-n8n/supabase-reset.sql</code> y pegarlo.</li>
+<li>Click en <code>Run</code> (o <code>Cmd/Ctrl + Enter</code>).</li>
+<li>Debe aparecer <code>Success. No rows returned</code> abajo.</li>
+</ol>
+<p><strong>Que hace el archivo</strong> (para referencia):</p>
+<ul>
+<li><code>DROP TABLE IF EXISTS</code> de las 4 tablas (permite
+re-ejecutar sin conflictos).</li>
+<li><code>CREATE TABLE participantes</code> (con
+<code>brazo NULLABLE</code> porque se asigna despues de
+aleatorizar).</li>
+<li><code>CREATE TABLE mensajes</code> (historial IN/OUT).</li>
+<li><code>CREATE TABLE estado</code> (nodo actual por
+participante).</li>
+<li><code>CREATE TABLE outcomes</code> (deposito_real + monto_ahorrado
+auto-reportado).</li>
+<li>Habilita Row Level Security en las 4 (solo <code>service_role</code>
+escribe).</li>
+<li>Crea la vista <code>vista_analisis</code> (JOIN de las 4 tablas por
+cliente_id).</li>
+<li>INSERT del participante T001 (docente, para probar).</li>
+</ul>
+<p><strong>Que significa cada tabla</strong>:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Tabla</th>
+<th>Filas</th>
+<th>Se llena en</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>participantes</code></td>
+<td>1 por persona</td>
+<td>Workflow 0 (auto-registro via QR) + workflow 2 asigna brazo</td>
+</tr>
+<tr>
+<td><code>mensajes</code></td>
+<td>1 por cada IN/OUT</td>
+<td>Workflows 1, 2, 3</td>
+</tr>
+<tr>
+<td><code>estado</code></td>
+<td>1 por participante (upsert)</td>
+<td>Workflow 0 (pendiente_template) + workflow 1 (esperando_apertura) +
+workflow 2 (updates)</td>
+</tr>
+<tr>
+<td><code>outcomes</code></td>
+<td>1 por participante (upsert)</td>
+<td>Workflow 1 (crear vacia) + workflow 2 (llena outcome)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Que significa la vista</strong>:</p>
+<p><code>vista_analisis</code> es un LEFT JOIN de las 4 tablas por
+<code>cliente_id</code>. Devuelve una fila por participante con TODOS
+los campos consolidados. Es lo que R lee para el analisis.</p>
+<h2 id="verificar-que-las-4-tablas-y-la-vista-existan">17. Verificar que
+las 4 tablas y la vista existan</h2>
+<p>En Supabase:</p>
+<ol type="1">
+<li>Sidebar izquierdo, click en <code>Table Editor</code>.</li>
+<li>Deben aparecer las 4 tablas en la lista:
+<ul>
+<li><code>participantes</code></li>
+<li><code>mensajes</code></li>
+<li><code>estado</code></li>
+<li><code>outcomes</code></li>
+</ul></li>
+<li>Click en <code>participantes</code>. Debe tener las columnas:
+<ul>
+<li><code>cliente_id</code> (text, primary key)</li>
+<li><code>telefono</code> (text, unique)</li>
+<li><code>nombre</code> (text)</li>
+<li><code>meta_ahorro</code> (int4)</li>
+<li><code>ciudad</code> (text)</li>
+<li><code>experiencia_bancaria</code> (text)</li>
+<li><code>brazo</code> (int4, nullable)</li>
+<li><code>fecha_inicio</code> (timestamptz)</li>
+</ul></li>
+<li>Verificar que aparezca la fila <code>T001</code> insertada por el
+SQL.</li>
+</ol>
+<p>Para verificar la vista:</p>
+<p>En SQL Editor correr:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> vista_analisis <span class="kw">LIMIT</span> <span class="dv">1</span>;</span></code></pre></div>
+<p>Debe devolver una fila con todas las columnas incluidas
+<code>meta_ahorro</code> y <code>monto_ahorrado</code>.</p>
+<h2 id="insertar-los-participantes-en-la-tabla">18. Insertar los
+participantes en la tabla</h2>
+<p>Antes de arrancar el ciclo hay que insertar los participantes que van
+a recibir el mensaje del bot.</p>
+<p>Cada participante es una fila en <code>participantes</code>. En SQL
+Editor:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> participantes</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    (cliente_id, telefono, nombre, ciudad, experiencia_bancaria)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&#39;T001&#39;</span>, <span class="st">&#39;+51987654321&#39;</span>, <span class="st">&#39;Docente&#39;</span>,   <span class="st">&#39;Lima&#39;</span>,   <span class="st">&#39;alta&#39;</span>),</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&#39;T002&#39;</span>, <span class="st">&#39;+51999888777&#39;</span>, <span class="st">&#39;Ana&#39;</span>,    <span class="st">&#39;Lima&#39;</span>,   <span class="st">&#39;nueva&#39;</span>),</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&#39;T003&#39;</span>, <span class="st">&#39;+51988777666&#39;</span>, <span class="st">&#39;Bruno&#39;</span>,  <span class="st">&#39;Piura&#39;</span>,  <span class="st">&#39;media&#39;</span>),</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&#39;T004&#39;</span>, <span class="st">&#39;+51987654321&#39;</span>, <span class="st">&#39;Carla&#39;</span>,  <span class="st">&#39;Lima&#39;</span>,   <span class="st">&#39;alta&#39;</span>);</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="co">-- ... agregar tantas filas como participantes haya</span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>;</span></code></pre></div>
+<p>Reglas:</p>
+<ul>
+<li><strong><code>cliente_id</code></strong> es unico. Usar formato
+<code>T001</code>, <code>T002</code>, etc. o cualquier identificador
+breve. No usar espacios.</li>
+<li><strong><code>telefono</code></strong> debe estar en formato E.164
+internacional: <code>+51</code> + 9 digitos del celular peruano.</li>
+<li><strong><code>nombre</code></strong> se usa como placeholder
+<code>{{1}}</code> del template inicial.</li>
+<li><strong><code>ciudad</code></strong> y
+<strong><code>experiencia_bancaria</code></strong> son covariables para
+el analisis. Valores posibles:
+<ul>
+<li>ciudad: <code>Lima</code>, <code>Piura</code>,
+<code>Trujillo</code>, <code>Arequipa</code></li>
+<li>experiencia_bancaria: <code>nueva</code>, <code>media</code>,
+<code>alta</code></li>
+</ul></li>
+<li><strong><code>meta_ahorro</code></strong> queda NULL. El
+participante la declara despues, respondiendo por WhatsApp.</li>
+<li><strong><code>brazo</code></strong> queda NULL. El bot lo asigna
+cuando el participante declara la meta.</li>
+</ul>
+<p>Para verificar:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> cliente_id, telefono, nombre, brazo, meta_ahorro</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> participantes</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> cliente_id;</span></code></pre></div>
+<p>Todos deben tener <code>brazo</code> y <code>meta_ahorro</code> en
+NULL.</p>
+<hr />
+<h1 id="parte-5-configurar-n8n">Parte 5: Configurar n8n</h1>
+<h2 id="agregar-credencial-de-twilio-en-n8n">19. Agregar credencial de
+Twilio en n8n</h2>
+<p>Para que n8n pueda llamar a la API de Twilio, hay que meter las
+credenciales Twilio en n8n.</p>
+<ol type="1">
+<li>En n8n (browser en <code>http://localhost:5678</code>), sidebar
+izquierdo, click en <strong>Credentials</strong>.</li>
+<li>Click en <code>Create Credential</code> (arriba a la derecha o el
+boton +).</li>
+<li>En el buscador escribir <code>twilio</code>.</li>
+<li>Seleccionar <strong>Twilio API</strong>.</li>
+<li>Formulario:
+<ul>
+<li><strong>Auth Type</strong>: dejar <code>Auth Token</code> (por
+defecto).</li>
+<li><strong>Account SID</strong>: pegar el valor que se anoto del panel
+Twilio (empieza con <code>AC...</code>).</li>
+<li><strong>Auth Token</strong>: pegar el valor que se anoto del panel
+Twilio.</li>
+<li><strong>Allowed HTTP Request Domains</strong>: dejar
+<code>All</code>.</li>
+</ul></li>
+<li>En la parte de arriba del formulario, hay un nombre editable.
+Cambiarlo a <code>Twilio account</code>.</li>
+<li>Click en <code>Save</code>.</li>
+</ol>
+<p>Deberia aparecer un mensaje verde
+<code>Connection tested successfully</code> o similar.</p>
+<p>Si aparece error de autenticacion: verificar que el SID y el Token no
+tengan espacios al principio o al final (a veces se cuelan al
+copiar).</p>
+<h2 id="agregar-credencial-de-supabase-en-n8n">20. Agregar credencial de
+Supabase en n8n</h2>
+<ol type="1">
+<li>En n8n, sidebar &gt; <strong>Credentials</strong> &gt;
+<code>Create Credential</code>.</li>
+<li>Buscar <code>supabase</code> y seleccionar <strong>Supabase
+API</strong>.</li>
+<li>Formulario:
+<ul>
+<li><p><strong>Host</strong>: pegar la Project URL completa, con
+<code>https://</code> y sin barra al final:</p>
+<pre><code>https://xxxxxxxxxxxx.supabase.co</code></pre></li>
+<li><p><strong>Secret Key</strong>: pegar la <code>service_role</code>
+secret key.</p></li>
+</ul></li>
+<li>Nombre de la credencial: <code>Supabase account</code>.</li>
+<li>Click en <code>Save</code>.</li>
+</ol>
+<p><strong>ADVERTENCIA CRITICA sobre la key de Supabase</strong>: hay
+dos keys distintas y solo UNA sirve para n8n:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Key</th>
+<th>Empieza con</th>
+<th>Uso</th>
+<th>Usar aca?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>anon</code> public</td>
+<td><code>eyJhbGciOi...</code> (largo) o
+<code>sb_publishable_...</code></td>
+<td>Frontend, cliente</td>
+<td>NO</td>
+</tr>
+<tr>
+<td><code>service_role</code> secret</td>
+<td><code>eyJhbGciOi...</code> (largo) o <code>sb_secret_...</code></td>
+<td>Backend, admin</td>
+<td>SI</td>
+</tr>
+</tbody>
+</table>
+<p>La <code>anon</code> key esta bloqueada por Row Level Security y NO
+puede escribir en las tablas. Si usas por error la anon key, todos los
+nodos Supabase van a fallar con <code>permission denied</code>.
+Verificar que la key elegida diga <code>service_role</code> en el panel
+de Supabase antes de pegarla.</p>
+<p><strong>Advertencia</strong>: la service_role key es equivalente a
+admin de la base de datos. NUNCA subirla a GitHub. Guardarla solo en la
+credencial de n8n (que la encripta local) y en el archivo
+<code>~/.n8n/credenciales.txt</code> con <code>chmod 600</code>.</p>
+<h2 id="importar-los-4-workflows-json">21. Importar los 4 workflows
+JSON</h2>
+<p>Los workflows del bot vienen como archivos JSON pre-armados. Estan en
+la carpeta:</p>
+<pre><code>bloque-04-campo-digital/bot-ab-n8n/workflows/
+├── 00-inscripcion.json          # form publico + QR (auto-registra alumnos)
+├── 01-contacto-inicial.json     # envia template Meta a inscritos
+├── 02-experimento-karlan.json   # webhook + state machine + aleatorizacion
+└── 03-follow-up-outcome.json    # pregunta monto ahorrado dias despues</code></pre>
+<p>Para cada archivo:</p>
+<ol type="1">
+<li><p>En n8n, sidebar izquierdo, click en
+<strong>Workflows</strong>.</p></li>
+<li><p>Click en el boton <strong>Create Workflow</strong> (arriba a la
+derecha o <code>+</code>).</p></li>
+<li><p>Aparece el canvas vacio con un boton grande al centro.</p></li>
+<li><p>Arriba a la derecha del canvas, click en los tres puntos
+<code>⋮</code> (menu de opciones del workflow).</p></li>
+<li><p>En el menu, click en <strong>Import from File</strong>.</p></li>
+<li><p>En el explorador de archivos que se abre, navegar a la carpeta
+con los JSON. En Mac se puede usar <code>Cmd + Shift + G</code> para
+escribir la ruta directamente:</p>
+<pre><code>/Users/[tu-usuario]/Library/CloudStorage/Dropbox/Projects/2026-2/1INT46/materiales/bloque-04-campo-digital/bot-ab-n8n/workflows/</code></pre></li>
+<li><p>Seleccionar el primer archivo (<code>00-inscripcion.json</code>)
+y click en <code>Open</code> (o <code>Abrir</code>).</p></li>
+<li><p>El canvas se llena con los nodos y conexiones del
+workflow.</p></li>
+<li><p>Guardar con <code>Cmd + S</code> (Mac) o <code>Ctrl + S</code>
+(Windows). Poner nombre descriptivo (por ejemplo
+<code>00 - Inscripcion via QR</code>).</p></li>
+</ol>
+<p>Repetir para los otros tres archivos.</p>
+<p><strong>Advertencia esperada al importar</strong>: cada nodo va a
+mostrar un warning con un icono amarillo o rojo. Es porque los JSON
+tienen placeholders <code>REEMPLAZAR_SUPABASE</code> y
+<code>REEMPLAZAR_TWILIO</code> en los campos de credencial. Se resuelve
+en el siguiente paso.</p>
+<h2 id="configurar-credenciales-en-cada-nodo">22. Configurar
+credenciales en cada nodo</h2>
+<p>Para cada workflow, hay que asignar la credencial correcta en cada
+nodo que use Twilio o Supabase.</p>
+<p>Para cada nodo:</p>
+<ol type="1">
+<li>Click en el nodo (se selecciona y se abre el panel de configuracion
+a la derecha).</li>
+<li>En el panel de la derecha, arriba, buscar el campo
+<strong>Credential to connect with</strong> (o simplemente
+<strong>Credential</strong>).</li>
+<li>Click en el dropdown.</li>
+<li>Seleccionar la credencial correspondiente:
+<ul>
+<li>Nodos con icono verde de <strong>Supabase</strong> (por ejemplo
+<code>Get participantes pendientes</code>,
+<code>Log template enviado</code>, <code>Guardar brazo + meta</code>,
+<code>Actualizar estado</code>, <code>Guardar outcome</code>) →
+<code>Supabase account</code>.</li>
+<li>Nodo con icono rojo de <strong>Twilio</strong> o nodo
+<code>HTTP Request</code> que apunta a <code>api.twilio.com</code> →
+<code>Twilio account</code>.</li>
+</ul></li>
+<li>Click fuera del panel para cerrar.</li>
+</ol>
+<p>Repetir para todos los nodos con warning.</p>
+<p>Cuando el warning desaparece, el nodo esta correctamente
+configurado.</p>
+<p>Al terminar cada workflow, guardar con <code>Cmd + S</code> (o
+<code>Ctrl + S</code>).</p>
+<h3 id="nodos-por-workflow">Nodos por workflow</h3>
+<p><strong>Workflow 0 (<code>00 - Inscripcion via QR</code>), 5
+nodos</strong>: - <code>Form: inscripcion</code>: sin credencial (Form
+Trigger publico). - <code>Get participantes existentes</code>: Supabase.
+- <code>Generar cliente_id</code>: sin credencial (nodo Code). -
+<code>Insert participante</code>: Supabase. -
+<code>Insert estado pendiente</code>: Supabase.</p>
+<p><strong>Workflow 1 (<code>01 - Contacto inicial</code>), 7
+nodos</strong>: - <code>Trigger manual</code>: sin credencial. -
+<code>Get participantes pendientes</code>: Supabase. -
+<code>Preparar template</code>: sin credencial (nodo Code). -
+<code>Twilio: mandar template</code>: Twilio. -
+<code>Log template enviado</code>: Supabase. -
+<code>Estado esperando_apertura</code>: Supabase. -
+<code>Crear fila outcomes</code>: Supabase.</p>
+<p><strong>Workflow 2 (<code>02 - Experimento Karlan</code>), 16
+nodos</strong>: - <code>Webhook Twilio</code>: sin credencial. -
+<code>Parsear payload</code>: sin credencial. -
+<code>Buscar participante</code>: Supabase. -
+<code>Es participante?</code>: sin credencial. -
+<code>Ignorar (no participante)</code>: sin credencial. -
+<code>Get estado</code>: Supabase. - <code>Combinar contexto</code>: sin
+credencial. - <code>Log mensaje IN</code>: Supabase. -
+<code>Decidir respuesta</code>: sin credencial. -
+<code>Es asignacion de brazo?</code>: sin credencial. -
+<code>Guardar brazo + meta</code>: Supabase. -
+<code>Tiene outcome?</code>: sin credencial. -
+<code>Guardar outcome</code>: Supabase. -
+<code>Actualizar estado</code>: Supabase. -
+<code>Log mensaje OUT</code>: Supabase. - <code>TwiML respuesta</code>:
+sin credencial.</p>
+<p><strong>Workflow 3 (<code>03 - Follow-up outcome</code>), 6
+nodos</strong>: - <code>Trigger manual</code>: sin credencial. -
+<code>Get participantes con onboarding OK</code>: Supabase. -
+<code>Preparar follow-up</code>: sin credencial. -
+<code>Twilio: mandar follow-up</code>: Twilio. -
+<code>Log follow-up enviado</code>: Supabase. -
+<code>Estado esperando_outcome</code>: Supabase.</p>
+<h2 id="entender-el-guion-del-bot-maquina-de-estados">23. Entender el
+guion del bot: maquina de estados</h2>
+<p>El bot funciona como una <strong>maquina de estados</strong>. Cada
+participante esta en un <code>nodo</code> particular. Al recibir un
+mensaje, el bot avanza al siguiente nodo segun una regla.</p>
+<p>Los estados posibles:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Estado</th>
+<th>Que significa</th>
+<th>Se pasa a este estado desde…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(sin fila)</td>
+<td>Participante nunca fue contactado</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>esperando_apertura</code></td>
+<td>Se envio el template inicial. Se espera cualquier respuesta.</td>
+<td>Workflow 1 (envio template)</td>
+</tr>
+<tr>
+<td><code>esperando_meta</code></td>
+<td>El bot pregunto la meta. Se espera un numero.</td>
+<td>Workflow 2 al recibir respuesta en esperando_apertura</td>
+</tr>
+<tr>
+<td><code>esperando_reaccion</code></td>
+<td>Se envio el mensaje control/tratamiento. Se espera cualquier
+respuesta.</td>
+<td>Workflow 2 al recibir la meta valida</td>
+</tr>
+<tr>
+<td><code>completo</code></td>
+<td>Cierre del onboarding. Se puede lanzar follow-up.</td>
+<td>Workflow 2 al recibir respuesta en esperando_reaccion</td>
+</tr>
+<tr>
+<td><code>esperando_outcome</code></td>
+<td>Se envio la pregunta de follow-up. Se espera el monto ahorrado.</td>
+<td>Workflow 3 (envio follow-up)</td>
+</tr>
+<tr>
+<td><code>completo_final</code></td>
+<td>Outcome registrado. Fin del ciclo.</td>
+<td>Workflow 2 al recibir el monto</td>
+</tr>
+</tbody>
+</table>
+<p>Diagrama de la maquina de estados:</p>
+<pre><code>[sin fila]
+    |
+    | Workflow 1 se ejecuta (docente)
+    v
+esperando_apertura
+    |
+    | Usuario responde cualquier cosa
+    v
+esperando_meta
+    |
+    | Usuario responde un NUMERO
+    | Workflow 2 aleatoriza brazo A/B
+    | Bot envia mensaje control o tratamiento
+    v
+esperando_reaccion
+    |
+    | Usuario responde cualquier cosa
+    v
+completo
+    |
+    | Workflow 3 se ejecuta (docente, mismo dia o dias despues)
+    v
+esperando_outcome
+    |
+    | Usuario responde un NUMERO
+    | Workflow 2 calcula: monto_ahorrado, deposito_real (&gt;= meta)
+    v
+completo_final</code></pre>
+<p><strong>El codigo que implementa esto</strong> esta en el nodo
+<code>Decidir respuesta</code> del workflow 2. Ver ese nodo para leer el
+codigo JavaScript.</p>
+<p>Los mensajes del bot son constantes al inicio de ese nodo. Si se
+quieren editar (cambiar el texto), editar ahi.</p>
+<h2 id="activar-los-workflows-0-y-2-generar-el-qr">24. Activar los
+workflows 0 y 2 + generar el QR</h2>
+<p>Los workflows en n8n tienen dos modos:</p>
+<ul>
+<li><strong>Inactive</strong>: no responde a triggers automaticos. Solo
+se ejecuta manualmente (con el boton Execute Workflow).</li>
+<li><strong>Active</strong>: responde a triggers automaticos (webhooks,
+forms, cron, etc.).</li>
+</ul>
+<p><strong>Dos workflows deben quedar Active</strong> porque tienen
+triggers automaticos:</p>
+<ul>
+<li><strong>Workflow 0</strong> (<code>00 - Inscripcion via QR</code>)
+tiene un <code>Form Trigger</code> que expone un formulario publico.
+Alumnos escanean el QR y disparan el flujo.</li>
+<li><strong>Workflow 2</strong> (<code>02 - Experimento Karlan</code>)
+tiene un <code>Webhook</code> que Twilio golpea cada vez que un
+participante manda un mensaje.</li>
+</ul>
+<p>Para cada uno:</p>
+<ol type="1">
+<li>Abrir el workflow.</li>
+<li>Arriba a la derecha, junto al nombre, hay un toggle
+<code>Inactive</code>/<code>Active</code>. Cambiarlo a
+<strong><code>Active</code></strong>.</li>
+<li>El toggle se pone verde.</li>
+</ol>
+<p>Los workflows 1 y 3 quedan <code>Inactive</code>. Se ejecutan solo
+cuando el docente hace click en el trigger manual + Execute
+Workflow.</p>
+<h3 id="generar-el-qr-del-formulario-de-inscripcion">Generar el QR del
+formulario de inscripcion</h3>
+<p>Una vez activado el workflow 0, la URL publica del formulario es
+(reemplazar <code>&lt;tu-url&gt;</code> por la URL que devuelve
+cloudflared en el paso 26):</p>
+<pre><code>https://&lt;tu-url&gt;.trycloudflare.com/form/inscripcion-1int46</code></pre>
+<p><strong>Generar el QR</strong> que se proyecta en clase:</p>
+<p><strong>Mac</strong>:</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="ex">qrencode</span> <span class="at">-o</span> qr-inscripcion.png <span class="at">-s</span> 12 <span class="st">&quot;https://&lt;tu-url&gt;.trycloudflare.com/form/inscripcion-1int46&quot;</span></span></code></pre></div>
+<p><strong>Windows</strong>: usar cualquier generador online (ej:
+<code>qr-code-generator.com</code>) pegando la URL del form. Descargar
+el PNG y guardarlo en la carpeta del proyecto como
+<code>qr-inscripcion.png</code>.</p>
+<p><strong>Advertencia</strong>: cada vez que la URL de cloudflared
+cambia (al reiniciar), hay que <strong>regenerar el QR</strong>.</p>
+<h3 id="detalle-tecnico-del-form-trigger">Detalle tecnico del Form
+Trigger</h3>
+<p>El Form Trigger de n8n <strong>NO soporta el nodo “Respond to
+Webhook”</strong> al final del workflow. Por eso el workflow 0 esta
+configurado con <code>responseMode: onReceived</code> + un
+<code>formSubmittedText</code> inline. Si tratas de conectar un nodo
+<code>respondToWebhook</code>, el submit del form devuelve error
+500.</p>
+<hr />
+<h1 id="parte-6-exponer-n8n-a-internet">Parte 6: Exponer n8n a
+internet</h1>
+<h2 id="entender-que-hace-cloudflared">25. Entender que hace
+cloudflared</h2>
+<p>n8n corre en <code>http://localhost:5678</code>. Ese “localhost”
+significa literalmente “esta computadora”. Solo se puede acceder desde
+el navegador de la misma Mac.</p>
+<p>Twilio esta en internet. Cuando el participante responde al bot,
+Twilio quiere hacer un <code>POST</code> HTTP al webhook configurado. Si
+el webhook apunta a <code>localhost:5678</code>, Twilio no puede llegar
+(no ve la red interna de la Mac del docente).</p>
+<p>Cloudflared resuelve esto abriendo un <strong>tunel</strong>:</p>
+<ol type="1">
+<li>Cloudflared corre en la Mac local.</li>
+<li>Se conecta a los servidores de Cloudflare (multi-region).</li>
+<li>Cloudflare le asigna una URL publica temporal, algo como
+<code>https://xxxxxxxxxxxxxx.trycloudflare.com</code>.</li>
+<li>Cualquier request a esa URL viaja: Twilio -&gt; Cloudflare edge
+-&gt; Cloudflared local -&gt; n8n (localhost:5678).</li>
+</ol>
+<p><strong>Ventajas</strong> vs otras alternativas (localtunnel, ngrok,
+exposicion directa):</p>
+<ul>
+<li><strong>Localtunnel</strong>: gratis pero inestable, se cae
+seguido.</li>
+<li><strong>ngrok sin cuenta</strong>: URL cambia, ratelimit bajo.</li>
+<li><strong>Cloudflared quick tunnel</strong>: gratis, estable, buena
+velocidad, sin cuenta.</li>
+</ul>
+<p><strong>Limitaciones del quick tunnel</strong>:</p>
+<ul>
+<li>La URL cambia cada vez que se reinicia cloudflared.</li>
+<li>Si se apaga la Mac, el tunel muere.</li>
+<li>No es ideal para produccion 24/7 (para eso hay Cloudflare Tunnel con
+cuenta y dominio propio).</li>
+</ul>
+<h2 id="arrancar-cloudflared"><span class="step-badge">26</span><span>Arrancar cloudflared</span></h2>
+<p>En una terminal (<strong>distinta</strong> a la que tiene n8n
+corriendo):</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cloudflared</span> tunnel <span class="at">--url</span> http://localhost:5678</span></code></pre></div>
+<p><strong>Que hace este comando</strong>: - <code>cloudflared</code>:
+el binario. - <code>tunnel</code>: subcomando. -
+<code>--url http://localhost:5678</code>: apunta al servicio local que
+se quiere exponer.</p>
+<p>Aparecen ~10 lineas de log. Al final:</p>
+<pre><code>2026-09-23T20:00:00Z INF +--------------------------------------------------------------------------------------------+
+2026-09-23T20:00:00Z INF |  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |
+2026-09-23T20:00:00Z INF |  https://xxxxxxxxxxxxxx.trycloudflare.com                                     |
+2026-09-23T20:00:00Z INF +--------------------------------------------------------------------------------------------+</code></pre>
+<p><strong>Anotar esa URL</strong> completa (empieza con
+<code>https://</code> y termina en <code>.trycloudflare.com</code>).</p>
+<p>La URL completa del webhook combinando con la ruta del nodo Webhook
+de n8n es:</p>
+<pre><code>https://xxxxxxxxxxxxxx.trycloudflare.com/webhook/karlan-webhook</code></pre>
+<p><strong>No cerrar esta terminal</strong>. Si se cierra, el tunel
+muere.</p>
+<p><strong>Verificar que el tunel funciona</strong>:</p>
+<p>En una tercera terminal, correr:</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-o</span> /dev/null <span class="at">-w</span> <span class="st">&quot;HTTP %{http_code}\n&quot;</span> https://xxxxxxxxxxxxxx.trycloudflare.com/healthz</span></code></pre></div>
+<p>Debe responder <code>HTTP 200</code>.</p>
+<h2 id="configurar-la-url-del-webhook-en-el-sender-twilio">27.
+Configurar la URL del webhook en el sender Twilio</h2>
+<ol type="1">
+<li><p>En Twilio Console ir a <strong>Numbers &amp; Senders</strong>
+&gt; <strong>WhatsApp</strong>.</p></li>
+<li><p>Click en <code>Edit Sender</code> al lado del numero
+registrado.</p></li>
+<li><p>Bajar hasta la seccion <strong>Messaging Endpoint
+Configuration</strong>.</p></li>
+<li><p>En <strong>Webhook URL for incoming messages</strong>, pegar la
+URL (reemplazar <code>&lt;tu-url&gt;</code> por la URL efectiva del
+tunel):</p>
+<pre><code>https://&lt;tu-url&gt;.trycloudflare.com/webhook/karlan-webhook</code></pre>
+<p>El path <code>/webhook/karlan-webhook</code> no es arbitrario: es el
+<code>path</code> configurado en el nodo <code>Webhook Twilio</code> del
+workflow 02. Si cambias el path en n8n, hay que actualizarlo aca
+tambien.</p></li>
+<li><p>En <strong>Webhook method for incoming messages URL</strong>,
+dejar <code>HTTP Post</code>.</p></li>
+<li><p><strong>Fallback URL for incoming messages</strong>: dejar vacio
+(o poner la misma URL como fallback duplicado).</p></li>
+<li><p><strong>Status callback URL</strong>: dejar vacio.</p></li>
+<li><p>En la seccion <strong>Business profile information</strong>, si
+aparece el campo <code>Profile about</code> como obligatorio, llenar con
+algo como:</p>
+<pre><code>Cuenta profesional para investigacion academica.</code></pre></li>
+<li><p>Bajar hasta el final del formulario y click en
+<strong>Save</strong>.</p></li>
+</ol>
+<p><strong>Advertencia</strong>: si el numero ya tenia un webhook
+configurado apuntando a otro proyecto (por ejemplo un LVL Bot), al
+guardar se sobreescribe. El proyecto anterior deja de recibir mensajes
+en este numero hasta restaurar la URL vieja.</p>
+<hr />
+<h1 id="parte-7-ejecutar-el-piloto">Parte 7: Ejecutar el piloto</h1>
+<p>El orden correcto es:</p>
+<ol type="1">
+<li><strong>Workflow 0</strong> (auto-registra alumnos via QR) — corre
+solo cada vez que alguien submitea el form.</li>
+<li><strong>Workflow 1</strong> (docente dispara) — envia template a
+todos los inscritos.</li>
+<li><strong>Workflow 2</strong> (auto-dispara) — corre cada vez que un
+participante responde.</li>
+<li><strong>Workflow 3</strong> (docente dispara, dias despues) — pide
+monto ahorrado.</li>
+</ol>
+<h2 id="recolectar-participantes-con-el-workflow-0">28. Recolectar
+participantes con el workflow 0</h2>
+<p>Antes de mandar mensajes hay que tener a quien mandarselos. El
+workflow 0 esta activo esperando submits del formulario publico.</p>
+<p>En clase:</p>
+<ol type="1">
+<li>Verificar que el tunel de cloudflared este arriba y que el workflow
+0 este <code>Active</code> (seccion 24).</li>
+<li>Proyectar el QR generado en la seccion 24
+(<code>qr-inscripcion.png</code>).</li>
+<li>Los alumnos escanean con la camara del celular y llenan el form
+(Nombre + Telefono).</li>
+<li>Cada submit crea una fila en <code>participantes</code> con
+<code>brazo = NULL</code> y en <code>estado</code> con
+<code>nodo = pendiente_template</code>.</li>
+</ol>
+<p>Podes ver quien se inscribio en Supabase corriendo en el SQL
+Editor:</p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> cliente_id, nombre, telefono, fecha_inicio</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> participantes</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> brazo <span class="kw">IS</span> <span class="kw">NULL</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> fecha_inicio <span class="kw">DESC</span>;</span></code></pre></div>
+<p>O directamente en el Table Editor de Supabase.</p>
+<h2 id="ejecutar-el-workflow-1-contacto-inicial">29. Ejecutar el
+workflow 1 (contacto inicial)</h2>
+<p>Este workflow manda el template inicial a todos los participantes que
+tienen <code>brazo IS NULL</code> (sin aleatorizar todavia).</p>
+<ol type="1">
+<li>En n8n, abrir el workflow <code>01 - Contacto inicial</code>.</li>
+<li>Click en el nodo <code>Trigger manual</code> (queda
+seleccionado).</li>
+<li>Abajo del canvas, click en <strong>Execute Workflow</strong>.</li>
+</ol>
+<p>Los nodos se van poniendo verdes uno por uno mientras se
+ejecutan:</p>
+<ul>
+<li><code>Trigger manual</code> (verde).</li>
+<li><code>Get participantes pendientes</code> (verde, muestra las filas
+leidas).</li>
+<li><code>Preparar template</code> (verde).</li>
+<li><code>Twilio: mandar template</code> (verde por cada
+participante).</li>
+<li><code>Log template enviado</code> (verde).</li>
+<li><code>Estado esperando_apertura</code> (verde).</li>
+<li><code>Crear fila outcomes</code> (verde).</li>
+</ul>
+<p>Cada participante recibe en su WhatsApp el template:</p>
+<blockquote>
+<p>“Hola [nombre], este es un mensaje del estudio del curso 1INT46.
+Responde cualquier cosa para participar.”</p>
+</blockquote>
+<p><strong>Costo</strong>: cada envio del template cuesta ~USD 0.02
+(categoria Utility a Peru). Con 20 alumnos = USD 0.40.</p>
+<h2 id="conversacion-tipo-del-participante">30. Conversacion tipo del
+participante</h2>
+<p>Cuando el participante responde al template, se dispara
+automaticamente el workflow 2. La secuencia de mensajes es:</p>
+<pre><code>Bot: Hola Ana, este es un mensaje del estudio del curso 1INT46.
+     Responde cualquier cosa para participar.
+
+Ana: hola
+
+Bot: Genial, gracias por confirmar. ¿Cuanto quieres ahorrar este mes?
+     Responde solo el numero en soles (ejemplo: 500).
+
+Ana: 500
+
+Bot: [ALEATORIO 50/50]
+
+     Si control (A):
+     Perfecto, hemos registrado tu meta de S/. 500. Que tengas una
+     excelente semana. Recibiras un check-in al final del mes.
+
+     Si tratamiento (B):
+     Perfecto, hemos registrado tu meta de S/. 500. Un pequeño paso
+     hoy te acerca a tu objetivo. Recuerda esta meta durante la
+     semana. Cada domingo te enviaremos un recordatorio para
+     mantener el impulso.
+
+Ana: ok
+
+Bot: Gracias por completar el registro. Fin del onboarding. Si
+     quieres compartir algo mas, escribenos por este mismo canal.</code></pre>
+<p>En este punto el participante esta en estado
+<code>completo</code>.</p>
+<p><strong>Todos los mensajes despues del template (dentro de la ventana
+24h que abre la respuesta del participante) son gratis</strong>. Solo el
+template inicial cuesta USD 0.02.</p>
+<p><strong>Que pasa si el participante manda un mensaje raro</strong>
+(no un numero cuando se espera un numero):</p>
+<ul>
+<li>En <code>esperando_meta</code> con respuesta no numerica: el bot
+re-pregunta “No entendi el numero. Por favor responde solo el monto en
+soles.”</li>
+<li>En <code>esperando_outcome</code> con respuesta no numerica:
+idem.</li>
+</ul>
+<p><strong>Que pasa si el participante manda algo cuando el bot ya
+cerro</strong>:</p>
+<ul>
+<li>Cae al FALLBACK: “Gracias por escribir. Este es un bot del curso
+1INT46. Ya completaste el estudio.”</li>
+</ul>
+<h2 id="ejecutar-el-workflow-3-follow-up-outcome">31. Ejecutar el
+workflow 3 (follow-up outcome)</h2>
+<p>Se ejecuta cuando el docente decide medir el outcome. En clase se
+ejecuta el mismo dia, unos minutos despues del onboarding. En un piloto
+real se ejecutaria dias o semanas despues.</p>
+<ol type="1">
+<li>En n8n, abrir el workflow <code>03 - Follow-up outcome</code>.</li>
+<li>Click en el nodo <code>Trigger manual</code>.</li>
+<li>Click en <code>Execute Workflow</code>.</li>
+</ol>
+<p>Los nodos se ejecutan:</p>
+<ul>
+<li>Lee todos los participantes en estado <code>completo</code>.</li>
+<li>Para cada uno, arma el mensaje con la meta especifica.</li>
+<li>Envia el mensaje via Twilio.</li>
+<li>Actualiza el estado a <code>esperando_outcome</code>.</li>
+</ul>
+<p>Cada participante recibe en su WhatsApp:</p>
+<blockquote>
+<p>“Hola de nuevo. Momento de revisar tu meta de S/. 500. ¿Cuanto
+lograste ahorrar este mes? Responde solo el numero en soles (ejemplo:
+320).”</p>
+</blockquote>
+<p>Cuando el participante responde con un numero:</p>
+<ul>
+<li>Workflow 2 se dispara (webhook).</li>
+<li>Calcula <code>monto_ahorrado</code> (auto-reportado).</li>
+<li>Calcula <code>deposito_real</code> binario:
+<ul>
+<li><code>1</code> si <code>monto_ahorrado &gt;= meta_ahorro</code>
+(cumplio meta).</li>
+<li><code>0</code> si <code>monto_ahorrado &lt; meta_ahorro</code> (no
+cumplio meta).</li>
+</ul></li>
+<li>Guarda ambos en la tabla <code>outcomes</code>.</li>
+<li>Bot cierra: “Registrado que ahorraste S/. 300 (meta: S/. 500).
+Gracias por ser parte del estudio del curso 1INT46.”</li>
+<li>Estado pasa a <code>completo_final</code>.</li>
+</ul>
+<h2 id="verificar-en-supabase-que-los-datos-entraron-bien">32. Verificar
+en Supabase que los datos entraron bien</h2>
+<p>Al terminar el piloto, verificar los datos capturados.</p>
+<p>En Supabase SQL Editor:</p>
+<div class="sourceCode" id="cb45"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>    cliente_id, brazo, brazo_lbl, meta_ahorro,</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    monto_ahorrado, deposito_real, nodo</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> vista_analisis</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> cliente_id;</span></code></pre></div>
+<p>Cada fila deberia tener:</p>
+<ul>
+<li><code>brazo</code>: <code>0</code> o <code>1</code> (no NULL).</li>
+<li><code>meta_ahorro</code>: numero declarado por el participante (no
+NULL).</li>
+<li><code>monto_ahorrado</code>: numero declarado en el follow-up (no
+NULL).</li>
+<li><code>deposito_real</code>: <code>0</code> o <code>1</code>.</li>
+<li><code>nodo</code>: <code>completo_final</code> (si el participante
+llego hasta el final).</li>
+</ul>
+<p>Si algun campo esta NULL, ver la conversacion del participante para
+identificar donde se detuvo.</p>
+<hr />
+<h1 id="parte-8-analisis-en-r">Parte 8: Analisis en R</h1>
+<h2 id="instalar-los-paquetes-de-r-necesarios">33. Instalar los paquetes
+de R necesarios</h2>
+<p>El script <code>analizar.R</code> instala automaticamente los
+paquetes que falten. Pero por eficiencia se pueden instalar por
+adelantado.</p>
+<p>Abrir R (o RStudio) y correr:</p>
+<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>pkgs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;httr&quot;</span>, <span class="st">&quot;jsonlite&quot;</span>, <span class="st">&quot;dplyr&quot;</span>, <span class="st">&quot;tidyr&quot;</span>, <span class="st">&quot;broom&quot;</span>,</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;knitr&quot;</span>, <span class="st">&quot;ggplot2&quot;</span>)</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>missing <span class="ot">&lt;-</span> pkgs[<span class="sc">!</span>pkgs <span class="sc">%in%</span> <span class="fu">rownames</span>(<span class="fu">installed.packages</span>())]</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(missing) <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="fu">install.packages</span>(missing)</span></code></pre></div>
+<p>Tarda 2-3 minutos la primera vez.</p>
+<h2 id="correr-el-analizar.r-contra-supabase">34. Correr el analizar.R
+contra Supabase</h2>
+<p>El script vive en:</p>
+<pre><code>bloque-04-campo-digital/bot-ab-n8n/analizar.R</code></pre>
+<p>Que hace: 1. Se conecta a Supabase via REST API. 2. Descarga la vista
+<code>vista_analisis</code>. 3. Calcula 3 outcomes: -
+<code>deposito_real</code> (binario, ITT LPM). -
+<code>monto_ahorrado</code> (numerico, ITT OLS). -
+<code>ratio_logro = monto_ahorrado / meta_ahorro</code>. 4. Calcula
+balance por brazo. 5. Genera un grafico boxplot. 6. Guarda snapshot
+CSV.</p>
+<p>Antes de correr, setear la Secret key. Dos opciones:</p>
+<p><strong>Opcion A: variable de entorno</strong></p>
+<div class="sourceCode" id="cb48"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SUPABASE_SECRET_KEY</span><span class="op">=</span><span class="st">&quot;sb_secret_...&quot;</span></span></code></pre></div>
+<p><strong>Opcion B: archivo local</strong></p>
+<p>Guardar en <code>~/.n8n/1int46-supabase-password.txt</code> con
+formato:</p>
+<pre><code>SECRET_KEY=sb_secret_...</code></pre>
+<p>El script lee automaticamente ese archivo si no encuentra la variable
+de entorno.</p>
+<p>Correr:</p>
+<div class="sourceCode" id="cb50"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> bloque-04-campo-digital/bot-ab-n8n/</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> analizar.R</span></code></pre></div>
+<h2 id="interpretar-la-salida-del-script">35. Interpretar la salida del
+script</h2>
+<p>Salida tipica (con N=20 participantes):</p>
+<pre><code>N total en Supabase : 20
+Con brazo asignado  : 20
+Con meta_ahorro     : 20
+Con monto_ahorrado  : 18
+Con deposito_real   : 18
+
+== Balance de covariables por brazo ==
+| brazo | brazo_lbl       |  n | meta_media | pct_lima | pct_nueva |
+|-------|-----------------|----|------------|----------|-----------|
+|   0   | A (control)     | 10 |    520     |   0.60   |   0.30    |
+|   1   | B (tratamiento) | 10 |    540     |   0.50   |   0.30    |
+
+== ITT sobre deposito_real (cumplio meta 0/1) ==
+| brazo | brazo_lbl       |  n | tasa_cumplimiento |
+|-------|-----------------|----|-------------------|
+|   0   | A (control)     |  9 |       0.222       |
+|   1   | B (tratamiento) |  9 |       0.556       |
+
+ITT (LPM):
+| term  | estimate | std.error | statistic | p.value | conf.low | conf.high |
+|-------|----------|-----------|-----------|---------|----------|-----------|
+| brazo |  0.333   |   0.207   |   1.61    |  0.127  |  -0.108  |   0.775   |
+
+== ITT sobre monto_ahorrado (soles) ==
+...
+
+== ITT sobre ratio_logro (monto / meta) ==
+...</code></pre>
+<p><strong>Como interpretar</strong>:</p>
+<ol type="1">
+<li><p><strong>Balance</strong>: verificar que <code>meta_media</code>,
+<code>pct_lima</code>, etc. sean similares entre brazos. Si son muy
+distintos, la aleatorizacion fallo o la muestra es muy chica.</p></li>
+<li><p><strong>ITT sobre deposito_real</strong>: <code>estimate</code>
+es la diferencia en la tasa de cumplimiento entre B y A. Ejemplo:
+<code>0.333</code> significa que el tratamiento aumenta la tasa de
+cumplimiento en 33.3 pp. El intervalo de confianza al 95% dice si es
+significativo (si NO incluye el 0).</p></li>
+<li><p><strong>ITT sobre monto_ahorrado</strong>: <code>estimate</code>
+en soles. Ejemplo: <code>50</code> significa que el tratamiento aumenta
+el monto ahorrado en promedio S/. 50.</p></li>
+<li><p><strong>ITT sobre ratio_logro</strong>: <code>estimate</code> en
+proporcion. Ejemplo: <code>0.10</code> significa que el tratamiento
+aumenta el ratio de logro (monto / meta) en 10 puntos
+porcentuales.</p></li>
+</ol>
+<p><strong>Con N chico (&lt; 30)</strong>: los intervalos de confianza
+son anchos y suele no haber significancia estadistica. Con N grande
+(100+) los efectos se detectan mejor.</p>
+<h2 id="descargar-snapshot-y-extender-local-para-testing">36. Descargar
+snapshot y extender local para testing</h2>
+<p>Para verificar que el pipeline de analisis funciona con muestras
+realistas (500+ participantes), se combinan los datos reales con una
+simulacion local.</p>
+<h3 id="descargar-snapshot">Descargar snapshot</h3>
+<div class="sourceCode" id="cb52"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> datos_local</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="st">&quot;https://xxxxxxxxxxxx.supabase.co/rest/v1/vista_analisis?select=*&quot;</span> <span class="dt">\</span></span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&quot;apikey: sb_secret_...&quot;</span> <span class="dt">\</span></span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&quot;Authorization: Bearer sb_secret_...&quot;</span> <span class="dt">\</span></span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">&gt;</span> datos_local/supabase_snapshot.json</span></code></pre></div>
+<h3 id="extender-con-simulacion">Extender con simulacion</h3>
+<p>Correr:</p>
+<div class="sourceCode" id="cb53"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> extender_datos_local.R</span></code></pre></div>
+<p>Este script: - Lee <code>datos_local/supabase_snapshot.json</code>. -
+Simula 500 participantes adicionales con un DGP calibrado a Karlan
+(efecto verdadero +8 pp en ratio de logro). - Combina con los datos
+reales. - Guarda en
+<code>datos_local/vista_analisis_extendida.csv</code>.</p>
+<h3 id="correr-analisis-sobre-datos-extendidos">Correr analisis sobre
+datos extendidos</h3>
+<div class="sourceCode" id="cb54"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> analizar_local.R</span></code></pre></div>
+<p>Mismos outcomes que <code>analizar.R</code>, pero contra el CSV
+extendido. Sirve para: - Verificar que el modelo estadistico corre sin
+errores. - Mostrar como se ven los resultados con muestra grande. -
+Tener un respaldo si Supabase esta lento o caido durante clase.</p>
+<hr />
+<h1 id="parte-9-troubleshooting">Parte 9: Troubleshooting</h1>
+<h2 id="problemas-de-path-y-version-de-node">37. Problemas de PATH y
+version de Node</h2>
+<p><strong>Sintoma</strong>: <code>node --version</code> muestra una
+version distinta a la que se instalo (por ejemplo v20 cuando se instalo
+v26).</p>
+<p><strong>Causa</strong>: otra aplicacion tiene su propio Node
+priorizado en el PATH. En Mac suele ser Codex, VS Code Server o
+anaconda.</p>
+<p><strong>Diagnostico</strong>:</p>
+<div class="sourceCode" id="cb55"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span> node</span></code></pre></div>
+<p>Si NO muestra <code>/opt/homebrew/bin/node</code>, hay conflicto.</p>
+<p><strong>Solucion en Mac</strong>:</p>
+<ol type="1">
+<li><p>Abrir <code>~/.zshrc</code>:</p>
+<div class="sourceCode" id="cb56"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="ex">open</span> ~/.zshrc</span></code></pre></div></li>
+<li><p>Al final del archivo, agregar:</p>
+<pre><code>export PATH=&quot;/opt/homebrew/bin:$PATH&quot;</code></pre></li>
+<li><p>Guardar.</p></li>
+<li><p><strong>Cerrar completamente la terminal</strong> (Cmd + Q, no
+solo cerrar la ventana).</p></li>
+<li><p>Abrir una terminal nueva.</p></li>
+<li><p>Verificar: <code>node --version</code> debe mostrar la version de
+Homebrew.</p></li>
+</ol>
+<p><strong>Solucion en Windows</strong>: normalmente no hay conflicto
+porque Windows no suele tener otras versiones de Node embebidas. Si
+aparece el problema, agregar <code>C:\Program Files\nodejs\</code> al
+principio del PATH via
+<code>System Properties &gt; Advanced &gt; Environment Variables</code>.</p>
+<h2 id="problemas-de-instalacion-de-n8n">38. Problemas de instalacion de
+n8n</h2>
+<p><strong>Sintoma 1</strong>: <code>n8n --version</code> da
+<code>command not found</code>.</p>
+<p><strong>Causa</strong>: el symlink de npm quedo roto (probable si el
+usuario interrumpio el <code>npm install</code>).</p>
+<p><strong>Solucion Mac</strong>:</p>
+<div class="sourceCode" id="cb58"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-sf</span> /opt/homebrew/lib/node_modules/n8n/bin/n8n /opt/homebrew/bin/n8n</span></code></pre></div>
+<p>Si no funciona, reinstalar:</p>
+<div class="sourceCode" id="cb59"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> uninstall <span class="at">-g</span> n8n</span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install <span class="at">-g</span> n8n</span></code></pre></div>
+<p><strong>Sintoma 2</strong>: al arrancar n8n aparece:</p>
+<pre><code>Initial database connection attempt failed:
+SQLite package has not been found installed.</code></pre>
+<p><strong>Causa</strong>: la instalacion se corrompio y el modulo
+nativo <code>sqlite3</code> no se compilo bien.</p>
+<p><strong>Solucion</strong>:</p>
+<div class="sourceCode" id="cb61"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> uninstall <span class="at">-g</span> n8n</span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> reinstall node    <span class="co"># Mac</span></span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install <span class="at">-g</span> n8n</span></code></pre></div>
+<p><strong>No interrumpir</strong> la reinstalacion.</p>
+<p><strong>Sintoma 3</strong>: al primer login aparece “Sign in” en
+lugar de “Sign up”.</p>
+<p><strong>Causa</strong>: ya hay un owner previo en la base local.</p>
+<p><strong>Solucion</strong>:</p>
+<div class="sourceCode" id="cb62"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Detener n8n con Ctrl+C</span></span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a><span class="ex">n8n</span> user-management:reset</span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Volver a arrancar</span></span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a><span class="ex">n8n</span> start</span></code></pre></div>
+<p>Ir a <code>http://localhost:5678/setup</code>.</p>
+<h2 id="problemas-de-credenciales-en-n8n">39. Problemas de credenciales
+en n8n</h2>
+<p><strong>Sintoma</strong>: el nodo Twilio da error
+<code>403 Forbidden</code> o <code>401 Unauthorized</code>.</p>
+<p><strong>Causa comun</strong>: SID o Auth Token con espacios extra al
+pegar.</p>
+<p><strong>Solucion</strong>: 1. Ir a Credentials &gt; editar
+<code>Twilio account</code>. 2. Borrar los valores y volver a pegar,
+verificando que no haya espacios al inicio o final. 3. Save.</p>
+<p><strong>Sintoma</strong>: el nodo Supabase da error de conexion.</p>
+<p><strong>Diagnostico</strong>: - Verificar que el Host tiene
+<code>https://</code> al inicio (no solo
+<code>xxxxx.supabase.co</code>). - Verificar que la Secret key este bien
+copiada (a veces las cadenas largas se cortan al copiar). - Verificar
+que el proyecto Supabase no este <code>paused</code> (el free tier pausa
+proyectos inactivos).</p>
+<h2 id="problemas-del-webhook-de-twilio">40. Problemas del webhook de
+Twilio</h2>
+<p><strong>Checklist rapido</strong> (5 items, en orden):</p>
+<ol type="1">
+<li><p>Workflow 2 <code>Active</code> (toggle verde arriba a la
+derecha).</p></li>
+<li><p>Cloudflared corriendo (terminal viva, sin errores
+<code>Tunnel not found</code>).</p></li>
+<li><p>URL del sender Twilio apunta al tunel actual.</p></li>
+<li><p>Ejecucion reciente en n8n Executions. Si no hay, el webhook no
+llegó.</p></li>
+<li><p>Si nada, test con curl:</p>
+<div class="sourceCode" id="cb63"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST https://<span class="op">&lt;</span>tu-url<span class="op">&gt;</span>.trycloudflare.com/webhook/karlan-webhook <span class="dt">\</span></span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&quot;From=whatsapp:%2B51999999999&quot;</span> <span class="at">-d</span> <span class="st">&quot;Body=test&quot;</span></span></code></pre></div>
+<p>Debe responder XML TwiML.</p></li>
+</ol>
+<h3 id="la-url-de-cloudflared-cambio-caso-mas-comun">La URL de
+cloudflared cambio (caso mas comun)</h3>
+<p>Cada vez que reinicias cloudflared, la URL cambia. Hay que
+<strong>actualizar el webhook del sender Twilio Y regenerar el QR del
+workflow 0</strong>.</p>
+<p><strong>Opcion A — via API Twilio</strong> (rapida, no requiere
+UI):</p>
+<div class="sourceCode" id="cb64"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Obtener el SID del sender WhatsApp:</span></span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-u</span> <span class="st">&quot;</span><span class="va">$TWILIO_SID</span><span class="st">:</span><span class="va">$TWILIO_TOKEN</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;https://messaging.twilio.com/v2/Channels/Senders?Channel=whatsapp&quot;</span></span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Con el SID (formato XE...), actualizar el webhook:</span></span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST <span class="at">-u</span> <span class="st">&quot;</span><span class="va">$TWILIO_SID</span><span class="st">:</span><span class="va">$TWILIO_TOKEN</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;https://messaging.twilio.com/v2/Channels/Senders/XExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx&quot;</span> <span class="dt">\</span></span>
+<span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&quot;Content-Type: application/json&quot;</span> <span class="dt">\</span></span>
+<span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;webhook&quot;: {&quot;callback_url&quot;: &quot;https://&lt;nueva-url&gt;.trycloudflare.com/webhook/karlan-webhook&quot;, &quot;callback_method&quot;: &quot;POST&quot;}}&#39;</span></span></code></pre></div>
+<p><strong>Opcion B — via UI Twilio</strong>:</p>
+<ol type="1">
+<li>Console Twilio &gt; Messaging &gt; Senders &gt; Edit Sender del
+numero.</li>
+<li>Cambiar el <code>Webhook URL for incoming messages</code> a la nueva
+URL.</li>
+<li>Save.</li>
+</ol>
+<p><strong>Regenerar el QR</strong>:</p>
+<p><strong>Mac</strong>:</p>
+<div class="sourceCode" id="cb65"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="ex">qrencode</span> <span class="at">-o</span> qr-inscripcion.png <span class="at">-s</span> 12 <span class="dt">\</span></span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;https://&lt;nueva-url&gt;.trycloudflare.com/form/inscripcion-1int46&quot;</span></span></code></pre></div>
+<p><strong>Windows</strong>: pegar la URL nueva en
+<code>qr-code-generator.com</code> y descargar el PNG.</p>
+<h2 id="problemas-del-schema-en-supabase">41. Problemas del schema en
+Supabase</h2>
+<p><strong>Sintoma</strong>: el nodo Supabase da error
+<code>column X does not exist</code>.</p>
+<p><strong>Causa</strong>: la vista <code>vista_analisis</code> no tiene
+la columna que el workflow espera.</p>
+<p><strong>Solucion</strong>: recrear la vista con el SQL del punto 17.
+Ojo con <code>DROP VIEW</code> primero:
+<code>CREATE OR REPLACE VIEW</code> no permite cambiar el orden o nombre
+de columnas.</p>
+<p><strong>Sintoma</strong>:
+<code>null value in column &quot;cliente_id&quot; of relation &quot;mensajes&quot; violates not-null constraint</code>.</p>
+<p><strong>Causa</strong>: un nodo Supabase esta recibiendo el output de
+otro nodo que no tiene <code>cliente_id</code> (por ejemplo el output
+del HTTP Request de Twilio).</p>
+<p><strong>Solucion</strong>: cambiar la referencia en el nodo Supabase
+para leer explicitamente del nodo previo correcto:</p>
+<pre><code>{{ $(&#39;Nombre del nodo&#39;).item.json.cliente_id }}</code></pre>
+<p>En vez de <code>{{ $json.cliente_id }}</code> que puede haber sido
+sobrescrito.</p>
+<h2 id="problemas-al-ejecutar-workflows">42. Problemas al ejecutar
+workflows</h2>
+<p><strong>Sintoma</strong>: <code>Upsert not supported</code>.</p>
+<p><strong>Causa</strong>: n8n 2.40.5 no soporta Upsert en el nodo
+Supabase.</p>
+<p><strong>Solucion</strong>: cambiar Operation a <code>Create</code>.
+Si la fila puede ya existir, asegurar en el flujo que se crea la primera
+vez y despues se usa <code>Update</code>.</p>
+<p><strong>Sintoma</strong>: el flujo termina en un nodo Supabase Update
+sin continuar downstream.</p>
+<p><strong>Causa</strong>: el nodo Update devuelve 0 items si no hay
+fila que actualizar. n8n corta el flujo.</p>
+<p><strong>Solucion</strong>: reestructurar el flujo. En vez de
+encadenar los nodos downstream despues del Update, conectarlos en
+paralelo desde el nodo previo (fan-out).</p>
+<p><strong>Sintoma</strong>:
+<code>port 5678 is already in use</code>.</p>
+<p><strong>Causa</strong>: otra instancia de n8n esta corriendo.</p>
+<p><strong>Solucion</strong>:</p>
+<div class="sourceCode" id="cb67"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pkill</span> <span class="at">-f</span> <span class="st">&quot;n8n start&quot;</span></span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a><span class="ex">n8n</span> start</span></code></pre></div>
+<h2 id="problemas-del-analisis-r"><span class="step-badge">43</span><span>Problemas del analisis R</span></h2>
+<p><strong>Sintoma</strong>: <code>analizar.R</code> da
+<code>Unauthorized (HTTP 401)</code>.</p>
+<p><strong>Causa</strong>: la Secret key no se leyo bien.</p>
+<p><strong>Diagnostico</strong>:</p>
+<div class="sourceCode" id="cb68"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">&#39;</span></span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="st">lineas &lt;- readLines(&quot;~/.n8n/1int46-supabase-password.txt&quot;)</span></span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a><span class="st">print(lineas[grepl(&quot;^SECRET_KEY=&quot;, lineas)])</span></span>
+<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a><span class="st">&#39;</span></span></code></pre></div>
+<p>Debe imprimir una linea con la key completa.</p>
+<p><strong>Solucion</strong>: setear directo la variable de entorno:</p>
+<div class="sourceCode" id="cb69"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SUPABASE_SECRET_KEY</span><span class="op">=</span><span class="st">&quot;sb_secret_...&quot;</span></span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> analizar.R</span></code></pre></div>
+<p><strong>Sintoma</strong>: <code>analizar.R</code> da error al
+conectar con el pooler Postgres.</p>
+<p><strong>Causa</strong>: el script tiene una version vieja que usa
+Postgres directo. La version actual usa REST API.</p>
+<p><strong>Solucion</strong>: usar el <code>analizar.R</code> mas
+reciente de la carpeta <code>bot-ab-n8n/</code>. Ese usa REST API y solo
+requiere la Secret key.</p>
+<hr />
+<h2 id="referencias">Referencias</h2>
+<ul>
+<li>n8n docs: https://docs.n8n.io</li>
+<li>Twilio WhatsApp Business API:
+https://www.twilio.com/docs/whatsapp</li>
+<li>Twilio Content Template Builder:
+https://console.twilio.com/us1/develop/sms/content-template-builder</li>
+<li>Supabase docs: https://supabase.com/docs</li>
+<li>Cloudflared:
+https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/</li>
+<li>Karlan, D., McConnell, M., Mullainathan, S. y Zinman, J. (2016).
+Getting to the top of mind: How reminders increase saving.
+<em>Management Science</em> 62(12), 3393-3411.</li>
+</ul>
+</body>
+</html>

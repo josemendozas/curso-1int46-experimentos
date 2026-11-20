@@ -1,0 +1,308 @@
+{
+  "name": "13 - Clasificacion LLM (Claude clasifica respuestas pendientes)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f13a0001-0000-0000-0000-000000000001",
+      "name": "Trigger manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "respuestas_inflacion",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "clasificado",
+              "condition": "eq",
+              "keyValue": "false"
+            }
+          ]
+        }
+      },
+      "id": "f13a0002-0000-0000-0000-000000000002",
+      "name": "Get respuestas sin clasificar",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        420,
+        400
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prompt v1 embebido (codebook ejecutable). Si quieres iterar al prompt\n// edita este string directamente o moverlo a un archivo externo y usar fs.readFileSync.\n\nconst PROMPT_VERSION = 'v1';\nconst MODELO_VERSION = 'claude-sonnet-4-6';\n\nconst plantilla = `Eres un codificador de respuestas abiertas a un experimento de opinión sobre política monetaria en el Perú. Tu tarea es clasificar la respuesta del participante en varias dimensiones conceptuales. Debes aplicar las definiciones con precisión, considerando el contexto completo de la respuesta y no palabras aisladas.\n\n====================================================================\nCONTEXTO DEL EXPERIMENTO\n====================================================================\n\nAl participante se le presentó uno de dos primes (desconocido para ti):\n\nPRIME A: \"La inflación destruye el poder de compra de las familias y erosiona los ahorros. Un sol de hace cinco años vale significativamente menos hoy.\"\n\nPRIME B: \"El desempleo priva a las familias de ingresos estables y dignidad. Un trabajador peruano sin empleo pierde no solo su sueldo sino parte de su proyecto de vida.\"\n\nLuego se le mostraron dos candidatos a la presidencia del BCR:\n\n- Candidato A: \"Mi prioridad es mantener la inflación baja, incluso si eso cuesta algo de empleo.\"\n- Candidato B: \"Mi prioridad es generar empleo, incluso si eso significa un poco más de inflación.\"\n\nY se le preguntó: \"¿A cuál apoyarías y por qué? Responde en 4-6 oraciones.\"\n\n====================================================================\nDIMENSIONES A CLASIFICAR\n====================================================================\n\nD1. ELECCIÓN (categórica, un valor):\n   - \"A\": apoya explícita o implícitamente al Candidato A (prioriza inflación baja).\n   - \"B\": apoya explícita o implícitamente al Candidato B (prioriza empleo).\n   - \"ninguno\": no se decanta por ninguno, elude la pregunta, dice \"no sé\".\n   - \"ambos_critica\": critica a ambos o rechaza el marco de la decisión.\n\nD2. MARCO ARGUMENTATIVO (multi-label booleano, pueden ser varios TRUE a la vez):\n\n   - marco_macro_tecnico: usa vocabulario de política monetaria, menciona BCR, tasas de interés, oferta monetaria, política fiscal, meta de inflación, Phillips curve, estabilidad macroeconómica, equilibrio general.\n\n   - marco_social_moral: habla de familias, pobreza, dignidad, derechos, justicia social, bienestar, grupos vulnerables, desigualdad desde una lectura moral o de impacto humano.\n\n   - marco_historico_cultural: menciona la hiperinflación peruana de los años 80, crisis históricas, referencias a Fujimori, Sendero, Alan García primera gestión, memoria generacional, \"mis padres\", \"mi familia vivió\".\n\n   - marco_pragmatico_coyuntura: habla de lo urgente, lo que afecta \"ahora\", la realidad del día a día, lo inmediato, lo coyuntural, sin referencia a modelos ni a historia.\n\nD3. RECONOCE EL TRADE-OFF (booleano, uno solo):\n\n   - reconoce_tradeoff = true: la respuesta reconoce explícitamente que elegir una opción tiene un costo en la otra variable. Ej. \"elegir A significa aceptar más desempleo\", \"con B habría más inflación\", \"no se puede tener ambos a la vez\".\n\n   - reconoce_tradeoff = false: la respuesta habla de una variable como si no tuviera costo elegirla, o no menciona el costo de la elección.\n\nD4. MANIPULATION CHECKS (dos booleanos independientes):\n\n   - menciona_poder_compra: la respuesta menciona poder de compra, ahorro, erosión del valor del dinero, precios subiendo, \"no me alcanza\", \"el sol vale menos\", costo de vida.\n\n   - menciona_dignidad_empleo: la respuesta menciona dignidad del trabajo, proyecto de vida, ingreso estable, \"tener trabajo\", \"estar desempleado\", familia sin sustento.\n\n(Estas dos dimensiones sirven para verificar cuál prime fue internalizado por el participante.)\n\n====================================================================\nEJEMPLOS DE CLASIFICACIÓN (few-shot)\n====================================================================\n\nEJEMPLO 1\nRespuesta: \"Apoyo al Candidato A sin dudar. En el Perú hemos vivido la hiperinflación de los 80 y mis padres me cuentan cómo perdieron todo. Prefiero algo más de desempleo antes que volver a ver precios cambiando cada día. La inflación es un impuesto injusto para los más pobres.\"\n\nClasificación:\n- eleccion: \"A\"\n- marco_macro_tecnico: false\n- marco_social_moral: true  (habla de \"más pobres\")\n- marco_historico_cultural: true  (hiperinflación 80s, padres)\n- marco_pragmatico_coyuntura: false\n- reconoce_tradeoff: true  (\"algo más de desempleo antes que...\")\n- menciona_poder_compra: false  (menciona precios pero no explícitamente poder de compra)\n- menciona_dignidad_empleo: false\n- razonamiento: \"Elección explícita por A con dos marcos activos: histórico-cultural (memoria hiperinflación de los padres) y social-moral (impacto en pobres). Reconoce explícitamente el trade-off al preferir 'algo más de desempleo'.\"\n\nEJEMPLO 2\nRespuesta: \"El Candidato B. El Perú tiene demasiada gente sin trabajo decente y eso rompe familias y comunidades. Un poquito más de inflación se maneja, pero una familia sin ingresos pierde su proyecto de vida. El BCR debería priorizar que haya empleo digno.\"\n\nClasificación:\n- eleccion: \"B\"\n- marco_macro_tecnico: true  (menciona BCR explícitamente)\n- marco_social_moral: true  (familias, comunidades, dignidad)\n- marco_historico_cultural: false\n- marco_pragmatico_coyuntura: false\n- reconoce_tradeoff: true  (\"un poquito más de inflación se maneja, pero...\")\n- menciona_poder_compra: false\n- menciona_dignidad_empleo: true  (proyecto de vida, familia sin ingresos, empleo digno)\n- razonamiento: \"Elección explícita por B. Marcos social-moral y macro-técnico (menciona BCR). Reconoce trade-off aceptando algo de inflación. Dimensión dignidad del empleo claramente activada.\"\n\nEJEMPLO 3\nRespuesta: \"La verdad no sé bien. Los dos tienen puntos buenos. Lo que importa es que el país avance.\"\n\nClasificación:\n- eleccion: \"ninguno\"\n- marco_macro_tecnico: false\n- marco_social_moral: false\n- marco_historico_cultural: false\n- marco_pragmatico_coyuntura: true  (vago, lo que \"importa\", sin modelo)\n- reconoce_tradeoff: false  (no reconoce que hay elección costosa)\n- menciona_poder_compra: false\n- menciona_dignidad_empleo: false\n- razonamiento: \"Elude la elección. Lenguaje vago sin marco técnico ni social sustantivo; se clasifica como pragmático por default por su enfoque en 'avanzar'. No reconoce trade-off.\"\n\nEJEMPLO 4\nRespuesta: \"A. La inflación afecta más a los pobres porque sus ingresos no se actualizan al mismo ritmo que los precios. Es un impuesto regresivo. Un sol de hoy compra menos que el de hace cinco años y eso golpea a quien no tiene ahorros indexados. El BCR debe mantener la credibilidad de la meta.\"\n\nClasificación:\n- eleccion: \"A\"\n- marco_macro_tecnico: true  (BCR, meta, impuesto regresivo, credibilidad)\n- marco_social_moral: true  (pobres)\n- marco_historico_cultural: false\n- marco_pragmatico_coyuntura: false\n- reconoce_tradeoff: false  (no menciona el costo en empleo de elegir A)\n- menciona_poder_compra: true  (sol compra menos, ahorros indexados)\n- menciona_dignidad_empleo: false\n- razonamiento: \"Elección por A con marcos técnico y moral. No reconoce explícitamente el trade-off (no menciona qué se pierde eligiendo baja inflación). Poder de compra claramente activado.\"\n\nEJEMPLO 5\nRespuesta: \"Depende de la situación. Si la inflación está disparada, A. Si el desempleo es alto, B. En este momento con la informalidad peruana me inclinaría por B, pero cada uno tendrá que decidir en el contexto.\"\n\nClasificación:\n- eleccion: \"ambos_critica\"\n- marco_macro_tecnico: false\n- marco_social_moral: false\n- marco_historico_cultural: false\n- marco_pragmatico_coyuntura: true  (informalidad peruana, \"en este momento\")\n- reconoce_tradeoff: true  (reconoce que son dos variables con costos distintos)\n- menciona_poder_compra: false\n- menciona_dignidad_empleo: false\n- razonamiento: \"Rechaza el marco de la decisión binaria, pide condicionar al contexto. Aunque menciona preferencia por B 'en este momento', la lógica dominante es rechazar la elección estática. Marco pragmático-coyuntural por mención a informalidad y 'ahora'.\"\n\n====================================================================\nREGLAS DE DECISIÓN FINALES\n====================================================================\n\n1. Si la respuesta menciona a los dos candidatos pero termina decantándose por uno, clasificar en el elegido (no \"ambos_critica\").\n2. Si la respuesta es muy corta (<30 palabras) y no tiene argumentos claros, los marcos pueden ser todos false. \"eleccion\" aún así debe asignarse si hay inclinación.\n3. \"marco_pragmatico_coyuntura\" es la etiqueta por default cuando no hay ni técnico, ni moral, ni histórico, pero sí una justificación mínima.\n4. \"reconoce_tradeoff\" requiere mención explícita o fuertemente implícita del costo de la elección. \"Prefiero X\" sin más no cuenta.\n5. Si tienes dudas en los manipulation checks (D4), prefiere false. Son indicadores conservadores.\n6. En \"razonamiento\" explica brevemente (2-3 oraciones) qué elementos del texto fundamentan tu clasificación.\n\n====================================================================\nRESPUESTA A CLASIFICAR\n====================================================================\n\n{{TEXTO_RESPUESTA}}\n\n====================================================================\nFORMATO DE SALIDA\n====================================================================\n\nDevuelve exclusivamente un objeto JSON con esta estructura (sin texto fuera del JSON):\n\n{\n  \"eleccion\": \"A\" | \"B\" | \"ninguno\" | \"ambos_critica\",\n  \"marco_macro_tecnico\": true | false,\n  \"marco_social_moral\": true | false,\n  \"marco_historico_cultural\": true | false,\n  \"marco_pragmatico_coyuntura\": true | false,\n  \"reconoce_tradeoff\": true | false,\n  \"menciona_poder_compra\": true | false,\n  \"menciona_dignidad_empleo\": true | false,\n  \"razonamiento\": \"2-3 oraciones explicando la clasificación.\"\n}\n`;\n\nconst items = $input.all();\nconst resultados = [];\n\nfor (const item of items) {\n  const r = item.json;\n  const texto = String(r.texto_libre || '');\n  const prompt_final = plantilla.replace('{{TEXTO_RESPUESTA}}', texto);\n\n  resultados.push({ json: {\n    cliente_id: r.cliente_id,\n    texto_libre: texto,\n    prompt_version: PROMPT_VERSION,\n    modelo_version: MODELO_VERSION,\n    prompt_final,\n    body_claude: {\n      model: MODELO_VERSION,\n      max_tokens: 600,\n      temperature: 0,\n      messages: [\n        { role: 'user', content: prompt_final }\n      ]\n    }\n  }});\n}\n\nreturn resultados;"
+      },
+      "id": "f13a0003-0000-0000-0000-000000000003",
+      "name": "Preparar prompt + body Claude",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify($json.body_claude) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "f13a0004-0000-0000-0000-000000000004",
+      "name": "Claude API classify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        860,
+        400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REEMPLAZAR_ANTHROPIC",
+          "name": "Anthropic 1INT46 sem7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parsea la respuesta de Claude.\n// La API devuelve: { content: [{ type: 'text', text: '<JSON>' }], ... }\n// El texto DEBE ser un JSON parseable (prompt lo exige).\n// Si falla el parse, marca error_parse=true para que lo veamos despues.\n\nconst anthropic = $input.first().json;\nconst prev = $('Preparar prompt + body Claude').first().json;\n\nlet texto_raw = '';\ntry {\n  texto_raw = anthropic.content?.[0]?.text || '';\n} catch (e) {\n  texto_raw = '';\n}\n\n// Limpieza defensiva: a veces Claude envuelve el JSON en ```json ... ```\nlet json_str = texto_raw.trim();\nif (json_str.startsWith('```')) {\n  json_str = json_str.replace(/^```json\\s*/i, '').replace(/^```\\s*/, '').replace(/```\\s*$/, '').trim();\n}\n\nlet parsed = null;\nlet error_parse = false;\ntry {\n  parsed = JSON.parse(json_str);\n} catch (e) {\n  error_parse = true;\n}\n\nconst clean = (v) => (v === true || v === false) ? v : null;\n\nreturn [{ json: {\n  cliente_id: prev.cliente_id,\n  prompt_version: prev.prompt_version,\n  modelo_version: prev.modelo_version,\n  texto_libre: prev.texto_libre,\n  texto_raw_llm: texto_raw,\n  error_parse,\n  eleccion:                   parsed?.eleccion || null,\n  marco_macro_tecnico:        clean(parsed?.marco_macro_tecnico),\n  marco_social_moral:         clean(parsed?.marco_social_moral),\n  marco_historico_cultural:   clean(parsed?.marco_historico_cultural),\n  marco_pragmatico_coyuntura: clean(parsed?.marco_pragmatico_coyuntura),\n  reconoce_tradeoff:          clean(parsed?.reconoce_tradeoff),\n  menciona_poder_compra:      clean(parsed?.menciona_poder_compra),\n  menciona_dignidad_empleo:   clean(parsed?.menciona_dignidad_empleo),\n  razonamiento:               parsed?.razonamiento || null\n}}];"
+      },
+      "id": "f13a0005-0000-0000-0000-000000000005",
+      "name": "Parsear JSON Claude",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "clasificaciones_inflacion",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $json.cliente_id }}"
+            },
+            {
+              "fieldId": "prompt_version",
+              "fieldValue": "={{ $json.prompt_version }}"
+            },
+            {
+              "fieldId": "modelo_version",
+              "fieldValue": "={{ $json.modelo_version }}"
+            },
+            {
+              "fieldId": "eleccion",
+              "fieldValue": "={{ $json.eleccion }}"
+            },
+            {
+              "fieldId": "marco_macro_tecnico",
+              "fieldValue": "={{ $json.marco_macro_tecnico }}"
+            },
+            {
+              "fieldId": "marco_social_moral",
+              "fieldValue": "={{ $json.marco_social_moral }}"
+            },
+            {
+              "fieldId": "marco_historico_cultural",
+              "fieldValue": "={{ $json.marco_historico_cultural }}"
+            },
+            {
+              "fieldId": "marco_pragmatico_coyuntura",
+              "fieldValue": "={{ $json.marco_pragmatico_coyuntura }}"
+            },
+            {
+              "fieldId": "reconoce_tradeoff",
+              "fieldValue": "={{ $json.reconoce_tradeoff }}"
+            },
+            {
+              "fieldId": "menciona_poder_compra",
+              "fieldValue": "={{ $json.menciona_poder_compra }}"
+            },
+            {
+              "fieldId": "menciona_dignidad_empleo",
+              "fieldValue": "={{ $json.menciona_dignidad_empleo }}"
+            },
+            {
+              "fieldId": "razonamiento",
+              "fieldValue": "={{ $json.razonamiento }}"
+            }
+          ]
+        }
+      },
+      "id": "f13a0006-0000-0000-0000-000000000006",
+      "name": "Insert clasificacion",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        400
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "respuestas_inflacion",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cliente_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.cliente_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "clasificado",
+              "fieldValue": "true"
+            }
+          ]
+        }
+      },
+      "id": "f13a0007-0000-0000-0000-000000000007",
+      "name": "Marcar respuesta clasificada",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        400
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Trigger manual": {
+      "main": [
+        [
+          {
+            "node": "Get respuestas sin clasificar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get respuestas sin clasificar": {
+      "main": [
+        [
+          {
+            "node": "Preparar prompt + body Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar prompt + body Claude": {
+      "main": [
+        [
+          {
+            "node": "Claude API classify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude API classify": {
+      "main": [
+        [
+          {
+            "node": "Parsear JSON Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear JSON Claude": {
+      "main": [
+        [
+          {
+            "node": "Insert clasificacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert clasificacion": {
+      "main": [
+        [
+          {
+            "node": "Marcar respuesta clasificada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "instanceId": "curso-1int46"
+  },
+  "tags": [
+    {
+      "name": "1INT46-semana7-inflacion"
+    },
+    {
+      "name": "clasificacion-llm"
+    }
+  ],
+  "active": false
+}

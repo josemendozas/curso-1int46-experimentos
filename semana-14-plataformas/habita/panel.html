@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habita · Panel en vivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  Panel para proyectar en clase (sem 14, 1INT46). Lee el Apps Script cada 10 segundos.
+  panel.html?demo=1 muestra datos simulados (para probar sin el Sheet).
+-->
+<style>
+  :root { --fondo: #0B1220; --caja: #111A2E; --linea: #1F2A44; --texto: #E2E8F0; --gris: #94A3B8;
+          --a: #60A5FA; --b: #FF7A45; --verde: #34D399; --rojo: #F87171; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font-family: "Plus Jakarta Sans", -apple-system, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 18px 28px; border-bottom: 1px solid var(--linea); flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.02em; }
+  header .vivo { display: flex; align-items: center; gap: 8px; color: var(--gris); font-size: .9rem; }
+  header .vivo i { width: 9px; height: 9px; border-radius: 50%; background: var(--rojo); animation: late 1.2s infinite; display: inline-block; }
+  @keyframes late { 50% { opacity: .3; } }
+  header .n { margin-left: auto; font-size: 1rem; color: var(--gris); }
+  header .n b { color: #fff; font-size: 1.8rem; margin-right: 6px; }
+  main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 18px 28px 28px; }
+  @media (max-width: 1100px) { main { grid-template-columns: minmax(0, 1fr); } }
+  .caja { background: var(--caja); border: 1px solid var(--linea); border-radius: 16px; padding: 18px 20px; }
+  .caja.ancha { grid-column: span 2; }
+  @media (max-width: 1100px) { .caja.ancha { grid-column: auto; } }
+  .etq { color: var(--gris); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .caja h2 { margin: 4px 0 12px; font-size: 1.05rem; }
+  .grande { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .sub { color: var(--gris); font-size: .88rem; margin-top: 6px; }
+  .barra { display: flex; height: 34px; border-radius: 10px; overflow: hidden; margin: 12px 0 8px; background: var(--linea); }
+  .barra div { display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem; transition: width .5s; white-space: nowrap; }
+  .fila { display: grid; grid-template-columns: 150px 1fr 70px; gap: 10px; align-items: center; margin: 8px 0; font-size: .9rem; }
+  .fila .pista { background: var(--linea); border-radius: 8px; height: 22px; overflow: hidden; }
+  .fila .pista div { height: 100%; border-radius: 8px; transition: width .5s; }
+  .fila .v { text-align: right; font-weight: 700; }
+  .franjas { display: flex; gap: 3px; flex-wrap: wrap; margin: 10px 0; }
+  .franjas span { width: 16px; height: 22px; border-radius: 4px; }
+  .leyenda { display: flex; gap: 14px; color: var(--gris); font-size: .8rem; flex-wrap: wrap; }
+  .leyenda i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 5px; vertical-align: -1px; }
+  .olas { display: flex; gap: 4px; align-items: flex-end; height: 120px; margin: 10px 0 6px; }
+  .olas .col { flex: 1; display: flex; flex-direction: column-reverse; height: 100%; border-radius: 4px; overflow: hidden; background: var(--linea); }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: 8px; }
+  td, th { padding: 6px 4px; border-bottom: 1px solid var(--linea); text-align: left; }
+  th { color: var(--gris); font-weight: 600; }
+  td.num, th.num { text-align: right; }
+  .nota { color: var(--gris); font-size: .78rem; margin-top: 10px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Habita · Panel en vivo</h1>
+  <span class="vivo"><i></i><span id="estado">conectando…</span></span>
+  <span class="n"><b id="n">0</b>personas</span>
+</header>
+<main>
+  <section class="caja ancha">
+    <div class="etq">1 · Interleaving</div>
+    <h2>¿Qué ranking gana las búsquedas?</h2>
+    <div class="barra"><div id="barA" style="background:var(--a);width:50%">A</div><div id="barB" style="background:var(--b);width:50%">B</div></div>
+    <div class="leyenda"><span><i style="background:var(--a)"></i>A: más barato primero</span><span><i style="background:var(--b)"></i>B: recomendado con el conjoint</span></div>
+    <div class="sub" id="txtInter"></div>
+    <div style="margin-top:14px" class="etq">Posición del aviso elegido</div>
+    <div id="posiciones"></div>
+  </section>
+
+  <section class="caja">
+    <div class="etq">2 · Puerta pintada</div>
+    <h2>¿Quién quiso el tour 360°?</h2>
+    <div class="grande" id="tour">–</div>
+    <div class="sub" id="txtTour"></div>
+    <div class="nota">El tour no existe. Cada clic es demanda revelada por algo que todavía no se construyó.</div>
+  </section>
+
+  <section class="caja ancha">
+    <div class="etq">3 · Switchback</div>
+    <h2>Avisos de "alta demanda": ¿deciden más rápido?</h2>
+    <div class="franjas" id="franjas"></div>
+    <div class="leyenda"><span><i style="background:var(--b)"></i>Franja con aviso de demanda</span><span><i style="background:var(--a)"></i>Franja sin aviso</span><span>Cada cuadro = 30 segundos de la clase</span></div>
+    <table><thead><tr><th></th><th class="num">Franjas</th><th class="num">Búsquedas</th><th class="num">Segundos para decidir (promedio de franjas)</th></tr></thead><tbody id="tablaSw"></tbody></table>
+  </section>
+
+  <section class="caja">
+    <div class="etq">4 · Degradación</div>
+    <h2>Página más lenta: ¿parece más difícil?</h2>
+    <div id="degrad"></div>
+    <div class="nota">Facilidad de 1 a 5, por retraso de carga sorteado a cada persona.</div>
+  </section>
+
+  <section class="caja ancha">
+    <div class="etq">5 · Bandit</div>
+    <h2>¿Qué texto consigue más "Sí, avísame"?</h2>
+    <div class="olas" id="olas"></div>
+    <div class="leyenda" id="leyBandit"></div>
+    <table><thead><tr><th>Texto</th><th class="num">Personas</th><th class="num">Dijeron sí</th><th class="num">% sí</th><th class="num">P(es el mejor)</th></tr></thead><tbody id="tablaBandit"></tbody></table>
+  </section>
+
+  <section class="caja">
+    <div class="etq">6 · Holdout</div>
+    <h2>¿El aviso de demanda se gasta?</h2>
+    <table><thead><tr><th>Búsqueda</th><th class="num">Con aviso</th><th class="num">Holdout</th><th class="num">Diferencia</th></tr></thead><tbody id="tablaHo"></tbody></table>
+    <div class="nota">Segundos para decidir. El holdout (20% sorteado) nunca vio el aviso.</div>
+  </section>
+</main>
+
+<script>
+const URL_DATOS = "";            // la misma URL del Apps Script que usa index.html
+const DEMO = new URLSearchParams(location.search).has("demo");
+const COLORES = ["#60A5FA", "#FF7A45", "#34D399", "#C084FC"];
+const TEXTOS = ["¿Te avisamos…?", "Alertas gratis", "Se alquilan rápido", "Avisos en tu distrito"];
+
+// ---- Datos simulados para probar el panel sin el Sheet ----
+function simular() {
+  const filas = [], t0 = Math.floor(Date.now() / 30000) - 20, tasas = [.35, .45, .6, .5], cuenta = [0, 0, 0, 0].map(() => ({ n: 0, si: 0 }));
+  const azar = a => a[Math.floor(Math.random() * a.length)];
+  for (let p = 0; p < 32; p++) {
+    const ret = azar([0, 1000, 2500]), fac = Math.max(1, Math.min(5, Math.round(4.3 - ret / 1500 + (Math.random() - .5) * 1.6)));
+    const sorteo = cuenta.map(c => beta(1 + c.si, 1 + c.n - c.si));       // Thompson, igual que la página
+    const brazo = 1 + sorteo.indexOf(Math.max(...sorteo)), si = Math.random() < tasas[brazo - 1] ? 1 : 0;
+    cuenta[brazo - 1].n++; cuenta[brazo - 1].si += si;
+    const tour = Math.random() < .55, ho = Math.random() < .2 ? 1 : 0;
+    for (let b = 1; b <= 5; b++) {
+      const fr = t0 + Math.floor(p / 4) + b, urg = ho ? 0 : (fr * 7919 % 11) % 2;
+      const pos = Math.min(8, 1 + Math.floor(-Math.log(Math.random()) * 2.2));
+      filas.push({ session_id: "p" + p, busqueda: b, posicion: pos, equipo: Math.random() < .64 ? "B" : "A", elegido: 1, clic_tour: 0,
+                   tiempo_seg: Math.max(3, 14 - 5 * urg * Math.exp(-0.6 * (b - 1)) + (Math.random() - .5) * 8), holdout: ho, franja: fr, urgencia: urg, retraso_ms: ret,
+                   facilidad: fac, alerta_texto: brazo, alerta_si: si, timestamp: "2026-11-19 15:" + String(10 + p).padStart(2, "0") });
+      if (tour && b === 2) filas.push({ session_id: "p" + p, busqueda: b, posicion: 3, elegido: 0, clic_tour: 1 });
+    }
+  }
+  return filas;
+}
+
+// ---- Cálculos ----
+const media = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : NaN;
+const pct = x => isNaN(x) ? "–" : Math.round(100 * x) + "%";
+function normal() { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); }
+function gamma(a) { const d = a - 1 / 3, c = 1 / Math.sqrt(9 * d); for (;;) { let x, v; do { x = normal(); v = 1 + c * x; } while (v <= 0); v = v ** 3;
+  const u = Math.random(); if (Math.log(u) < 0.5 * x * x + d - d * v + d * Math.log(v)) return d * v; } }
+const beta = (a, b) => { const x = gamma(a); return x / (x + gamma(b)); };
+
+function pintar(filas) {
+  const elec = filas.filter(f => f.elegido == 1);
+  const personas = [...new Set(elec.map(f => f.session_id))];
+  const primera = personas.map(s => elec.find(f => f.session_id === s && f.busqueda == 1)).filter(Boolean);
+  document.getElementById("n").textContent = personas.length;
+
+  // 1. Interleaving
+  const pB = media(elec.map(f => f.equipo === "B" ? 1 : 0));
+  document.getElementById("barA").style.width = (100 - 100 * (pB || .5)) + "%"; document.getElementById("barA").textContent = "A " + pct(1 - pB);
+  document.getElementById("barB").style.width = (100 * (pB || .5)) + "%"; document.getElementById("barB").textContent = "B " + pct(pB);
+  const prefB = personas.filter(s => media(elec.filter(f => f.session_id === s).map(f => f.equipo === "B" ? 1 : 0)) > .5).length;
+  document.getElementById("txtInter").textContent = `${elec.length} búsquedas · ${prefB} de ${personas.length} personas eligieron más veces de B`;
+  const maxPos = Math.max(1, ...[1, 2, 3, 4, 5, 6, 7, 8].map(p => elec.filter(f => f.posicion == p).length));
+  document.getElementById("posiciones").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(p => {
+    const k = elec.filter(f => f.posicion == p).length;
+    return `<div class="fila"><span>Puesto ${p}</span><div class="pista"><div style="width:${100 * k / maxPos}%;background:#475569"></div></div><span class="v">${pct(k / (elec.length || 1))}</span></div>`;
+  }).join("");
+
+  // 2. Puerta pintada (por persona, no por clic)
+  const conTour = new Set(filas.filter(f => f.clic_tour == 1).map(f => f.session_id));
+  document.getElementById("tour").textContent = pct(conTour.size / (personas.length || NaN));
+  document.getElementById("txtTour").textContent = `${conTour.size} de ${personas.length} personas hicieron clic al menos una vez`;
+
+  // 3. Switchback: la unidad es la franja
+  const elecSw = elec.filter(f => f.holdout != 1);
+  const franjas = [...new Set(elecSw.map(f => f.franja))].sort((a, b) => a - b);
+  const porFranja = franjas.map(fr => { const e = elecSw.filter(f => f.franja == fr); return { urg: Number(e[0].urgencia), t: media(e.map(f => Number(f.tiempo_seg))), n: e.length }; });
+  document.getElementById("franjas").innerHTML = porFranja.map(f => `<span title="${f.n} búsquedas" style="background:${f.urg ? "var(--b)" : "var(--a)"}"></span>`).join("");
+  document.getElementById("tablaSw").innerHTML = [1, 0].map(u => {
+    const g = porFranja.filter(f => f.urg === u);
+    return `<tr><td>${u ? "Con aviso de demanda" : "Sin aviso"}</td><td class="num">${g.length}</td><td class="num">${g.reduce((s, f) => s + f.n, 0)}</td><td class="num">${isNaN(media(g.map(f => f.t))) ? "–" : media(g.map(f => f.t)).toFixed(1)}</td></tr>`;
+  }).join("");
+
+  // 4. Degradación
+  document.getElementById("degrad").innerHTML = [0, 1000, 2500].map(r => {
+    const g = primera.filter(f => f.retraso_ms == r).map(f => Number(f.facilidad)), m = media(g);
+    return `<div class="fila"><span>${r === 0 ? "Sin retraso" : "+" + r / 1000 + " s"}</span><div class="pista"><div style="width:${isNaN(m) ? 0 : 20 * m}%;background:var(--verde)"></div></div><span class="v">${isNaN(m) ? "–" : m.toFixed(1)} <small style="color:var(--gris)">(${g.length})</small></span></div>`;
+  }).join("");
+
+  // 6. Holdout: por búsqueda, quienes vieron el aviso frente a quienes nunca lo ven
+  document.getElementById("tablaHo").innerHTML = [1, 2, 3, 4, 5].map(b => {
+    const con = media(elec.filter(f => f.busqueda == b && f.holdout != 1 && f.urgencia == 1).map(f => Number(f.tiempo_seg)));
+    const ho = media(elec.filter(f => f.busqueda == b && f.holdout == 1).map(f => Number(f.tiempo_seg)));
+    const fmt = x => isNaN(x) ? "–" : x.toFixed(1);
+    return `<tr><td>${b}</td><td class="num">${fmt(con)}</td><td class="num">${fmt(ho)}</td><td class="num">${isNaN(con - ho) ? "–" : (con - ho > 0 ? "+" : "") + (con - ho).toFixed(1)}</td></tr>`;
+  }).join("");
+
+  // 5. Bandit: reparto por orden de llegada y probabilidad de ser el mejor
+  const llegada = primera.filter(f => f.alerta_texto !== "" && f.alerta_texto != null).sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+  const tam = Math.max(3, Math.ceil(llegada.length / 10)), olas = [];
+  for (let i = 0; i < llegada.length; i += tam) olas.push(llegada.slice(i, i + tam));
+  document.getElementById("olas").innerHTML = olas.map(o => `<div class="col">${[1, 2, 3, 4].map(k =>
+    `<div style="height:${100 * o.filter(f => f.alerta_texto == k).length / o.length}%;background:${COLORES[k - 1]}"></div>`).join("")}</div>`).join("");
+  document.getElementById("leyBandit").innerHTML = TEXTOS.map((t, k) => `<span><i style="background:${COLORES[k]}"></i>${k + 1}. ${t}</span>`).join("") +
+    `<span>Cada barra = ${tam} personas, en orden de llegada</span>`;
+  const cuenta = [1, 2, 3, 4].map(k => { const g = llegada.filter(f => f.alerta_texto == k); return { n: g.length, si: g.filter(f => f.alerta_si == 1).length }; });
+  const gana = [0, 0, 0, 0];
+  for (let s = 0; s < 4000; s++) { const d = cuenta.map(c => beta(1 + c.si, 1 + c.n - c.si)); gana[d.indexOf(Math.max(...d))]++; }
+  document.getElementById("tablaBandit").innerHTML = cuenta.map((c, k) =>
+    `<tr><td><i style="background:${COLORES[k]};width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px"></i>${k + 1}. ${TEXTOS[k]}</td><td class="num">${c.n}</td><td class="num">${c.si}</td><td class="num">${pct(c.si / (c.n || NaN))}</td><td class="num">${pct(gana[k] / 4000)}</td></tr>`).join("");
+}
+
+async function actualizar() {
+  const est = document.getElementById("estado");
+  if (DEMO) { pintar(simular()); est.textContent = "datos simulados"; return; }
+  if (!URL_DATOS) { est.textContent = "falta la URL del Apps Script"; return; }
+  try {
+    const r = await fetch(URL_DATOS); pintar(await r.json());
+    est.textContent = "actualizado " + new Date().toLocaleTimeString("es-PE");
+  } catch (e) { est.textContent = "sin conexión, reintentando"; }
+}
+actualizar();
+if (!DEMO) setInterval(actualizar, 10000);
+</script>
+</body>
+</html>

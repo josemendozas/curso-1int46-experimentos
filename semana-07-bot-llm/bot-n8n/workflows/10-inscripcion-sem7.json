@@ -1,0 +1,218 @@
+{
+  "name": "10 - Inscripcion sem7 (form publico + aleatorizacion de brazo)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "inscripcion-sem7-1int46",
+        "formTitle": "Inscripcion al experimento - 1INT46 (Bloque IV, Semana 7)",
+        "formDescription": "Completa tus datos para recibir el ejercicio por WhatsApp. Toma 3 minutos.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre",
+              "placeholder": "Tu nombre",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Telefono (con +51, sin espacios)",
+              "placeholder": "+51987654321",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Carrera",
+              "placeholder": "Economia / Sociologia / Ciencia Politica / ...",
+              "requiredField": false
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "Gracias por inscribirte. En breve te llegara un mensaje de WhatsApp con el ejercicio."
+            }
+          }
+        }
+      },
+      "id": "trigger-form-sem7",
+      "name": "Form: inscripcion sem7",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "inscripcion-sem7-1int46"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "participantes_inflacion",
+        "returnAll": true
+      },
+      "id": "get-count-sem7",
+      "name": "Get participantes_inflacion existentes",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        460,
+        300
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Genera cliente_id auto-secuencial tipo B001, B002, ...\n// (prefijo B para no colisionar con A de sem 6 Karlan).\n// Aleatoriza el brazo (0 o 1) al momento de la inscripcion.\n// Normaliza el telefono.\n\nconst existentes = $input.all();\n\n// Extrae los B### existentes y saca el maximo\nlet max_b = 0;\nfor (const row of existentes) {\n  const cid = row.json.cliente_id || '';\n  if (cid.startsWith('B')) {\n    const num = parseInt(cid.slice(1), 10);\n    if (!isNaN(num) && num > max_b) max_b = num;\n  }\n}\nconst nuevo_num = max_b + 1;\nconst cliente_id = 'B' + String(nuevo_num).padStart(3, '0');\n\n// Del form: nombre, telefono, carrera\nconst form = $('Form: inscripcion sem7').item.json;\nlet telefono = (form['Telefono (con +51, sin espacios)'] || '').trim();\nconst nombre = (form['Nombre'] || '').trim();\nconst carrera = (form['Carrera'] || '').trim() || null;\n\n// Normaliza telefono: quita espacios, guiones, parentesis\ntelefono = telefono.replace(/[\\s\\-\\(\\)]/g, '');\n// Si no empieza con +, asumir +51\nif (!telefono.startsWith('+')) {\n  telefono = telefono.startsWith('51') ? '+' + telefono : '+51' + telefono;\n}\n\n// Aleatorizar brazo 50/50\n// 0 = brazo A (encuadre inflacion-dano)\n// 1 = brazo B (encuadre desempleo-dano)\nconst brazo = Math.random() < 0.5 ? 0 : 1;\n\nreturn [{\n  json: {\n    cliente_id,\n    telefono,\n    nombre,\n    carrera,\n    brazo\n  }\n}];"
+      },
+      "id": "code-gen-id-sem7",
+      "name": "Generar cliente_id + aleatorizar brazo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "participantes_inflacion",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $json.cliente_id }}"
+            },
+            {
+              "fieldId": "telefono",
+              "fieldValue": "={{ $json.telefono }}"
+            },
+            {
+              "fieldId": "nombre",
+              "fieldValue": "={{ $json.nombre }}"
+            },
+            {
+              "fieldId": "carrera",
+              "fieldValue": "={{ $json.carrera }}"
+            },
+            {
+              "fieldId": "brazo",
+              "fieldValue": "={{ $json.brazo }}"
+            }
+          ]
+        }
+      },
+      "id": "insert-participante-sem7",
+      "name": "Insert participante_inflacion",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        900,
+        300
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "estado_inflacion",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $('Generar cliente_id + aleatorizar brazo').item.json.cliente_id }}"
+            },
+            {
+              "fieldId": "nodo",
+              "fieldValue": "pendiente_template"
+            }
+          ]
+        }
+      },
+      "id": "insert-estado-sem7",
+      "name": "Insert estado pendiente_template",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        300
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Form: inscripcion sem7": {
+      "main": [
+        [
+          {
+            "node": "Get participantes_inflacion existentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get participantes_inflacion existentes": {
+      "main": [
+        [
+          {
+            "node": "Generar cliente_id + aleatorizar brazo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar cliente_id + aleatorizar brazo": {
+      "main": [
+        [
+          {
+            "node": "Insert participante_inflacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert participante_inflacion": {
+      "main": [
+        [
+          {
+            "node": "Insert estado pendiente_template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "instanceId": "curso-1int46"
+  },
+  "tags": [
+    {
+      "name": "1INT46-semana7-inflacion"
+    }
+  ],
+  "active": false
+}

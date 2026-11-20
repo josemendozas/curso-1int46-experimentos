@@ -1,0 +1,301 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{titlesec}
+
+\definecolor{azul}{HTML}{1E4266}
+\definecolor{gris}{HTML}{5A6472}
+
+\hypersetup{colorlinks=true, linkcolor=azul, urlcolor=azul}
+
+\titleformat{\section}{\Large\bfseries\color{azul}}{}{0em}{}
+\titleformat{\subsection}{\large\bfseries\color{azul}}{}{0em}{}
+
+\title{\textbf{Bibliografía anotada del curso 1INT46}\\
+\large Experimentos de elección en ciencias sociales}
+\author{Compilada para la versión 2026-2}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Cómo usar esta bibliografía}
+
+Esta bibliografía acompaña los siete bloques del curso. Cada entrada incluye la referencia completa, una anotación de 1 a 3 líneas describiendo su contenido y por qué es relevante.
+
+Las lecturas marcadas con [\textbf{OBLIGATORIA}] son las que aparecen en el sílabo oficial y se discuten en clase o son base para la práctica. Las [\textbf{COMPLEMENTARIA}] enriquecen la comprensión pero no son necesarias para aprobar el curso.
+
+\vspace{1em}
+
+\section{Bloque I: fundamentos}
+
+\textbf{[OBLIGATORIA]} Mutz, D. C. (2011). \textit{Population-Based Survey Experiments}. Princeton University Press.
+
+\quad Manual de referencia sobre experimentos incorporados en encuestas representativas. Aborda diseño, validez interna vs externa y limitaciones. Base del Bloque I.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} McFadden, D. (1974). Conditional logit analysis of qualitative choice behavior. En P. Zarembka (Ed.), \textit{Frontiers in Econometrics} (pp. 105-142). Academic Press.
+
+\quad Paper fundacional del modelo logit condicional. Denso pero canónico. Base para todo el resto del curso.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Druckman, J. N., Green, D. P., Kuklinski, J. H. \& Lupia, A. (Eds.) (2011). \textit{Cambridge Handbook of Experimental Political Science}. Cambridge University Press.
+
+\quad Panorama amplio del uso de experimentos en ciencia política. Capítulos útiles para contextualizar.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Angrist, J. \& Pischke, J.-S. (2009). \textit{Mostly Harmless Econometrics}. Princeton University Press.
+
+\quad Referencia estándar de econometría causal. Cap. 4 (IV) y 5 (efectos heterogéneos) son especialmente útiles.
+
+
+\section{Bloque II: encuesta simple y information provision (semanas 2-3)}
+
+\textbf{[OBLIGATORIA]} Kahneman, D. \& Tversky, A. (1984). Choices, values, and frames. \textit{American Psychologist}, 39(4), 341-350.
+
+\quad Piedra angular de framing effects. Ejemplos canónicos del problema de la enfermedad asiática y de la chaqueta/calculadora. Semana 2.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} Chong, D. \& Druckman, J. N. (2007). Framing theory. \textit{Annual Review of Political Science}, 10, 103-126.
+
+\quad Revisión sistemática de la teoría de framing y sus tests experimentales en ciencia política. Semana 2.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} Haaland, I., Roth, C. \& Wohlfart, J. (2023). Designing information provision experiments. \textit{Journal of Economic Literature}, 61(1), 3-40.
+
+\quad Guía contemporánea de diseño de experimentos de provisión de información. Marco Bayesiano de update de creencias. Semana 3.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Coibion, O., Gorodnichenko, Y. \& Weber, M. (2022). Monetary policy communications and their effects on household inflation expectations. \textit{Journal of Political Economy}, 130(6), 1537-1584.
+
+\quad Aplicación típica de information provision al update de expectativas de inflación.
+
+
+\section{Bloque III: preguntas sensibles (semanas 4-5)}
+
+\textbf{[OBLIGATORIA]} Blair, G. \& Imai, K. (2012). Statistical analysis of list experiments. \textit{Political Analysis}, 20(1), 47-77.
+
+\quad Estimador estándar de list experiments (item-count technique). Introduce \texttt{ictreg} en R. Semana 4.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} Bullock, W., Imai, K. \& Shapiro, J. N. (2011). Statistical analysis of endorsement experiments: Measuring support for militant groups in Pakistan. \textit{Political Analysis}, 19(4), 363-384.
+
+\quad Método de endorsement como alternativa al list experiment. Aplicación a apoyo a grupos militantes. Semana 4.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} Bertrand, M. \& Mullainathan, S. (2004). Are Emily and Greg more employable than Lakisha and Jamal? A field experiment on labor market discrimination. \textit{American Economic Review}, 94(4), 991-1013.
+
+\quad Correspondence study canónico sobre discriminación racial en mercado laboral. Base del PC2. Semana 5.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} Galarza, F. B. \& Yamada, G. (2014). Labor market discrimination in Lima, Peru: Evidence from a field experiment. \textit{World Development}, 58, 83-94.
+
+\quad Aplicación peruana de la metodología de Bertrand y Mullainathan. Discriminación racial en Lima. Semana 5.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} Gonzalez-Ocantos, E., Kiewiet de Jonge, C., Melendez, C., Osorio, J. \& Nickerson, D. W. (2012). Vote buying and social desirability bias: Experimental evidence from Nicaragua. \textit{American Journal of Political Science}, 56(1), 202-217.
+
+\quad List experiment aplicado a la compra de votos en Nicaragua. Ejemplo regional latinoamericano. Semana 5.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Blair, G., Coppock, A. \& Moor, M. (2020). When to worry about sensitivity bias: A social reference theory and evidence from 30 years of list experiments. \textit{American Political Science Review}, 114(4), 1297-1315.
+
+\quad Cuando el sesgo de deseabilidad social importa más y cuando menos. Guía empírica.
+
+
+\section{Bloque IV: A/B testing y experimentos de campo digitales (semanas 6-7)}
+
+\textbf{[OBLIGATORIA]} Karlan, D., McConnell, M., Mullainathan, S. \& Zinman, J. (2016). Getting to the top of mind: How reminders increase saving. \textit{Management Science}, 62(12), 3393-3411.
+
+\quad Experimentos de recordatorios SMS en tres países (Perú, Bolivia, Filipinas) para promover ahorro. Semana 6.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} DellaVigna, S. \& Linos, E. (2022). RCTs to scale: Comprehensive evidence from two nudge units. \textit{Econometrica}, 90(1), 81-116.
+
+\quad Meta-análisis de 126 nudges operativos. Muestra que efectos operativos son sustancialmente menores que los académicos. Semana 7.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} Athey, S. \& Imbens, G. W. (2017). The econometrics of randomized experiments. En A. V. Banerjee y E. Duflo (Eds.), \textit{Handbook of Field Experiments} (Vol. 1, pp. 73-140). North-Holland.
+
+\quad Base teórica econométrica para RCTs. Referencia para diseño, ITT vs TOT, cluster SE. Semana 7.
+
+\vspace{0.5em}
+\textbf{[DISCUTIDO]} DellaVigna, S. \& Linos, E. (2022). RCTs to Scale: Comprehensive Evidence from Two Nudge Units. \textit{Econometrica}, 90(1), 81-116.
+
+\quad Meta-análisis de 126 RCTs de dos Nudge Units gubernamentales en EE.UU. (BIT-NA y OES) vs muestra académica. Documenta la brecha 8.7 pp vs 1.4 pp y la explica por potencia, características y selective publication. Discutido en semana 7.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} Del Carpio, L. \& Guadalupe, M. (2022). More women in tech? Evidence from a field experiment addressing social identity. \textit{Management Science}, 68(5), 3196-3218.
+
+\quad Campo experimental en Perú sobre identidad social y participación femenina en tecnología. Semana 7.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} List, J. A., Suskind, D. \& Supplee, L. H. (Eds.) (2021). \textit{The Scale-Up Effect in Early Childhood and Public Policy}. Routledge.
+
+\quad Análisis del ``voltage drop'' al escalar RCTs.
+
+
+\section{Bloque V: MaxDiff (semanas 10-11)}
+
+\textbf{[OBLIGATORIA]} Louviere, J. J., Flynn, T. N. \& Marley, A. A. J. (2015). \textit{Best-Worst Scaling: Theory, Methods and Applications}. Cambridge University Press. Capitulos 1 y 2.
+
+\quad Tratamiento completo del BWS con los tres casos formalizados. Base teórica del bloque V.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Flynn, T. N. (2010). Valuing citizen and patient preferences in health: Recent developments in three types of best-worst scaling. \textit{Expert Review of Pharmacoeconomics \& Outcomes Research}, 10(3), 259-267.
+
+\quad Revisión de aplicaciones y desarrollos posteriores del BWS en salud pública.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Marley, A. A. J. \& Louviere, J. J. (2005). Some probabilistic models of best, worst, and best-worst choices. \textit{Journal of Mathematical Psychology}, 49(6), 464-480.
+
+\quad Formalización de los modelos maxdiff y secuencial. Semana 10.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Louviere, J., Lings, I., Islam, T., Gudergan, S. \& Flynn, T. (2013). An introduction to the application of (case 1) best-worst scaling in marketing research. \textit{International Journal of Research in Marketing}, 30(3), 292-303.
+
+\quad Conteo mejor-menos-peor como estadístico suficiente del logit condicional y la escala $\sqrt{B/W}$. Semana 10.
+
+\vspace{0.5em}
+\textbf{Casos citados en la semana 10.}
+\begin{itemize}
+  \item Finn, A. \& Louviere, J. J. (1992). Determining the appropriate response to evidence of public concern: The case of food safety. \textit{Journal of Public Policy \& Marketing}, 11(2), 12-25.
+  \item Cheung, K. L., Wijnen, B. F. M., Hollin, I. L., Janssen, E. M., Bridges, J. F., Evers, S. M. A. A. \& Hiligsmann, M. (2016). Using best-worst scaling to investigate preferences in health care. \textit{PharmacoEconomics}, 34, 1195-1209.
+  \item Yemeke, T. T., Kiracho, E. E., Mutebi, A., Apolot, R. R., Ssebagereka, A., Evans, D. R. \& Ozawa, S. (2020). Health versus other sectors: Multisectoral resource allocation preferences in Mukono district, Uganda. \textit{PLoS ONE}, 15(7), e0235250.
+  \item Yuen, C. M., Millones, A. K., Acosta, D., Torres, I., Farroñay, S., Jimenez, J. \& Lecca, L. (2023). Person-centered strategies for delivering TB diagnostic services in Lima, Peru. \textit{Public Health Action}, 13(3), 112-116.
+  \item Farías, P. \& Fistrovic, B. (2016). Las preferencias del consumidor usando el método de máximas diferencias. \textit{RAE-Revista de Administração de Empresas}, 56(2), 138-151.
+  \item Auger, P., Devinney, T. M. \& Louviere, J. J. (2007). Using best-worst scaling methodology to investigate consumer ethical beliefs across countries. \textit{Journal of Business Ethics}, 70(3), 299-326.
+\end{itemize}
+
+\vspace{0.5em}
+\textbf{Extensiones citadas en la semana 11.}
+\begin{itemize}
+  \item Lattery, K. (2010). Anchoring maximum difference scaling against a threshold: Dual response and direct binary responses. \textit{Proceedings of the Sawtooth Software Conference}.
+  \item Orme, B. (2009). Anchored scaling in MaxDiff using dual-response. Sawtooth Software Research Paper Series.
+  \item Orme, B. (2019). Consistency cutoffs to identify ``bad'' respondents in CBC, ACBC, and MaxDiff. Sawtooth Software Research Paper Series.
+  \item Dyachenko, T., Reczek, R. W. \& Allenby, G. M. (2014). Models of sequential evaluation in best-worst choice tasks. \textit{Marketing Science}, 33(6), 828-848.
+  \item Magidson, J. \& Vermunt, J. K. (2007). Removing the scale factor confound in multinomial logit choice models to obtain better estimates of preference. \textit{Proceedings of the Sawtooth Software Conference}, 139-154.
+  \item Fiebig, D. G., Keane, M. P., Louviere, J. \& Wasi, N. (2010). The generalized multinomial logit model: Accounting for scale and coefficient heterogeneity. \textit{Marketing Science}, 29(3), 393-421.
+  \item Wirth, R. \& Wolfrath, A. (2012). Using MaxDiff for evaluating very large sets of items. \textit{Proceedings of the Sawtooth Software Conference}, 59-78.
+  \item Chrzan, K. \& Peitz, M. (2019). Best-worst scaling with many items. \textit{Journal of Choice Modelling}, 30, 61-72. Compara Sparse y Express con 1207 respondientes y 36 ítems.
+  \item Fairchild, K., Orme, B. \& Schwartz, E. (2015). Bandit adaptive MaxDiff designs for huge number of items. \textit{Proceedings of the Sawtooth Software Conference}, 105-118.
+  \item Coast, J., Flynn, T. N., Natarajan, L., Sproston, K., Lewis, J., Louviere, J. J. \& Peters, T. J. (2008). Valuing the ICECAP capability index for older people. \textit{Social Science \& Medicine}, 67(5), 874-882.
+  \item Buttorff, C., Trujillo, A. J., Diez-Canseco, F., Bernabe-Ortiz, A. \& Miranda, J. J. (2015). Evaluating consumer preferences for healthy eating from Community Kitchens in low-income urban areas: A discrete choice experiment of Comedores Populares in Peru. \textit{Social Science \& Medicine}, 140, 1-8.
+\end{itemize}
+
+
+\section{Bloque VI: análisis conjunto y DCE (semanas 12-13)}
+
+\textbf{[OBLIGATORIA]} Hainmueller, J., Hopkins, D. J. \& Yamamoto, T. (2014). Causal inference in conjoint analysis: Understanding multidimensional choices via stated preference experiments. \textit{Political Analysis}, 22(1), 1-30.
+
+\quad Formalización del AMCE como estimador causal en conjoint. Aplicación a preferencias por perfiles de inmigrantes. Semanas 12-13.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} Hainmueller, J. \& Hopkins, D. J. (2015). The hidden American immigration consensus: A conjoint analysis of attitudes toward immigrants. \textit{American Journal of Political Science}, 59(3), 529-548.
+
+\quad Aplicación sustantiva del conjoint experimental a inmigración en EEUU. Extensión del paper de 2014. Semana 13.
+
+\vspace{0.5em}
+\textbf{[DISCUTIDO]} Bansak, K., Hainmueller, J., Hopkins, D. J. \& Yamamoto, T. (2019). Conjoint Survey Experiments. En Druckman, J. N. \& Green, D. P. (Eds.), \textit{Cambridge Handbook of Advances in Experimental Political Science}. Cambridge University Press.
+
+\quad Capítulo de handbook que sistematiza las lecciones prácticas del conjoint 5 años después del paper 2014. Usa un experimento sobre primarias demócratas 2020 (n=503, MTurk, 10 atributos). Discutido en semana 13.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} Green, P. E. \& Srinivasan, V. (1990). Conjoint analysis in marketing: New developments with implications for research and practice. \textit{Journal of Marketing}, 54(4), 3-19.
+
+\quad Revisión clásica de conjoint en marketing. Contextualiza el origen del método antes de su llegada a ciencia política. Semana 12.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} Auspurg, K. \& Hinz, T. (2015). \textit{Factorial Survey Experiments}. SAGE. Capítulos 1 y 2.
+
+\quad Manual sobre vignette factorial experiments, tratados como caso especial de conjoint. Semana 12.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} Jasso, G. (2006). Factorial survey methods for studying beliefs and judgments. \textit{Sociological Methods \& Research}, 34(3), 334-423.
+
+\quad Referencia larga sobre vignette factorial en sociología. Semana 12.
+
+\vspace{0.5em}
+\textbf{[OBLIGATORIA]} Louviere, J. J., Hensher, D. A. \& Swait, J. D. (2000). \textit{Stated Choice Methods: Analysis and Applications}. Cambridge University Press.
+
+\quad Manual de referencia para DCE, con cobertura desde los fundamentos hasta la estimación.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Sandor, Z. \& Wedel, M. (2001). Designing conjoint choice experiments using managers' prior beliefs. \textit{Journal of Marketing Research}, 38(4), 430-444.
+
+\quad Diseño bayesiano D-óptimo para conjoint.
+
+
+\section{Bloque VII: diseños experimentales de las plataformas digitales (semana 14)}
+
+\textbf{[OBLIGATORIA]} Kohavi, R., Tang, D. \& Xu, Y. (2020). \textit{Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing}. Cambridge University Press. Capítulos 1, 2, 3, 5, 9, 15, 22 y 23.
+
+\quad Manual de experimentación en plataformas. Base de la semana: puerta pintada (caso del campo de cupón), efectos de novedad y holdouts, interferencia entre unidades y bandits.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Radlinski, F., Kurup, M. \& Joachims, T. (2008). How does clickthrough data reflect retrieval quality? \textit{Proceedings of CIKM 2008}, 43-52.
+
+\quad Experimento en el buscador de arXiv: las métricas absolutas de uso no detectan qué ranking es mejor y el interleaving sí. Semana 14.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Chapelle, O., Joachims, T., Radlinski, F. \& Yue, Y. (2012). Large-scale validation and analysis of interleaved search evaluation. \textit{ACM Transactions on Information Systems}, 30(1), 6.
+
+\quad Validación del interleaving a gran escala en buscadores comerciales. Semana 14.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Parks, J., Aurisset, J. \& Ramm, M. (2017). Innovating faster on personalization algorithms at Netflix using interleaving. \textit{Netflix Technology Blog}.
+
+\quad Uso del interleaving en Netflix para filtrar algoritmos de recomendación antes del A/B. Semana 14.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Bojinov, I., Simchi-Levi, D. \& Zhao, J. (2023). Design and analysis of switchback experiments. \textit{Management Science}, 69(7), 3759-3777.
+
+\quad Diseño óptimo de los experimentos switchback: cada cuánto cambiar de tratamiento según cuánto dura el arrastre. Semana 14.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Offer-Westort, M., Coppock, A. \& Green, D. P. (2021). Adaptive experimental design: Prospects and applications in political science. \textit{American Journal of Political Science}, 65(4), 826-844.
+
+\quad Diseño adaptativo con Thompson sampling aplicado a la redacción de consultas populares. Semana 14.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Kasy, M. \& Sautmann, A. (2021). Adaptive treatment assignment in experiments for policy choice. \textit{Econometrica}, 89(1), 113-132.
+
+\quad Asignación adaptativa cuando el objetivo es elegir la mejor política. Semana 14.
+
+\vspace{0.5em}
+\textbf{[COMPLEMENTARIA]} Salganik, M. J., Dodds, P. S. \& Watts, D. J. (2006). Experimental study of inequality and unpredictability in an artificial cultural market. \textit{Science}, 311(5762), 854-856.
+
+\quad MusicLab: un experimento en una plataforma construida por los propios investigadores. Semana 14.
+
+
+\section*{Recursos digitales y software}
+
+\begin{itemize}
+  \item \texttt{R}: paquetes \texttt{survival} (clogit), \texttt{mlogit}, \texttt{apollo}, \texttt{cjoint}, \texttt{cregg} (GitHub: leeper/cregg), \texttt{list}, \texttt{ChoiceModelR}, \texttt{support.BWS}, \texttt{msm}, \texttt{sandwich}, \texttt{lmtest}.
+  \item \texttt{Shiny} para instrumentos de encuesta. Plantilla del curso en \texttt{transversales/shiny-template/}.
+  \item Sawtooth Software (comercial): estándar en la industria para BWS y CBC.
+  \item Choice-Metrics Ngene (comercial): generación de diseños óptimos.
+  \item ANES, LAPOP, ENAHO: fuentes de datos para replicar y extender los ejercicios.
+\end{itemize}
+
+
+\section*{Repositorios de replicación recomendados}
+
+\begin{itemize}
+  \item Harvard Dataverse: papers de \textit{Political Analysis} y \textit{AJPS}.
+  \item AEA Data Repository: para papers de AER y AEJ.
+  \item Journal of Health Economics: repositorio propio.
+  \item ISPOR (International Society for Pharmacoeconomics): checklists y guías para DCE en salud.
+\end{itemize}
+
+
+\section*{Nota sobre lecturas actualizadas}
+
+Esta bibliografía se actualiza cada semestre. Cualquier alumno que encuentre un paper reciente relevante puede sugerirlo al docente para incluirlo en versiones futuras.
+
+\end{document}

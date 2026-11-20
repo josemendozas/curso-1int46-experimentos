@@ -1,0 +1,362 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 2 - Slides del paper (semana 2)
+% Discusion de Kahneman & Tversky (1984), Choices, values, and frames
+% American Psychologist 39(4), 341-350
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{array}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+% ============================================================
+\title{Choices, values, and frames}
+\subtitle{Kahneman y Tversky (1984) \, Discusi\'on de lectura}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Bloque II \, Facultad de Ciencias Sociales PUCP}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Sobre esta discusi\'on}
+  \begin{itemize}
+    \item Comentamos Kahneman, D., y Tversky, A. (1984). \emph{Choices, values, and frames}. \emph{American Psychologist}, 39(4), 341-350.
+    \item Es un paper corto (10 p\'aginas) escrito para audiencia amplia, no para especialistas.
+    \item Consolida ideas presentadas en dos papers previos m\'as t\'ecnicos:
+      \begin{itemize}
+        \item Kahneman y Tversky (1979), \emph{Econometrica}: la formalizaci\'on matem\'atica de prospect theory.
+        \item Tversky y Kahneman (1981), \emph{Science}: los experimentos cl\'asicos de framing.
+      \end{itemize}
+    \item Es la lectura recomendada para empezar a entender prospect theory.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Contexto e importancia}
+% ============================================================
+
+\begin{frame}{El paper en su contexto hist\'orico}
+  \begin{itemize}
+    \item A\~nos 60-70: la teor\'ia econ\'omica dominante era la utilidad esperada (von Neumann-Morgenstern 1944, Savage 1954).
+    \item Asum\'ia agentes racionales que maximizan utilidad esperada con probabilidades bien calibradas.
+    \item Kahneman y Tversky documentaron una serie sistem\'atica de \emph{desviaciones}: heur\'isticas, sesgos, framing.
+    \item Su programa culmina en \emph{prospect theory} (1979) y el paper que discutimos hoy (1984), que la explica en lenguaje accesible.
+    \item Kahneman recibe el Premio Nobel de Econom\'ia en 2002 (compartido con Vernon Smith). Tversky hab\'ia fallecido en 1996 y los Nobel no se otorgan p\'ostumamente.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Por qu\'e este paper importa para el curso}
+  \begin{itemize}
+    \item Define el \textbf{mecanismo cognitivo} detr\'as del framing: por qu\'e cambiar la forma cambia la respuesta.
+    \item Formaliza la \textbf{funci\'on de valor} que subyace a todos los experimentos de eleccion.
+    \item Introduce el concepto de \textbf{punto de referencia}, esencial para dise\~nar est\'imulos en encuesta.
+    \item Los ejemplos que ofrece son plantillas para dise\~nar tus propios experimentos.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Ideas centrales del paper}
+% ============================================================
+
+\begin{frame}{Los dos aspectos de la elecci\'on}
+  Kahneman y Tversky organizan el paper en torno a dos preguntas:
+  \begin{enumerate}
+    \item \textbf{\textquestiondown C\'omo se valoran los resultados?} La \emph{funci\'on de valor} $v(x)$.
+    \item \textbf{\textquestiondown C\'omo se ponderan las probabilidades?} La \emph{funci\'on de peso} $\pi(p)$.
+  \end{enumerate}
+  \vspace{0.4em}
+  Ambas se apartan sistem\'aticamente de la utilidad esperada cl\'asica:
+  \begin{itemize}
+    \item Los resultados se eval\'uan como \emph{cambios} respecto a un punto de referencia, no como niveles absolutos.
+    \item Las probabilidades se distorsionan predeciblemente: se sobreestiman las chicas, se subestiman las grandes.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{La funci\'on de valor: forma}
+  En el paper 1984, Kahneman y Tversky describen la funci\'on de valor cualitativamente (ver Figure 1). Su parametrizaci\'on estandar la da Tversky y Kahneman (1992):
+  \[
+    v(x) = \begin{cases}
+      x^{\alpha}          & \text{si } x \geq 0 \\
+      -\lambda (-x)^{\beta} & \text{si } x < 0
+    \end{cases}
+  \]
+  Tres propiedades documentadas ya en 1984:
+  \begin{enumerate}
+    \item Los outcomes se definen respecto a un \textbf{punto de referencia} (usualmente el status quo).
+    \item La funci\'on es \textbf{c\'oncava en ganancias} y \textbf{convexa en p\'erdidas} ($\alpha, \beta < 1$).
+    \item Es m\'as \textbf{empinada en p\'erdidas} que en ganancias ($\lambda > 1$): las p\'erdidas duelen m\'as.
+  \end{enumerate}
+  \vspace{0.4em}
+  Estimaciones t\'ipicas (Tversky y Kahneman 1992): $\alpha \approx \beta \approx 0.88$, $\lambda \approx 2.25$.
+\end{frame}
+
+\begin{frame}{Figura 1 del paper: la funci\'on de valor $v(x)$}
+  \begin{center}
+    \includegraphics[width=0.38\linewidth]{figs/kt-fig1-valor.png}
+  \end{center}
+  \vspace{-0.8em}
+  \scriptsize
+  Nota c\'oncavidad en el cuadrante de ganancias (derecha), convexidad en el de p\'erdidas (izquierda), y la mayor pendiente en el lado de p\'erdidas: la aversi\'on a la p\'erdida.\\
+  \emph{Fuente: Kahneman y Tversky (1984), p. 342.}
+\end{frame}
+
+\begin{frame}{La funci\'on de valor: consecuencias}
+  \begin{itemize}
+    \item \textbf{Aversi\'on al riesgo en ganancias}: preferimos 100 seguros a 50/50 entre 0 y 200.
+    \item \textbf{Preferencia por el riesgo en p\'erdidas}: preferimos 50/50 entre 0 y $-200$ a $-100$ seguros.
+    \item \textbf{Aversi\'on a la p\'erdida}: rechazamos apuestas 50/50 con valores igualmente atractivos y desagradables porque el lado negativo pesa m\'as.
+    \item \textbf{Sensibilidad decreciente}: la diferencia entre 100 y 200 se percibe como mayor que entre 1{,}100 y 1{,}200.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{La funci\'on de peso de probabilidades}
+  Kahneman y Tversky observan que las probabilidades no entran directamente en la valoraci\'on, sino v\'ia una funci\'on de peso $\pi(p)$:
+  \begin{itemize}
+    \item $\pi(p) > p$ para probabilidades peque\~nas $\to$ sobreestimaci\'on de eventos raros.
+    \item $\pi(p) < p$ para probabilidades moderadas y altas $\to$ subestimaci\'on de eventos comunes.
+    \item $\pi(0) = 0$ y $\pi(1) = 1$, pero los pesos son altamente \emph{inestables} en la vecindad de los extremos.
+  \end{itemize}
+  \vspace{0.4em}
+  Esto explica por qu\'e:
+  \begin{itemize}
+    \item Compramos seguros contra eventos raros (sobreestimamos el riesgo).
+    \item Compramos billetes de loter\'ia (sobreestimamos la chance de ganar).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Figura 2 del paper: la funci\'on de peso $\pi(p)$}
+  \begin{center}
+    \includegraphics[width=0.34\linewidth]{figs/kt-fig2-peso.png}
+  \end{center}
+  \vspace{-0.8em}
+  \scriptsize
+  L\'inea s\'olida: la funci\'on de peso $\pi(p)$. L\'inea punteada: la diagonal $\pi(p)=p$ que se dar\'ia bajo utilidad esperada. Las probabilidades bajas se sobreponderan (curva por encima de la diagonal cerca de 0), las moderadas y altas se subponderan (curva por debajo).\\
+  \emph{Fuente: Kahneman y Tversky (1984), p. 345.}
+\end{frame}
+
+% ============================================================
+\section{Framing: ejemplos del paper}
+% ============================================================
+
+\begin{frame}{Framing de outcomes}
+  Kahneman y Tversky argumentan que el punto de referencia no viene dado. Depende de c\'omo se \emph{enmarca} la situaci\'on.
+  \vspace{0.5em}
+  \begin{block}{}
+    Dos formulaciones l\'ogicamente equivalentes pueden inducir puntos de referencia distintos y por tanto elecciones distintas.
+  \end{block}
+  \vspace{0.4em}
+  A esto lo llaman \emph{framing effect}. El resto del paper es una serie de ejemplos para mostrar que es un fen\'omeno robusto.
+\end{frame}
+
+\begin{frame}{Ejemplo 1: la enfermedad asi\'atica}
+  Retomado de Tversky y Kahneman (1981). Enfermedad esperada matar\'a a 600 personas.
+  \vspace{0.5em}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{Marco positivo (ganancias)}
+    \begin{itemize}
+      \item Programa A: se salvan 200.
+      \item Programa B: 1/3 de salvar 600, 2/3 de salvar 0.
+    \end{itemize}
+    Elegido: A (72\%).
+    \column{0.48\linewidth}
+    \textbf{Marco negativo (p\'erdidas)}
+    \begin{itemize}
+      \item Programa C: mueren 400.
+      \item Programa D: 1/3 nadie muere, 2/3 mueren 600.
+    \end{itemize}
+    Elegido: D (78\%).
+  \end{columns}
+  \vspace{0.4em}
+  A = C y B = D. La reversi\'on de preferencias se debe puramente al marco.
+\end{frame}
+
+\begin{frame}{Ejemplo 2: perder un ticket vs perder dinero}
+  Otro escenario cl\'asico discutido en el paper:
+  \vspace{0.5em}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{Escenario A}
+    \begin{itemize}
+      \item Compraste una entrada al teatro por 10 d\'olares.
+      \item Al llegar descubres que la perdiste.
+      \item \textquestiondown Pagar\'ias 10 d\'olares por otra?
+    \end{itemize}
+    \emph{S\'i}: 46\%.
+    \column{0.48\linewidth}
+    \textbf{Escenario B}
+    \begin{itemize}
+      \item Ibas a comprar la entrada al llegar (a 10 d\'olares).
+      \item Al llegar descubres que perdiste 10 d\'olares en efectivo.
+      \item \textquestiondown Comprar\'ias la entrada?
+    \end{itemize}
+    \emph{S\'i}: 88\%.
+  \end{columns}
+  \vspace{0.4em}
+  Econ\'omicamente id\'enticos. La gente ve la entrada como una cuenta mental separada; el dinero perdido, no.
+\end{frame}
+
+\begin{frame}{Ejemplo 3: aversi\'on a la p\'erdida en apuestas}
+  Kahneman y Tversky ilustran la aversi\'on a la p\'erdida en la p\'agina 342:
+  \vspace{0.4em}
+  \begin{block}{}
+    ``Most respondents in a sample of undergraduates refused to stake \$10 on the toss of a coin if they stood to win less than \$30.''
+  \end{block}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Bajo utilidad esperada, cualquier ganancia $> \$10$ vuelve atractiva la apuesta 50/50 (VE positivo).
+    \item Bajo prospect theory: como $|v(-10)| > v(10)$, el respondiente exige varias veces la p\'erdida en la ganancia potencial para aceptar.
+    \item Estimaciones posteriores (Tversky y Kahneman 1992) cuantifican $\lambda \approx 2.25$ para la aversi\'on a la p\'erdida agregada.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Ejemplo 4: calculadora y saco (sensibilidad decreciente)}
+  Otro ejemplo cl\'asico del paper:
+  \vspace{0.5em}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{Versi\'on A}
+    \begin{itemize}
+      \item Vas a comprar un saco a \$125 y una calculadora a \$15.
+      \item Te dicen que la calculadora est\'a a \$10 en otra tienda a 20 min de auto.
+      \item \textquestiondown Ir\'ias?
+    \end{itemize}
+    \emph{S\'i}: 68\%.
+    \column{0.48\linewidth}
+    \textbf{Versi\'on B}
+    \begin{itemize}
+      \item Vas a comprar un saco a \$15 y una calculadora a \$125.
+      \item La calculadora est\'a a \$120 en otra tienda a 20 min de auto.
+      \item \textquestiondown Ir\'ias?
+    \end{itemize}
+    \emph{S\'i}: 29\%.
+  \end{columns}
+  \vspace{0.4em}
+  Se ahorran \$5 en ambos casos. La diferencia est\'a en que \$5 se siente m\'as valioso relativo a \$15 que relativo a \$125 (sensibilidad decreciente).
+\end{frame}
+
+% ============================================================
+\section{Framing e implicaciones}
+% ============================================================
+
+\begin{frame}{Framing y racionalidad}
+  Kahneman y Tversky discuten expl\'icitamente el problema normativo:
+  \begin{itemize}
+    \item Si dos formulaciones son l\'ogicamente equivalentes, un decisor racional deber\'ia elegir lo mismo.
+    \item La observaci\'on de \emph{reversi\'on de preferencias} por framing prueba que la gente \emph{no} es racional en sentido cl\'asico.
+    \item Pero eso no significa que la decisi\'on sea aleatoria: las desviaciones son \emph{predecibles}.
+    \item Prospect theory es un modelo \emph{descriptivo}, no normativo: describe c\'omo la gente decide, no c\'omo deber\'ia decidir.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{El punto de referencia como \emph{choice architecture}}
+  Una lectura contempor\'anea del paper:
+  \begin{itemize}
+    \item Quien controla el punto de referencia controla el marco.
+    \item Quien controla el marco influye en la decisi\'on.
+    \item En pol\'iticas p\'ublicas: presentar una reforma como \emph{"defensa del actual sistema"} vs. \emph{"progreso desde el sistema actual"} cambia el apoyo.
+    \item En marketing: presentar un producto como \emph{"nuevo y mejorado"} vs. \emph{"sigue igual que siempre"} altera la disposici\'on a comprar.
+    \item En salud: presentar un tratamiento con tasa de supervivencia vs. tasa de mortalidad cambia la elecci\'on de los pacientes.
+  \end{itemize}
+  \vspace{0.4em}
+  Esta lectura anticipa el trabajo de Thaler y Sunstein sobre \emph{nudges}.
+\end{frame}
+
+\begin{frame}{Implicaciones para el dise\~no experimental}
+  El paper deja lecciones concretas para nuestro dise\~no de experimentos de encuesta:
+  \begin{itemize}
+    \item Al dise\~nar dos versiones de una pregunta, considera qu\'e punto de referencia induce cada una.
+    \item El marco no es arbitrario; se puede predecir su direcci\'on con prospect theory.
+    \item Los efectos son m\'as fuertes cuando el marco activa el mecanismo de aversi\'on a la p\'erdida.
+    \item Verifica emp\'iricamente el punto de referencia con preguntas de control (manipulation check).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Cr\'iticas contempor\'aneas al programa}
+  Aunque prospect theory es hegem\'onica en econom\'ia conductual, hay debates:
+  \begin{itemize}
+    \item \textbf{Replicaci\'on}: los efectos originales se replican pero con tama\~nos m\'as chicos (crisis de replicaci\'on en psicolog\'ia social).
+    \item \textbf{Generalizaci\'on}: los estudios originales usaban dilemas hipot\'eticos con estudiantes. Las decisiones reales con dinero real pueden mostrar patrones distintos.
+    \item \textbf{Origen de la aversi\'on a la p\'erdida}: algunos autores (Gal y Rucker 2018) argumentan que $\lambda \approx 2.25$ es un artefacto y que la evidencia real apunta a $\lambda$ mucho m\'as cerca de 1.
+    \item \textbf{Cross-cultural}: el punto de referencia y la aversi\'on a la p\'erdida var\'ian por cultura y contexto econ\'omico.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Qu\'e llevarnos y discusi\'on}
+% ============================================================
+
+\begin{frame}{Qu\'e nos llevamos al resto del curso}
+  \begin{itemize}
+    \item Un \textbf{modelo cognitivo} de por qu\'e el framing funciona: no es arbitrario, es predecible.
+    \item Una \textbf{herramienta} para dise\~nar est\'imulos: manipular el punto de referencia.
+    \item Un \textbf{lenguaje} para hablar de framing: ganancias vs. p\'erdidas, aversi\'on a la p\'erdida, funci\'on de valor.
+    \item Una \textbf{advertencia}: los framing effects se replican, pero con magnitudes m\'as chicas que las publicadas originalmente. Prepara muestras grandes.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Puntos de discusi\'on para la clase}
+  \begin{enumerate}
+    \item \textquestiondown Cu\'al de los ejemplos del paper te parece m\'as convincente? \textquestiondown Cu\'al m\'as d\'ebil?
+    \item Kahneman y Tversky dicen que la gente no es racional. \textquestiondown Cambia algo esa afirmaci\'on en tu carrera (econom\'ia, sociolog\'ia, gesti\'on, comunicaci\'on)?
+    \item \textquestiondown Puedes dise\~nar un experimento en el Per\'u donde el framing predicho por prospect theory se pueda medir?
+    \item \textquestiondown Qu\'e pol\'iticas p\'ublicas peruanas est\'an actualmente enmarcadas de una forma que podr\'ia cambiarse para mejorar apoyo o cumplimiento?
+    \item Si los efectos originales se han reducido a lo largo del tiempo, \textquestiondown por qu\'e crees que pasa?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Discusi\'on abierta.
+  \vfill
+  \small \color{muted} Cierre del bloque: pasamos a la sesi\'on pr\'actica (PD1).
+  \vfill
+\end{frame}
+
+\end{document}

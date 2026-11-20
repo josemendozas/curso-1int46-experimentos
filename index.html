@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experimentos de elección en ciencias sociales (1INT46)</title>
+<meta name="description" content="Materiales del curso 1INT46, PUCP 2026-2: slides, código en R y experimentos en vivo.">
+<style>
+:root {
+  --primary: #1a365d; --accent: #dd6b20; --bg: #ffffff; --bg-alt: #f7fafc;
+  --text: #2d3748; --muted: #718096; --border: #e2e8f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --primary: #90cdf4; --accent: #f6ad55; --bg: #171923; --bg-alt: #1f2533; --text: #e2e8f0; --muted: #a0aec0; --border: #2d3748; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; }
+main { max-width: 920px; margin: 0 auto; padding: 48px 16px 64px; }
+h1 { color: var(--primary); font-size: 1.9rem; line-height: 1.25; margin: 0 0 8px; }
+h2 { color: var(--primary); font-size: 1.2rem; margin: 40px 0 12px; }
+.meta { color: var(--muted); margin: 0 0 20px; }
+a { color: var(--primary); }
+.botones { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 8px; }
+.botones a { text-decoration: none; border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; background: var(--bg-alt); font-size: .95rem; }
+.semana { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; background: var(--bg-alt); }
+.semana h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.semana .fecha { color: var(--muted); font-size: .9rem; margin: 0 0 8px; }
+.semana ul { margin: 0; padding-left: 18px; }
+.semana li { margin: 2px 0; }
+.nota { color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--border); margin-top: 48px; padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Experimentos de elección en ciencias sociales</h1>
+<p class="meta">Curso 1INT46 · Facultad de Ciencias Sociales, Pontificia Universidad Católica del Perú · 2026-2 · Docente: <a href="https://josemendozas.github.io">José Mendoza</a></p>
+<p>Slides, prácticas dirigidas, código en R con datos simulados y los experimentos que los alumnos respondieron en vivo durante las clases.</p>
+<div class="botones">
+  <a href="https://github.com/josemendozas/curso-1int46-experimentos">Repositorio en GitHub</a>
+  <a href="https://github.com/josemendozas/curso-1int46-experimentos/archive/refs/heads/main.zip">Descargar todo (.zip)</a>
+  <a href="bibliografia/bibliografia-anotada.pdf">Bibliografía anotada</a>
+</div>
+
+<h2>Semanas</h2>
+
+<div class="semana">
+  <h3>1. Fundamentos de los experimentos de elección</h3>
+  <p class="fecha">20 de agosto</p>
+  <ul>
+    <li><a href="semana-01-fundamentos/slides/slides-teoria-semana01.pdf">Slides</a> · <a href="semana-01-fundamentos/slides/slides-paper-mutz.pdf">Paper: Mutz (2011)</a></li>
+    <li><a href="semana-01-fundamentos/setup/guia-setup.pdf">Guía para instalar R</a> · <a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/semana-01-fundamentos/setup">Scripts</a></li>
+  </ul>
+</div>
+
+<div class="semana">
+  <h3>2. Split-ballot y framing</h3>
+  <p class="fecha">27 de agosto</p>
+  <ul>
+    <li><a href="semana-02-framing/slides/slides-teoria-semana02.pdf">Slides</a> · <a href="semana-02-framing/slides/slides-paper-kahneman-tversky.pdf">Paper: Kahneman y Tversky (1984)</a></li>
+    <li><a href="semana-02-framing/practica-dirigida/pd1-guia.pdf">Práctica dirigida 1</a> · <a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/semana-02-framing/practica-dirigida">Código</a></li>
+    <li>Experimento en vivo (Shiny): <a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/semana-02-framing/experimento-vivo">código</a> · <a href="semana-02-framing/experimento-vivo/guia-deploy-experimento.pdf">cómo publicarlo</a> · <a href="semana-02-framing/experimento-vivo/guia-codigo-shiny.pdf">cómo leer el código</a></li>
+  </ul>
+</div>
+
+<div class="semana">
+  <h3>3. Experimentos de provisión de información</h3>
+  <p class="fecha">3 de septiembre</p>
+  <ul>
+    <li><a href="semana-03-provision-informacion/slides/slides-teoria-semana03.pdf">Slides</a> · <a href="semana-03-provision-informacion/slides/slides-paper-haaland-roth-wohlfart.pdf">Paper: Haaland, Roth y Wohlfart (2023)</a></li>
+    <li><a href="semana-03-provision-informacion/practica-dirigida/ejercicio-info-provision-guia.pdf">Ejercicio</a> · <a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/semana-03-provision-informacion">Código y experimento en vivo</a></li>
+  </ul>
+</div>
+
+<div class="semana">
+  <h3>4. Preguntas sensibles: list y endorsement experiments</h3>
+  <p class="fecha">10 de septiembre</p>
+  <ul>
+    <li><a href="semana-04-list-endorsement/slides/slides-teoria-semana04.pdf">Slides</a> · <a href="semana-04-list-endorsement/slides/slides-paper-blair-imai.pdf">Paper: Blair e Imai (2012)</a> · <a href="semana-04-list-endorsement/slides/slides-paper-bullock-imai-shapiro.pdf">Paper: Bullock, Imai y Shapiro (2011)</a></li>
+    <li><a href="semana-04-list-endorsement/practica-dirigida/pd2-guia.pdf">Práctica dirigida 2</a> · <a href="semana-04-list-endorsement/practica-dirigida/endorsement-guia.pdf">Guía de endorsement</a> · <a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/semana-04-list-endorsement">Código y experimentos en vivo</a></li>
+  </ul>
+</div>
+
+<div class="semana">
+  <h3>5. Audit y correspondence studies</h3>
+  <p class="fecha">17 de septiembre</p>
+  <ul>
+    <li><a href="semana-05-audit/slides/slides-teoria-semana05.pdf">Slides</a> · <a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/semana-05-audit/codigo">Código</a></li>
+  </ul>
+</div>
+
+<div class="semana">
+  <h3>6. Experimentos de campo digitales: A/B testing por WhatsApp</h3>
+  <p class="fecha">24 de septiembre</p>
+  <ul>
+    <li><a href="semana-06-ab-whatsapp/slides/slides-teoria-semana06.pdf">Slides</a> · <a href="semana-06-ab-whatsapp/slides/slides-paper-karlan.pdf">Paper: Karlan et al. (2016)</a></li>
+    <li><a href="semana-06-ab-whatsapp/practica-dirigida/pd3-guia.pdf">Práctica dirigida 3</a> · <a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/semana-06-ab-whatsapp/practica-dirigida">Código</a></li>
+    <li>Bot de WhatsApp con n8n: <a href="semana-06-ab-whatsapp/bot-n8n/guia-tecnica-completa.html">guía técnica</a> · <a href="semana-06-ab-whatsapp/bot-n8n/flujograma-bot-karlan.html">flujograma</a> · <a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/semana-06-ab-whatsapp/bot-n8n">flujos y análisis</a></li>
+  </ul>
+</div>
+
+<div class="semana">
+  <h3>7. Experimentos con outcome textual: un LLM como instrumento de medición</h3>
+  <p class="fecha">1 de octubre</p>
+  <ul>
+    <li><a href="semana-07-bot-llm/slides/slides-teoria-semana07.pdf">Slides</a> · <a href="semana-07-bot-llm/slides/slides-paper-dellavigna-linos.pdf">Paper: DellaVigna y Linos (2022)</a></li>
+    <li>Bot con clasificación por LLM: <a href="semana-07-bot-llm/bot-n8n/guia-tecnica-sem7.html">guía técnica</a> · <a href="semana-07-bot-llm/bot-n8n/flujograma-bot-inflacion.html">flujograma</a> · <a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/semana-07-bot-llm/bot-n8n">flujos, prompt y análisis</a></li>
+  </ul>
+</div>
+
+<p class="nota">Semanas 8 y 9: primer trabajo grupal (<a href="trabajos-grupales/tg1-guia.pdf">guía</a>).</p>
+
+<div class="semana">
+  <h3>10. MaxDiff: teoría, diseño, estimación y casos</h3>
+  <p class="fecha">22 de octubre</p>
+  <ul>
+    <li><a href="semana-10-maxdiff/slides/slides-teoria-semana10.pdf">Slides</a> · <a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/semana-10-maxdiff">Práctica dirigida 4 y experimento en vivo</a></li>
+  </ul>
+</div>
+
+<div class="semana">
+  <h3>11. MaxDiff: extensiones</h3>
+  <p class="fecha">29 de octubre</p>
+  <ul>
+    <li><a href="semana-11-maxdiff-extensiones/slides/slides-teoria-semana11.pdf">Slides</a> · <a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/semana-11-maxdiff-extensiones/codigo">Código</a></li>
+  </ul>
+</div>
+
+<div class="semana">
+  <h3>12-13. Conjoint: teoría, diseño, estimación y análisis</h3>
+  <p class="fecha">12 de noviembre</p>
+  <ul>
+    <li><a href="semana-12-13-conjoint/slides/slides-teoria-semana12-13.pdf">Slides</a> · <a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/semana-12-13-conjoint">Práctica dirigida 5 y experimento en vivo</a></li>
+  </ul>
+</div>
+
+<div class="semana">
+  <h3>14. Cuando el A/B no alcanza: diseños experimentales de las plataformas digitales</h3>
+  <p class="fecha">19 de noviembre</p>
+  <ul>
+    <li><a href="semana-14-plataformas/slides/slides-teoria-semana14.pdf">Slides</a> · <a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/semana-14-plataformas/codigo">Código</a></li>
+    <li>Habita, la página del experimento en vivo: <a href="semana-14-plataformas/habita/index.html">probarla</a> (modo prueba, no guarda respuestas) · <a href="semana-14-plataformas/habita/panel.html?demo=1">panel con datos simulados</a></li>
+  </ul>
+</div>
+
+<h2>Trabajos grupales y plantillas</h2>
+<ul>
+  <li><a href="trabajos-grupales/tg1-guia.pdf">Guía del trabajo grupal 1</a> · <a href="trabajos-grupales/tg2-guia.pdf">Guía del trabajo grupal 2</a></li>
+  <li>Plantillas para armar un experimento propio: <a href="plantillas/maxdiff/walkthrough.pdf">MaxDiff</a> · <a href="plantillas/conjoint-dce/walkthrough.pdf">conjoint</a> (<a href="https://github.com/josemendozas/curso-1int46-experimentos/tree/main/plantillas">código</a>)</li>
+</ul>
+
+<footer>
+  <p>Material bajo licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a>. No incluye las prácticas calificadas ni los textos de las lecturas.</p>
+</footer>
+</main>
+</body>
+</html>

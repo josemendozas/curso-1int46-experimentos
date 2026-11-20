@@ -1,0 +1,1490 @@
+\documentclass[11pt,a4paper]{article}
+
+% =============================================================
+% Curso 1INT46. Walkthrough completo de la app Conjoint/DCE.
+% Documento de referencia (autocontenido) para grupos del TG2.
+% Autor: Jose Antonio Mendoza Sanchez. PUCP 2026-2.
+% =============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{azul}{HTML}{1E4266}
+\definecolor{gris}{HTML}{5A6472}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{destaque}{HTML}{8B2E1F}
+\definecolor{codebg}{HTML}{F6F7F8}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=azul,
+  urlcolor=azul,
+  citecolor=azul,
+  pdftitle={Walkthrough conjoint/DCE. Curso 1INT46 PUCP},
+  pdfauthor={Jose Antonio Mendoza Sanchez}
+}
+
+\titleformat{\section}{\Large\bfseries\color{azul}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{azul}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{gris}}{\thesubsubsection}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Curso 1INT46. Walkthrough conjoint/DCE}
+\fancyhead[R]{\small\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\lstdefinelanguage{Rlang}{
+  keywords={library,function,return,if,else,for,while,repeat,in,TRUE,FALSE,NULL,NA,NaN,Inf,list,c,length,names,paste,paste0,print,cat,summary,sum,mean,head,tail,is.null,is.na,as.integer,as.character,as.factor,as.numeric,seq,seq_len,seq_along,vapply,sapply,lapply,mapply,replicate,sample,setNames,tags,fluidPage,titlePanel,uiOutput,tagList,h1,h2,h3,p,br,strong,div,radioButtons,actionButton,numericInput,textInput,showNotification,observe,observeEvent,reactiveValues,isolate,shinyApp,renderUI,POST,status_code,content_type_json,toJSON,fromJSON,tryCatch,warning,gsub,tolower,chartr,ncol,nrow,unique,rep,do.call,rbind,mutate,filter,select,group_by,ungroup,bind_rows,arrange,summarise,left_join,inner_join,pivot_wider,pivot_longer,ggplot,geom_col,geom_errorbar,coord_flip,geom_hline,labs,theme_minimal,aes,facet_wrap,read.csv,write.csv,mlogit,mlogit.data,clogit,strata,tidy,coef,vcov,deltamethod,expand.grid,install.packages,installed.packages,runif,rnorm,set.seed,rownames,factor,levels,relevel,I,formula,as.formula,sprintf,format,Sys.time,difftime,round},
+  sensitive=true,
+  comment=[l]{\#},
+  string=[b]",
+  string=[b]',
+  morestring=[b]`,
+  alsoletter={.,_},
+  otherkeywords={<-,->,\%>\%,\%in\%}
+}
+
+\lstdefinelanguage{JS}{
+  keywords={function,var,let,const,return,if,else,for,while,switch,case,break,continue,true,false,null,undefined,new,try,catch,throw,typeof,in,of,this},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  string=[b]",
+  string=[b]',
+  morestring=[b]`
+}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=leftline,
+  framerule=1.2pt,
+  rulecolor=\color{azul},
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  showstringspaces=false,
+  keywordstyle=\color{azul}\bfseries,
+  commentstyle=\color{gris}\itshape,
+  stringstyle=\color{destaque},
+  numbers=none,
+  extendedchars=false,
+  literate=%
+    {a}{{a}}1 {e}{{e}}1 {i}{{i}}1 {o}{{o}}1 {u}{{u}}1 {n}{{n}}1
+    {A}{{A}}1 {E}{{E}}1 {I}{{I}}1 {O}{{O}}1 {U}{{U}}1 {N}{{N}}1
+}
+
+\lstnewenvironment{rcode}{\lstset{language=Rlang}}{}
+\lstnewenvironment{jscode}{\lstset{language=JS}}{}
+\lstnewenvironment{shellcode}{\lstset{language=bash,keywordstyle=\color{tinta}}}{}
+
+\newcommand{\alerta}[1]{{\color{destaque}\textbf{#1}}}
+\newcommand{\suave}[1]{{\color{gris}\textit{#1}}}
+
+\begin{document}
+
+% =============================================================
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\color{gris}\large Curso 1INT46. Facultad de Ciencias Sociales PUCP\par}
+\vspace{0.4cm}
+{\color{gris}Semestre 2026-2\par}
+\vspace{2.5cm}
+{\color{azul}\Huge\bfseries Walkthrough completo\par}
+\vspace{0.5cm}
+{\color{azul}\huge\bfseries Plantilla Shiny Conjoint/DCE\par}
+\vspace{1.5cm}
+{\color{tinta}\Large De la pregunta de investigacion al MNL estimado\par}
+\vspace{4cm}
+{\color{gris}\large Jose Antonio Mendoza Sanchez\par}
+\vfill
+{\color{gris}\small Documento de referencia autocontenido para el Trabajo Grupal 2.\\
+Pensado para grupos sin acceso a asistentes de IA durante el despliegue.\par}
+\end{titlepage}
+
+% =============================================================
+\section*{Resumen ejecutivo}
+\addcontentsline{toc}{section}{Resumen ejecutivo}
+
+Este documento acompania a los grupos del curso 1INT46 durante todo el ciclo de vida del Trabajo Grupal 2. La pieza tecnica central es la plantilla \texttt{transversales/conjoint-dce/} del repositorio del curso, que contiene una app Shiny (\texttt{app.R}) y un webhook de Google Apps Script (\texttt{apps-script.gs}).
+
+La app implementa un \textbf{choice-based conjoint} (o \textbf{DCE}): al respondiente se le muestran varias pantallas con dos o tres opciones definidas por combinaciones de atributos, y en cada pantalla elige la opcion que preferiria. Los datos se guardan en formato \emph{long} en un Google Sheet, listos para estimar un modelo logit multinomial (MNL) y calcular disposicion a pagar (WTP) con el metodo delta.
+
+El walkthrough esta pensado como \textbf{una unica lectura secuencial}. Cada seccion asume que las anteriores estan resueltas. Se recomienda tener abierto en paralelo el \texttt{app.R} de la plantilla mientras se lee la Parte C.
+
+\vspace{0.3cm}
+\noindent\textbf{Que asumimos.} Ya completaste el bloque IV del curso y desplegaste al menos una app Shiny simple (por ejemplo el split-ballot del TG1). Sabes usar RStudio, tienes cuenta en shinyapps.io y una cuenta de Google.
+
+\vspace{0.3cm}
+\noindent\textbf{Que no asumimos.} No asumimos conocimientos previos de teoria de eleccion discreta, ni familiaridad con la sintaxis de \texttt{mlogit} o \texttt{clogit}, ni experiencia con Apps Script.
+
+\vspace{0.4cm}
+\hrule
+\vspace{0.4cm}
+
+\tableofcontents
+
+\clearpage
+
+% =============================================================
+\section{Que es un DCE y por que es mas complejo que un split-ballot}
+% =============================================================
+
+\subsection{La idea central en una frase}
+
+Un \textbf{experimento de eleccion discreta} (DCE, tambien llamado choice-based conjoint) muestra al respondiente varios paquetes hipoteticos definidos por combinaciones de atributos y niveles, y le pide que elija el que prefiere. Con muchas elecciones de muchas personas, se estima un modelo estadistico que devuelve cuanta utilidad aporta cada nivel de cada atributo.
+
+\subsection{El vocabulario que hay que dominar}
+
+\begin{itemize}
+  \item \textbf{Atributo}: una dimension del producto o servicio (por ejemplo, precio, marca, tiempo de entrega).
+  \item \textbf{Nivel}: un valor concreto de un atributo (por ejemplo, para el atributo \emph{precio}, los niveles podrian ser S/ 20, S/ 40 y S/ 60).
+  \item \textbf{Perfil} o \textbf{alternativa}: una combinacion concreta con un nivel por atributo (por ejemplo: precio S/ 40, marca Bimbo, entrega 24h).
+  \item \textbf{Tarea} o \textbf{choice set}: una pantalla en la que se muestran $J$ perfiles y el respondiente elige uno.
+  \item \textbf{Opcion ``ninguna''}: alternativa adicional que permite al respondiente rechazar todo el set. Sirve para modelar la demanda absoluta.
+  \item \textbf{Diseno}: la regla que decide que perfiles se muestran juntos en cada tarea (aleatorio, D-eficiente, ortogonal).
+\end{itemize}
+
+\subsection{Por que es mas complejo que un split-ballot}
+
+El split-ballot del TG1 tenia una unica manipulacion: version A o version B, asignada aleatoriamente. Una linea de codigo definia toda la asignacion.
+
+Un DCE tiene varios ordenes de magnitud mas de complejidad de diseno:
+
+\begin{itemize}
+  \item Cada respondiente responde \emph{multiples} tareas (tipicamente 6 a 12).
+  \item En cada tarea ve \emph{multiples} alternativas (tipicamente 2 a 3).
+  \item Cada alternativa combina \emph{multiples} atributos (tipicamente 4 a 6), cada uno con varios niveles.
+  \item El outcome no es una respuesta binaria: es un modelo estadistico completo con un coeficiente por nivel.
+\end{itemize}
+
+\noindent Con los defaults de la plantilla (4 atributos, 3 alternativas, 8 tareas, opcion ``ninguna'') cada respondiente genera $8 \times (3+1) = 32$ filas en el Sheet. Con 100 respondientes tienes 3\,200 filas de datos. Todo el flujo de generacion de tareas, coleccion y almacenamiento necesita coordinarse bien.
+
+\subsection{Diagrama de una tarea tipica}
+
+\begin{center}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\rowcolor{suave}\textbf{Atributo} & \textbf{Opcion A} & \textbf{Opcion B} & \textbf{Opcion C} \\
+\hline
+Cobertura mensual & S/ 500,000 & S/ 200,000 & S/ 1,000,000 \\
+\hline
+Copago por consulta & S/ 30 & S/ 0 & S/ 80 \\
+\hline
+Red de clinicas & Rimac + Pacifico & Solo Rimac & Todas las clinicas de Lima \\
+\hline
+Prima mensual & S/ 300 & S/ 150 & S/ 500 \\
+\hline
+\end{tabular}
+\vspace{0.4cm}
+
+\small\color{gris} El respondiente elige una: Opcion A, Opcion B, Opcion C o Ninguna.
+\end{center}
+
+\subsection{Que se puede sacar de un DCE bien diseniado}
+
+\begin{enumerate}
+  \item \textbf{Part-worths}: la utilidad marginal de cada nivel de cada atributo, en unidades de logit.
+  \item \textbf{Importancia relativa}: cuanto pesa cada atributo en la decision (calculada como el rango de sus niveles sobre la suma de rangos).
+  \item \textbf{Willingness to pay (WTP)}: cuantos soles vale para el respondiente una mejora concreta (por ejemplo, pasar de aprobacion en 48h a inmediata).
+  \item \textbf{Simulaciones de mercado}: dado un conjunto de productos hipoteticos, que share de eleccion capturaria cada uno.
+  \item \textbf{Heterogeneidad}: como cambian estas magnitudes por segmento (hombres vs mujeres, jovenes vs adultos, region urbana vs rural).
+\end{enumerate}
+
+% =============================================================
+\section{Historia trabajada}
+% =============================================================
+
+Para hacer concreto todo el walkthrough, seguimos el ejemplo por defecto de la plantilla: \emph{Eleccion de seguro medico privado en Lima}.
+
+\subsection{El grupo ficticio}
+
+Somos el \textbf{Grupo Salud Financiera}, cuatro estudiantes de la FCCSS que trabajamos en paralelo con una fintech peruana que esta explorando lanzar un seguro medico privado de acceso masivo. La fintech quiere entender cuanto valoran los consumidores urbanos peruanos distintos atributos (cobertura, copago, red de clinicas, prima mensual) antes de disenar los planes que finalmente sacara al mercado.
+
+Nuestra pregunta de investigacion es:
+
+\begin{quote}
+\itshape Entre adultos limenios de 25 a 55 anios, cuanto pesa cada atributo del plan de seguro medico privado en su decision de contratacion, y cual es la disposicion a pagar (prima adicional aceptada) por mejorar cada atributo un escalon?
+\end{quote}
+
+\subsection{Los atributos que decidimos usar}
+
+Despues de una revision breve de brochures de Rimac, Pacifico y Sanitas, y de dos entrevistas cualitativas exploratorias, elegimos cuatro atributos:
+
+\begin{longtable}{p{4.2cm}p{9.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Niveles} \\
+\midrule
+Cobertura mensual & S/ 200,000. S/ 500,000. S/ 1,000,000. \\
+Copago por consulta & S/ 0. S/ 30. S/ 80. \\
+Red de clinicas & Solo Rimac. Rimac + Pacifico. Todas las clinicas de Lima. \\
+Prima mensual & S/ 150. S/ 300. S/ 500. \\
+\bottomrule
+\end{longtable}
+
+Total: $3 \times 3 \times 3 \times 3 = 81$ perfiles unicos en el diseno factorial completo. Suficiente para un muestreo aleatorio balanceado sin repeticiones.
+
+\subsection{El diseno operativo}
+
+\begin{itemize}
+  \item $T = 8$ tareas por respondiente.
+  \item $J = 3$ alternativas por tarea + opcion ``Ninguna''.
+  \item Diseno full random con chequeo anti-perfiles-identicos.
+  \item Tiempo estimado por respondiente: 4-6 minutos.
+  \item Target: $N = 120$ respondientes reales.
+\end{itemize}
+
+Este mismo ejemplo se usa en el resto del walkthrough. Cuando adaptes la plantilla a tu tema, sustituye los atributos y los niveles, pero mantiene la estructura del proceso.
+
+% =============================================================
+\section{Parte A. Diseno previo al codigo}
+% =============================================================
+
+\alerta{No abras RStudio todavia.} Esta parte se resuelve con lapiz, papel y conversaciones dentro del grupo. Cambiar el diseno despues de programado y en campo cuesta mucho mas.
+
+\subsection{Paso A1. Definir la pregunta y el ``cliente''}
+
+Antes de decidir atributos, escribe en una hoja:
+
+\begin{enumerate}
+  \item La pregunta de decision del cliente ficticio o real (\emph{que necesita saber la fintech}).
+  \item La poblacion objetivo (\emph{a quien vas a encuestar}).
+  \item La escala en la que el resultado tendra utilidad practica (\emph{soles por mes, minutos ahorrados, share de mercado}).
+\end{enumerate}
+
+Si la pregunta se puede resolver con un split-ballot simple, un DCE es exceso de infraestructura. El DCE tiene sentido cuando hay \emph{trade-offs multiples y simultaneos}.
+
+\subsection{Paso A2. Elegir los atributos (4 a 6)}
+
+Reglas practicas:
+
+\begin{itemize}
+  \item \textbf{Entre 4 y 6 atributos.} Con menos de 4, un cuestionario simple con escalas Likert es igual de informativo. Con mas de 6, la fatiga del respondiente contamina la senial.
+  \item \textbf{No redundantes.} Evita atributos altamente correlacionados en el mundo real (por ejemplo, ``ubicacion premium'' y ``precio alto'' suelen ir juntos y el modelo no podra separarlos si el respondiente hace inferencia).
+  \item \textbf{Interpretables.} El respondiente debe entender cada atributo en 2 segundos. Si necesita un glosario, el atributo esta mal definido.
+  \item \textbf{Uno es precio.} Casi siempre queremos WTP, y para WTP se necesita un atributo monetario con al menos 3 niveles distintos.
+\end{itemize}
+
+\subsection{Paso A3. Elegir los niveles (2 a 4 por atributo)}
+
+Reglas practicas:
+
+\begin{itemize}
+  \item \textbf{Cubre el rango realista.} El nivel mas bajo y el mas alto deben abarcar el rango que un consumidor real veria en el mercado.
+  \item \textbf{Balance del numero de niveles.} Idealmente todos los atributos tienen un numero parecido de niveles (por ejemplo, todos con 3). Un atributo con muchos mas niveles que los demas se lleva atencion desproporcionada (\emph{number-of-levels effect}, McCullough 2002).
+  \item \textbf{Precio con al menos 3 niveles.} Con 2 solo se puede estimar una pendiente casi lineal; con 3 o mas se detectan no linealidades.
+  \item \textbf{Niveles \emph{no dominantes}.} Evita crear un nivel que sea estrictamente mejor o peor en todos los sentidos que otro (por ejemplo, ``S/ 0 y todos los servicios'' vs ``S/ 500 y menos servicios'').
+\end{itemize}
+
+\subsection{Paso A4. Numero de tareas por respondiente}
+
+\begin{itemize}
+  \item \textbf{Recomendado: 6 a 10 tareas.}
+  \item Menos de 6: cada respondiente aporta muy poca informacion, necesitas $N$ mucho mas grande.
+  \item Mas de 10-12: aparece fatiga, los tiempos por tarea bajan y las respuestas se vuelven ruido o heuristicas simplificadoras.
+  \item En la plantilla el default es \texttt{N\_TAREAS <- 8}, que es un balance razonable.
+\end{itemize}
+
+\subsection{Paso A5. Numero de alternativas por tarea}
+
+\begin{itemize}
+  \item \textbf{J = 2}: choice binario. Mas cognitivamente simple pero menos eficiente estadisticamente.
+  \item \textbf{J = 3}: el estandar en la industria. Equilibrio entre carga cognitiva e informacion.
+  \item \textbf{J = 4 o mas}: raramente vale la pena. Solo si el contexto de decision real involucra mas opciones simultaneas.
+\end{itemize}
+
+\subsection{Paso A6. Incluir opcion ``Ninguna''}
+
+\begin{itemize}
+  \item \textbf{Incluir si:} es realista que el respondiente rechace todo el set en el mundo real. Es el caso para casi todos los productos de consumo (siempre puedes no comprar).
+  \item \textbf{No incluir si:} el escenario forza una eleccion (por ejemplo, ``de estos 3 candidatos, por quien votaria''; o ``de estos 2 procedimientos medicos, cual elegiria si tuviera que operarse''). Sin ``ninguna'' se llama \emph{forced choice}.
+  \item Incluir ``ninguna'' hace las estimaciones un poco menos precisas (porque se pierde informacion en las tareas donde eligen ``ninguna''), pero permite estimar demanda absoluta.
+\end{itemize}
+
+\subsection{Paso A7. Calcular el tamanio de muestra (regla de Orme)}
+
+Regla practica de Johnson y Orme (2003):
+\[
+N \geq \frac{500 \cdot c}{t \cdot a}
+\]
+donde $c$ es el numero maximo de niveles en cualquier atributo, $t$ es el numero de tareas por respondiente y $a$ es el numero de alternativas por tarea (sin contar ``ninguna'').
+
+Para los defaults del ejemplo (c=3, t=8, a=3):
+\[
+N \geq \frac{500 \cdot 3}{8 \cdot 3} = \frac{1500}{24} \approx 63.
+\]
+
+En trabajos de curso apuntar a al menos ese piso, y recomendable duplicarlo (\textbf{$N \approx 120\text{-}150$}) para poder mirar heterogeneidad por segmento.
+
+\subsection{Paso A8. Escribir el resumen del diseno}
+
+Antes de tocar codigo, arma una hoja con:
+
+\begin{itemize}
+  \item Pregunta de investigacion (una frase).
+  \item Poblacion objetivo (una frase).
+  \item Lista de atributos con sus niveles (tabla).
+  \item Valores de $T$, $J$, opcion ``ninguna''.
+  \item Tamanio de muestra objetivo y su justificacion.
+  \item Estrategia de reclutamiento (canales, mensaje inicial).
+\end{itemize}
+
+Este documento es el \emph{Componente 1} del TG2 y vale 20 puntos.
+
+% =============================================================
+\section{Parte B. Backend en Google (Sheets + Apps Script)}
+% =============================================================
+
+Igual que en el TG1, el backend son dos piezas:
+
+\begin{enumerate}
+  \item Un \textbf{Google Sheet} donde se acumulan las respuestas.
+  \item Un \textbf{Google Apps Script} que expone un endpoint HTTP (\emph{webhook}) al que la app Shiny hace POST.
+\end{enumerate}
+
+La diferencia con el TG1 es que ahora \emph{el schema de columnas depende de los atributos de tu diseno}. La plantilla resuelve esto con un schema flexible: el Apps Script escribe la cabecera con las keys del primer POST recibido.
+
+\subsection{Paso B1. Crear el Google Sheet}
+
+\begin{enumerate}
+  \item Entra a \url{https://sheets.google.com} con tu cuenta institucional o personal.
+  \item Crea una hoja de calculo nueva (\emph{en blanco}).
+  \item Renombrala con algo identificable: \emph{``respuestas 1INT46 salud financiera''}.
+  \item \textbf{Dejala vacia.} No pongas cabeceras a mano: el script las escribe.
+\end{enumerate}
+
+\subsection{Paso B2. Abrir el editor de Apps Script}
+
+\begin{enumerate}
+  \item En el menu superior del Sheet: \texttt{Extensiones > Apps Script}.
+  \item Se abre una pestania nueva con el editor.
+  \item Borra todo el codigo que aparece por defecto (\texttt{function myFunction() \{...\}}).
+\end{enumerate}
+
+\subsection{Paso B3. Pegar el codigo del webhook}
+
+Abre el archivo \texttt{apps-script.gs} de la plantilla del curso y copia todo su contenido en el editor de Apps Script. El codigo tiene tres piezas:
+
+\begin{jscode}
+function doPost(e) {
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    if (!Array.isArray(payload)) { payload = [payload]; }
+    if (payload.length === 0) {
+      return jsonResponse({status: "ok", filas: 0});
+    }
+    var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    var claves = Object.keys(payload[0]);
+    if (hoja.getLastRow() === 0) {
+      hoja.appendRow(claves);
+    } else {
+      claves = hoja.getRange(1, 1, 1, hoja.getLastColumn())
+                   .getValues()[0];
+    }
+    for (var i = 0; i < payload.length; i++) {
+      var obj = payload[i];
+      var fila = claves.map(function(k) {
+        return (obj[k] === undefined || obj[k] === null) ? "" : obj[k];
+      });
+      hoja.appendRow(fila);
+    }
+    return jsonResponse({status: "ok", filas: payload.length});
+  } catch (error) {
+    return jsonResponse({status: "error", message: error.toString()});
+  }
+}
+\end{jscode}
+
+Guarda el proyecto con \texttt{Ctrl+S} (o \texttt{Cmd+S} en Mac). El editor pedira un nombre: pon algo identificable como \emph{``webhook salud financiera''}.
+
+\subsection{Paso B4. Verificar el schema flexible con testAppend}
+
+\alerta{Antes de desplegar, prueba que el script escribe.} En el desplegable de arriba del editor, elige \texttt{testAppend} y click \emph{Ejecutar}.
+
+La primera vez Google pedira autorizacion. Acepta (necesita permiso para escribir en tu Sheet). Vuelve al Sheet: debe aparecer una fila de cabecera y una fila de prueba.
+
+\alerta{Importante:} borra esas dos filas antes de desplegar en produccion, para que la primera fila real que llegue de la Shiny defina el schema con las columnas correctas de \emph{tu} diseno.
+
+\subsection{Paso B5. Verificar que la cabecera se arme dinamicamente}
+
+Este es el paso especifico del DCE y no aparecia en la app del TG1. La logica del schema flexible es:
+
+\begin{enumerate}
+  \item La Shiny app envia un array de objetos JSON (una fila por respondiente-tarea-alternativa).
+  \item El script mira las \emph{keys} del primer objeto del array.
+  \item Si la hoja esta vacia (\texttt{getLastRow() === 0}), escribe esas keys como cabecera.
+  \item Si ya hay cabecera, la usa como referencia para alinear las filas nuevas.
+\end{enumerate}
+
+Esto significa que \textbf{si tu app tiene atributos distintos a los defaults, el Sheet los captura correctamente sin necesidad de tocar el Apps Script}. Pero implica una regla dura:
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\centering
+\alerta{Fija tus atributos ANTES de la primera respuesta real.} Si cambias los atributos en \texttt{app.R} despues de que llego la primera respuesta, la nueva estructura no coincide con la cabecera existente y las columnas se desalinean.
+}}
+\end{center}
+
+Si necesitas cambiar los atributos despues de haber recibido respuestas de prueba:
+
+\begin{itemize}
+  \item Borra la cabecera manualmente en el Sheet (fila 1 completa), o
+  \item Crea un Sheet nuevo con su propio webhook, o
+  \item Borra las filas de prueba y despues cambia los atributos.
+\end{itemize}
+
+\subsection{Paso B6. Desplegar como aplicacion web}
+
+\begin{enumerate}
+  \item En el editor de Apps Script: \emph{Implementar > Nueva implementacion}.
+  \item Icono de rueda dentada > \emph{Aplicacion web}.
+  \item \emph{Ejecutar como:} \textbf{Yo} (tu cuenta).
+  \item \emph{Quien tiene acceso:} \textbf{Cualquier persona}.
+  \item Click \emph{Implementar}.
+  \item Google pedira autorizacion de nuevo. Acepta.
+  \item Copia la URL que aparece. Tiene la forma:
+  \begin{center}\small\texttt{https://script.google.com/macros/s/AKfyc.../exec}\end{center}
+\end{enumerate}
+
+Guardala en un doc de tu grupo. Es la unica manera de que la Shiny hable con el Sheet.
+
+\alerta{Regla importante.} Si mas adelante modificas el codigo del Apps Script, tienes que hacer \emph{``Nueva implementacion''}, no \emph{``Administrar implementaciones''}. Cada nueva implementacion genera una URL nueva que debes pegar de vuelta en \texttt{app.R}.
+
+% =============================================================
+\section{Parte C. Adaptar app.R linea por linea}
+% =============================================================
+
+Abre \texttt{transversales/conjoint-dce/app.R} en RStudio. El archivo tiene tres secciones claramente delimitadas por comentarios grandes:
+
+\begin{enumerate}
+  \item \textbf{Configuracion editable} (lineas 34 a 74 aprox). \alerta{Es lo unico que editas tu grupo.}
+  \item \textbf{Logica de generacion de tareas y envio} (lineas 77 a 165 aprox). No tocar.
+  \item \textbf{UI y servidor} (lineas 168 al final). No tocar salvo estilo.
+\end{enumerate}
+
+\subsection{C1. TITULO\_ESTUDIO y CREDITOS\_PIE}
+
+\begin{rcode}
+TITULO_ESTUDIO <- "Eleccion de seguro medico privado"
+CREDITOS_PIE   <- "Curso 1INT46, FCCSS PUCP, semestre 2026-2"
+\end{rcode}
+
+Cambia el titulo por algo descriptivo que el respondiente entienda. Evita tecnicismos: no pongas \emph{``DCE sobre preferencias por seguros''}, pon \emph{``Encuesta breve sobre seguros medicos''}.
+
+En los creditos identifica tu grupo: \emph{``Curso 1INT46, Grupo Salud Financiera, PUCP 2026-2''}.
+
+\subsection{C2. WEBHOOK\_URL}
+
+\begin{rcode}
+WEBHOOK_URL <- "https://script.google.com/macros/s/AKfyc.../exec"
+\end{rcode}
+
+Pega aqui la URL que copiaste al final del Paso B6. Si dejas el valor por defecto (\texttt{"REEMPLAZAR\_CON\_TU\_URL\_DE\_APPS\_SCRIPT"}), la app corre pero al enviar las respuestas emite un warning y no guarda nada.
+
+\subsection{C3. PREGUNTA\_INTRO}
+
+\begin{rcode}
+PREGUNTA_INTRO <- paste(
+  "Te mostraremos 8 escenarios. En cada uno hay 3 opciones de seguro medico",
+  "con distintas caracteristicas. Elige la que preferirias contratar (o",
+  "'Ninguna' si no elegirias ninguna de las tres)."
+)
+\end{rcode}
+
+Adaptalo a tu contexto. Menciona: cuantas pantallas veran, cuantas opciones por pantalla, y que se les pide.
+
+\subsection{C4. ATRIBUTOS (el corazon del diseno)}
+
+Este es \textbf{el bloque mas importante}:
+
+\begin{rcode}
+ATRIBUTOS <- list(
+  "Cobertura mensual"   = c("S/ 200,000", "S/ 500,000", "S/ 1,000,000"),
+  "Copago por consulta" = c("S/ 0", "S/ 30", "S/ 80"),
+  "Red de clinicas"     = c("Solo Rimac",
+                            "Rimac + Pacifico",
+                            "Todas las clinicas de Lima"),
+  "Prima mensual"       = c("S/ 150", "S/ 300", "S/ 500")
+)
+\end{rcode}
+
+Reglas cuando lo edites:
+
+\begin{itemize}
+  \item El \textbf{nombre} de cada elemento (la parte entre comillas antes del \texttt{=}) es \alerta{lo que ve el respondiente en la tabla}. Puede tener tildes, espacios, mayusculas.
+  \item El \textbf{vector} de la derecha son los niveles. Cada nivel es texto entre comillas, separados por comas dentro de \texttt{c(...)}.
+  \item Puedes tener cualquier numero de atributos. La tabla se ajusta sola.
+  \item Puedes tener atributos con distinto numero de niveles.
+  \item Los niveles pueden ser numericos (\emph{``S/ 150''}) o cualitativos (\emph{``Solo Rimac''}). Todos se tratan como texto en la app; la conversion a numerico se hace en el analisis.
+\end{itemize}
+
+Ejemplo de una lista para un DCE sobre planes de fitness:
+
+\begin{rcode}
+ATRIBUTOS <- list(
+  "Modalidad"          = c("Presencial", "Virtual", "Hibrida"),
+  "Horas semanales"    = c("2 horas", "4 horas", "6 horas"),
+  "Coach personalizado" = c("Si", "No"),
+  "Precio mensual"     = c("S/ 60", "S/ 120", "S/ 180", "S/ 240")
+)
+\end{rcode}
+
+Cuatro atributos, con 3, 3, 2 y 4 niveles respectivamente. Perfectamente valido.
+
+\subsection{C5. Parametros del diseno operativo}
+
+\begin{rcode}
+N_TAREAS         <- 8      # cuantas pantallas de eleccion ve cada persona
+N_ALTERNATIVAS   <- 3      # cuantos perfiles por tarea
+INCLUIR_NINGUNA  <- TRUE   # agregar opcion de salida "Ninguna"
+LABEL_NINGUNA    <- "Ninguna de las opciones"
+LABEL_ALTERNATIVA <- "Opcion"   # "Opcion A", "Opcion B", ...
+\end{rcode}
+
+\begin{itemize}
+  \item \texttt{N\_TAREAS}: 6 a 10 recomendado. Si tienes muchos atributos con muchos niveles, sube hacia 10. Si tienes atributos simples, quedate en 6-8.
+  \item \texttt{N\_ALTERNATIVAS}: 2 o 3. Con 3 se aprende mas por tarea; con 2 la carga cognitiva es menor.
+  \item \texttt{INCLUIR\_NINGUNA}: \texttt{TRUE} o \texttt{FALSE}. Ver Paso A6.
+  \item \texttt{LABEL\_NINGUNA} y \texttt{LABEL\_ALTERNATIVA}: solo estetica.
+\end{itemize}
+
+\subsection{C6. Como funciona el resto del codigo (para entenderlo, no editarlo)}
+
+\subsubsection{Funcion snake\_case}
+
+Convierte el nombre visible del atributo en un identificador de columna del Sheet:
+
+\begin{rcode}
+snake_case <- function(x) {
+  x <- tolower(x)
+  x <- chartr("aeiounh", "aeiounh", x)  # quita tildes basicas
+  x <- gsub("[^a-z0-9]+", "_", x)
+  x <- gsub("^_|_$", "", x)
+  x
+}
+\end{rcode}
+
+Asi, \emph{``Cobertura mensual''} se guarda en la columna \texttt{cobertura\_mensual} del Sheet. Sin tildes, sin espacios, sin mayusculas.
+
+\subsubsection{Funcion generar\_tarea}
+
+Genera una tarea (matriz de $\text{atributos} \times \text{alternativas}$) muestreando un nivel al azar de cada atributo para cada alternativa. \alerta{Reejecuta si dos alternativas de la misma tarea salen identicas}, para evitar dominancia trivial:
+
+\begin{rcode}
+generar_tarea <- function(atributos, n_alt) {
+  repeat {
+    tarea <- replicate(n_alt, generar_perfil(atributos))
+    if (ncol(unique(t(tarea))) == n_alt) return(tarea)
+  }
+}
+\end{rcode}
+
+\subsubsection{Funcion enviar\_a\_sheets}
+
+Empaqueta las filas en JSON y hace POST al webhook:
+
+\begin{rcode}
+enviar_a_sheets <- function(datos_lista, url = WEBHOOK_URL) {
+  if (is.na(url) || url == "REEMPLAZAR_CON_TU_URL_DE_APPS_SCRIPT") {
+    warning("Webhook no configurado.")
+    return(FALSE)
+  }
+  cuerpo <- toJSON(datos_lista, auto_unbox = TRUE)
+  respuesta <- tryCatch(
+    POST(url, body = cuerpo, encode = "raw", content_type_json()),
+    error = function(e) NULL
+  )
+  if (is.null(respuesta)) return(FALSE)
+  status_code(respuesta) < 400
+}
+\end{rcode}
+
+Si el POST falla (por ejemplo, sin internet), la pantalla final avisa al respondiente que hubo un problema. Los datos no se pierden en el sentido de que la sesion \emph{intento} enviarlos, pero no quedan en el Sheet.
+
+\subsubsection{Estructura de las cinco pantallas}
+
+El server maneja cinco estados de pantalla en \texttt{estado\$pantalla}:
+
+\begin{enumerate}
+  \item \texttt{"consentimiento"}: texto del CI y boton \emph{Acepto y continuo}.
+  \item \texttt{"instrucciones"}: explicacion + una tarea de \emph{practica} generada al vuelo (no se guarda).
+  \item \texttt{"tarea"}: bucle de $N\_TAREAS$ pantallas, una por tarea.
+  \item \texttt{"demograficos"}: edad, genero, educacion, region.
+  \item \texttt{"gracias"}: mensaje de cierre.
+\end{enumerate}
+
+\subsubsection{Construccion del payload en formato long}
+
+En la transicion final (boton \emph{Enviar respuestas}), la app arma una lista de \texttt{list()}'s: una entrada por respondiente-tarea-alternativa. Con los defaults (T=8, J=3, ninguna=TRUE) son $8 \times 4 = 32$ entradas. Cada entrada contiene:
+
+\begin{itemize}
+  \item \texttt{id\_sesion}, \texttt{timestamp}, \texttt{tarea}, \texttt{alternativa}.
+  \item Una columna por atributo (en snake\_case).
+  \item \texttt{elegida}: 0 o 1.
+  \item \texttt{tiempo\_tarea\_seg}: segundos entre que se abrio la tarea y se marco la respuesta.
+  \item Demograficos: \texttt{edad}, \texttt{genero}, \texttt{educacion}, \texttt{region}.
+\end{itemize}
+
+\subsection{C7. Prueba local antes de subir}
+
+Con \texttt{app.R} abierto en RStudio:
+
+\begin{rcode}
+shiny::runApp("app.R")
+\end{rcode}
+
+Se abre en el navegador. Completa la encuesta entera (5 pantallas). Al final, revisa tu Google Sheet: deben aparecer $N\_TAREAS \times (N\_ALTERNATIVAS + \text{ninguna})$ filas nuevas.
+
+Si aparecen: el pipe funciona. Si no aparecen: revisa el manual de errores comunes de este curso, seccion Apps Script.
+
+% =============================================================
+\section{Parte D. Deploy a shinyapps.io}
+% =============================================================
+
+\subsection{D1. Cuenta gratuita}
+
+Si aun no la tienes: \url{https://www.shinyapps.io}. Sign up con cuenta Google. Confirma correo. Elige nombre de cuenta (aparecera en la URL de tu app; algo como \emph{grupo3-1int46}).
+
+Limites del tier gratuito:
+\begin{itemize}
+  \item 5 aplicaciones simultaneas por cuenta.
+  \item 25 horas activas por mes por cuenta.
+\end{itemize}
+
+Con esos limites cubres una recoleccion de 100-500 respondientes sin problemas si la app se apaga entre sesiones.
+
+\subsection{D2. Autenticar tu RStudio con la cuenta}
+
+En el dashboard de shinyapps.io: \emph{Account > Tokens > Show}. Copia el bloque de codigo. Se ve asi:
+
+\begin{rcode}
+rsconnect::setAccountInfo(
+  name   = "grupo-salud-financiera",
+  token  = "ABCDEF1234...",
+  secret = "xyz789..."
+)
+\end{rcode}
+
+Pegalo y ejecutalo en la consola de R. Solo se hace una vez por maquina.
+
+\subsection{D3. Desplegar}
+
+Con \texttt{app.R} abierto en RStudio (o con el working directory apuntando a la carpeta de la app):
+
+\begin{rcode}
+rsconnect::deployApp(
+  appDir  = ".",
+  appName = "seguro-medico-salud-financiera"
+)
+\end{rcode}
+
+\begin{itemize}
+  \item \texttt{appDir = "."} sube el contenido del directorio actual.
+  \item \texttt{appName} es lo que ira en la URL. \alerta{Solo letras, numeros y guiones}. Sin espacios, sin tildes, sin \_.
+  \item El deploy tarda 2 a 5 minutos la primera vez (compila dependencias).
+\end{itemize}
+
+Cuando termina se abre en el navegador la URL publica. Se ve asi:
+
+\begin{center}\small\texttt{https://grupo-salud-financiera.shinyapps.io/seguro-medico-salud-financiera}\end{center}
+
+\subsection{D4. Actualizar la app despues del deploy}
+
+Si necesitas cambiar algo en \texttt{app.R} despues de haber desplegado (por ejemplo, corregir un typo o ajustar la pregunta intro):
+
+\begin{enumerate}
+  \item Edita \texttt{app.R} localmente.
+  \item Corre \texttt{rsconnect::deployApp(appName = "tu-nombre-de-app")}.
+  \item La URL es la misma. La version anterior se sobrescribe.
+\end{enumerate}
+
+\alerta{Regla dura:} si vas a cambiar \emph{atributos} o \emph{niveles} despues de haber recolectado datos, no lo hagas. Mezclar respuestas de dos disenos distintos invalida el analisis. Si de verdad necesitas cambiar el diseno, empieza un experimento nuevo con Sheet, webhook y app nuevos.
+
+% =============================================================
+\section{Parte E. Piloto interno}
+% =============================================================
+
+\alerta{Antes de compartir la URL con personas fuera del grupo}, hagan un piloto interno. Esto es crucial y esta especificamente evaluado en la rubrica del TG2.
+
+\subsection{E1. Checklist minimo de piloto DCE}
+
+Cada miembro del grupo debe correr la app entera desde su celular, y verificar:
+
+\begin{longtable}{p{0.6cm}p{13cm}}
+\toprule
+\rowcolor{suave}\textbf{OK} & \textbf{Chequeo} \\
+\midrule
+$\square$ & La pantalla de consentimiento se lee comoda en celular (no requiere zoom). \\
+\midrule
+$\square$ & La tabla de la tarea de practica se muestra completa (con scroll horizontal si es necesaria). \\
+\midrule
+$\square$ & \alerta{Las 3 alternativas de cada tarea son \emph{distintas} entre si}. Nunca aparecen dos identicas. \\
+\midrule
+$\square$ & Los radio buttons son grandes y clickeables sin que se desborden. \\
+\midrule
+$\square$ & Los nombres de los atributos se leen sin cortes. \\
+\midrule
+$\square$ & Los niveles de precio se ven con el formato correcto (\emph{S/ 150}, no \emph{S/150} o \emph{150}). \\
+\midrule
+$\square$ & El boton \emph{Siguiente} avanza a la proxima tarea; el contador \emph{Tarea X de N} funciona. \\
+\midrule
+$\square$ & Si retrocedes y vuelves, se muestra la misma tarea que antes (no una nueva). \\
+\midrule
+$\square$ & El boton \emph{Enviar respuestas} al final funciona y aparece la pantalla \emph{Gracias}. \\
+\midrule
+$\square$ & \alerta{En el Sheet aparece exactamente un bloque de $T \times (J + \text{ninguna})$ filas} nuevas por cada corrida. \\
+\midrule
+$\square$ & \alerta{Cobertura de niveles razonable}: cada nivel de cada atributo aparece al menos una vez en las 8 tareas. \\
+\midrule
+$\square$ & Tiempo por tarea razonable: mas de 8 segundos, menos de 45 segundos (revisar \texttt{tiempo\_tarea\_seg}). \\
+\midrule
+$\square$ & En la columna \texttt{elegida} de cada tarea aparece exactamente un 1 (o un 1 en la fila ``ninguna''). \\
+\bottomrule
+\end{longtable}
+
+\subsection{E2. Documentar los pilotos}
+
+La rubrica del TG2 pide \emph{``documentacion de al menos 5 pilotos internos con correcciones''}. Manten una tabla con:
+
+\begin{center}
+\begin{tabular}{p{1cm}p{2cm}p{2cm}p{2cm}p{5cm}}
+\toprule
+\rowcolor{suave}\textbf{\#} & \textbf{Fecha} & \textbf{Piloto} & \textbf{Dispositivo} & \textbf{Bug o mejora encontrada} \\
+\midrule
+1 & 12-oct & Juana P. & iPhone SE & Falta \emph{Prefiero no responder} en region. \\
+2 & 12-oct & Diego M. & Xiaomi & Tarda 8s en cargar la primera tarea. \\
+3 & 13-oct & Ale G.   & Chrome PC & Ninguna. \\
+... & ... & ... & ... & ... \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Esta tabla va en el reporte final como evidencia del control de calidad.
+
+\subsection{E3. Piloto cognitivo: pedir que \emph{piensen en voz alta}}
+
+Ademas del piloto interno con miembros del grupo, incluyan \textbf{al menos un piloto cognitivo} con una persona externa (idealmente del perfil objetivo). Que responda la encuesta pensando en voz alta, mientras alguien del grupo escucha por Meet o presencialmente.
+
+Chequen:
+
+\begin{itemize}
+  \item ?Entiende cada atributo? Si duda mas de 2 segundos, el atributo esta mal explicado.
+  \item ?Interpreta los niveles como esperamos? A veces \emph{``cobertura S/ 200,000''} se interpreta como el precio, no como el monto asegurado.
+  \item ?Hace comparaciones o adivina? Si compara sistematicamente (leyendo cada fila), bien. Si adivina al azar (marca la primera opcion siempre), el diseno los aburrio.
+  \item ?Cuanto tarda en total? Mas de 8 minutos es senial de fatiga.
+\end{itemize}
+
+% =============================================================
+\section{Parte F. Recoleccion}
+% =============================================================
+
+\subsection{F1. Definir target de N y timeline}
+
+Revisa el calculo de la Parte A. Con los defaults el minimo Orme es $\approx 63$; la rubrica del TG2 exige $N \geq 40$; recomendado 120 para poder mirar heterogeneidad. Ponte una meta y un timeline: por ejemplo, \emph{``120 respondientes en 10 dias, meta parcial de 60 al dia 5''}.
+
+\subsection{F2. Mensaje de invitacion}
+
+Que el mensaje que envias por WhatsApp sea corto, honesto y no revele la hipotesis:
+
+\begin{quote}
+\itshape ``Hola. Estamos haciendo una encuesta corta (5 minutos, celular) para un trabajo del curso de investigacion cuantitativa aplicada de la PUCP, sobre preferencias de seguros medicos. Es anonima. Nos ayudarias respondiendo? Aca el link: [URL]. Gracias!''
+\end{quote}
+
+\alerta{No} pongas: cual es tu hipotesis, cual atributo esperas que gane, con quien colaboras.
+
+\subsection{F3. Monitorear la recoleccion}
+
+Al menos una vez al dia, un miembro del grupo abre el Sheet y verifica:
+
+\begin{itemize}
+  \item \textbf{Volumen}: cuantos respondientes nuevos hoy vs meta parcial.
+  \item \textbf{Balance demografico}: usa un pivot table rapido por genero, edad y region. Si un segmento esta muy sub-representado, ajusten canales.
+  \item \textbf{Calidad}: mira los \texttt{tiempo\_tarea\_seg}. Si un respondiente completo las 8 tareas con menos de 3 segundos cada una, probablemente clickeo al azar.
+  \item \textbf{Sesiones incompletas}: no llegan al Sheet (la app solo hace POST al final). Si los primeros pilotos completan pero luego el volumen cae, revisa si algo se rompio.
+\end{itemize}
+
+\subsection{F4. Cuando parar}
+
+Para cuando cumplas \emph{el mayor} de:
+
+\begin{itemize}
+  \item Meta objetivo de $N$ (ejemplo: 120).
+  \item Diversidad demografica minima (al menos 10 por segmento clave).
+  \item Fin de ventana de recoleccion.
+\end{itemize}
+
+No sirve extender indefinidamente: mas gente en un solo segmento no arregla el sesgo.
+
+% =============================================================
+\section{Parte G. Analisis en R}
+% =============================================================
+
+Esta parte es la mas larga y la que mas puntos vale en la rubrica. La hacemos con \texttt{clogit} de \texttt{survival}, que es simple, estable y suficiente para MNL basico. En el Apendice B se discute cuando conviene subir a mixed logit.
+
+\subsection{G1. Descargar el Sheet a CSV}
+
+En el Sheet: \texttt{Archivo > Descargar > Valores separados por comas (.csv)}. Guarda como \texttt{respuestas.csv} en el directorio de trabajo del proyecto.
+
+Alternativa mas robusta si el analisis se hace en varias iteraciones: publicar el Sheet en formato CSV (Archivo > Compartir > Publicar en la web > CSV) y leer directamente la URL con \texttt{read.csv(url)}. Asi cada corrida trae los datos actuales.
+
+\subsection{G2. Cargar y explorar}
+
+\begin{rcode}
+library(dplyr)
+library(tidyr)
+library(survival)
+library(broom)
+library(msm)
+library(ggplot2)
+
+# Ajustar el path a donde guardaste el CSV
+df <- read.csv("respuestas.csv",
+               stringsAsFactors = FALSE,
+               encoding = "UTF-8")
+
+cat("N filas:", nrow(df), "\n")
+cat("N respondientes:", length(unique(df$id_sesion)), "\n")
+cat("N tareas por respondiente:", length(unique(df$tarea)), "\n")
+str(df)
+head(df, 8)
+\end{rcode}
+
+Verifica que:
+\begin{itemize}
+  \item Numero de filas $= N \times T \times (J + \text{ninguna})$. Con 120 respondientes y defaults: $120 \times 8 \times 4 = 3840$.
+  \item Todas las columnas de atributos estan pobladas.
+  \item La columna \texttt{elegida} tiene solo 0 y 1.
+  \item Cada tarea (par \texttt{id\_sesion}-\texttt{tarea}) tiene exactamente un \texttt{elegida = 1}.
+\end{itemize}
+
+\subsection{G3. Filtrar y crear el choice ID}
+
+Para el MNL basico, filtramos las filas de \emph{``ninguna''} (opcion: incluirlas con un ASC; ver Apendice B):
+
+\begin{rcode}
+df_real <- df %>%
+  filter(alternativa != "ninguna") %>%
+  mutate(
+    choice_id = paste(id_sesion, tarea, sep = "_"),
+    alt_id    = as.integer(alternativa)
+  )
+\end{rcode}
+
+\subsection{G4. Recodificar niveles a variables analiticas}
+
+Los datos vienen como texto tal como se mostro al respondiente. Hay que convertir a numeros donde corresponda y a factores donde corresponda.
+
+\begin{rcode}
+df_real <- df_real %>%
+  mutate(
+    # Prima mensual: extraer numero de "S/ 150" -> 150
+    prima_num = as.numeric(gsub("[^0-9]", "", prima_mensual)),
+    # Copago: idem
+    copago_num = as.numeric(gsub("[^0-9]", "", copago_por_consulta)),
+    # Cobertura mensual: extraer 200000, 500000, 1000000
+    cobertura_num = as.numeric(gsub("[^0-9]", "", cobertura_mensual)) / 1000,
+    # Red de clinicas: dummy vs base "Solo Rimac"
+    red_ampliada = as.integer(red_de_clinicas != "Solo Rimac"),
+    red_total    = as.integer(red_de_clinicas == "Todas las clinicas de Lima")
+  )
+\end{rcode}
+
+\alerta{Decisiones que estas tomando aca:}
+\begin{itemize}
+  \item Prima, copago y cobertura los tratas como \emph{continuas}. Asume linealidad. Es defensible si tus niveles son razonablemente equiespaciados. Si dudas, dejalos como factor.
+  \item Red de clinicas la codificas como dos dummies (\emph{Rimac+Pacifico} y \emph{Todas las clinicas}) con \emph{Solo Rimac} como base.
+\end{itemize}
+
+Alternativa mas conservadora: tratar todo como factor y dejar que \texttt{clogit} genere las dummies.
+
+\subsection{G5. Estimar el MNL con clogit}
+
+\begin{rcode}
+fit_mnl <- clogit(
+  elegida ~ prima_num + copago_num + cobertura_num +
+            red_ampliada + red_total +
+            strata(choice_id),
+  data = df_real
+)
+
+summary(fit_mnl)
+resultados <- tidy(fit_mnl, conf.int = TRUE) %>%
+  mutate(across(where(is.numeric), round, 3))
+print(resultados)
+\end{rcode}
+
+Interpretacion del output:
+
+\begin{itemize}
+  \item \textbf{Coeficientes negativos} en \texttt{prima\_num} y \texttt{copago\_num} son lo esperado (mas caro = menor utilidad).
+  \item \textbf{Coeficiente positivo} en \texttt{cobertura\_num} es lo esperado (mas cobertura = mas utilidad).
+  \item \textbf{Coeficientes positivos} en \texttt{red\_ampliada} y \texttt{red\_total} son lo esperado (mas opciones de clinica = mas utilidad).
+  \item Si algun signo esta al reves con significancia, hay algo mal: dataset corrupto, recodificacion mala, o el atributo esta al reves.
+\end{itemize}
+
+\subsection{G6. Calcular WTP con el metodo delta}
+
+WTP (willingness to pay) por una mejora unitaria del atributo $k$ se define como el ratio negativo del coeficiente del atributo al coeficiente del precio:
+\[
+\text{WTP}_k = -\frac{\beta_k}{\beta_{\text{precio}}}.
+\]
+
+Como es un ratio de dos parametros estimados, el error estandar de WTP no es trivial. Se calcula con el metodo delta:
+
+\begin{rcode}
+b <- coef(fit_mnl)
+V <- vcov(fit_mnl)
+
+wtp_calc <- function(atributo) {
+  wtp_val <- -b[atributo] / b["prima_num"]
+  se_wtp  <- deltamethod(
+    as.formula("~ -x1/x2"),
+    mean = c(b[atributo], b["prima_num"]),
+    cov  = V[c(atributo, "prima_num"),
+             c(atributo, "prima_num")]
+  )
+  data.frame(
+    atributo = atributo,
+    wtp      = round(wtp_val, 2),
+    se       = round(se_wtp, 2),
+    ic_low   = round(wtp_val - 1.96 * se_wtp, 2),
+    ic_high  = round(wtp_val + 1.96 * se_wtp, 2)
+  )
+}
+
+wtp_tabla <- bind_rows(
+  wtp_calc("copago_num"),
+  wtp_calc("cobertura_num"),
+  wtp_calc("red_ampliada"),
+  wtp_calc("red_total")
+)
+print(wtp_tabla)
+\end{rcode}
+
+Interpretacion:
+
+\begin{itemize}
+  \item WTP por \texttt{copago\_num} sera \emph{negativa}: el respondiente esta dispuesto a pagar mas de prima para reducir el copago. La interpretacion es: por cada sol adicional de copago, el respondiente descuenta X soles de prima aceptable.
+  \item WTP por \texttt{cobertura\_num} sera \emph{positiva}: por cada mil soles adicionales de cobertura, el respondiente esta dispuesto a pagar Y soles mas de prima mensual.
+  \item WTP por \texttt{red\_ampliada} y \texttt{red\_total}: valor monetario, en soles de prima, de pasar de \emph{Solo Rimac} a la opcion respectiva.
+\end{itemize}
+
+\subsection{G7. Simulacion de escenarios contrafactuales}
+
+Una de las cosas mas utiles de tener un MNL estimado es que se pueden predecir shares de eleccion en escenarios hipoteticos.
+
+Ejemplo: la fintech esta considerando lanzar dos planes:
+
+\begin{itemize}
+  \item Plan Basico: cobertura 200k, copago S/ 30, solo Rimac, prima S/ 150.
+  \item Plan Premium: cobertura 500k, copago S/ 0, Rimac + Pacifico, prima S/ 300.
+\end{itemize}
+
+Calculamos las utilidades:
+
+\begin{rcode}
+utilidad <- function(cob, cop, red_amp, red_tot, prima) {
+  b["cobertura_num"] * cob +
+  b["copago_num"]    * cop +
+  b["red_ampliada"]  * red_amp +
+  b["red_total"]     * red_tot +
+  b["prima_num"]     * prima
+}
+
+V_basico  <- utilidad(200, 30, 0, 0, 150)
+V_premium <- utilidad(500,  0, 1, 0, 300)
+
+# Regla logit: share proporcional a exp(V)
+share_basico  <- exp(V_basico)  / (exp(V_basico) + exp(V_premium))
+share_premium <- exp(V_premium) / (exp(V_basico) + exp(V_premium))
+
+cat(sprintf("Share Basico:  %.1f%%\n", 100 * share_basico))
+cat(sprintf("Share Premium: %.1f%%\n", 100 * share_premium))
+\end{rcode}
+
+Si tu MNL fue estimado incluyendo la opcion ``ninguna'' como alternativa con un ASC, puedes tambien predecir la fraccion que rechaza todo.
+
+\subsection{G8. Analisis de heterogeneidad (basico)}
+
+La rubrica pide \emph{al menos un segmento} con test formal. Ejemplo con edad:
+
+\begin{rcode}
+df_real <- df_real %>%
+  mutate(joven = as.integer(edad < 35))
+
+fit_hetero <- clogit(
+  elegida ~ prima_num + copago_num + cobertura_num +
+            red_ampliada + red_total +
+            prima_num:joven + copago_num:joven +
+            strata(choice_id),
+  data = df_real
+)
+
+summary(fit_hetero)
+\end{rcode}
+
+Interpretacion: el coeficiente de \texttt{prima\_num:joven} te dice cuanto \emph{mas} sensible al precio es un respondiente menor de 35 anios comparado con la base. Si es negativo y significativo, los jovenes son mas price-sensitive.
+
+Test formal de diferencia: comparacion con LR test entre el modelo con y sin interacciones.
+
+\begin{rcode}
+anova(fit_mnl, fit_hetero, test = "Chisq")
+\end{rcode}
+
+\subsection{G9. Grafico de coeficientes con IC}
+
+Para el reporte:
+
+\begin{rcode}
+grafico <- resultados %>%
+  mutate(term = factor(term, levels = term[order(estimate)])) %>%
+  ggplot(aes(x = term, y = estimate)) +
+  geom_col(fill = "#1E4266") +
+  geom_errorbar(aes(ymin = conf.low, ymax = conf.high),
+                width = 0.2, color = "#5A6472") +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "#5A6472") +
+  coord_flip() +
+  labs(title = "Utilidades estimadas (MNL) con IC 95%",
+       x = NULL, y = "Coeficiente (utilidad marginal)") +
+  theme_minimal()
+
+ggsave("figura_mnl.png", grafico, width = 8, height = 5, dpi = 150)
+\end{rcode}
+
+% =============================================================
+\section{Parte H. FAQ especificas de DCE}
+% =============================================================
+
+\subsection*{H1. Cuantos atributos como maximo?}
+Seis es el limite practico. Con siete o mas, la fatiga y la simplificacion heuristica (respondiente ignora atributos) dominan la senial. Si necesitas mas dimensiones, considera un partial profile design (no soportado por esta plantilla) o divide el estudio en dos oleadas.
+
+\subsection*{H2. Y si un atributo tiene mas niveles que los demas?}
+Funciona, pero ese atributo se lleva mas atencion (\emph{number-of-levels effect}). Si es el precio, esta bien porque suele ser importante; si es un atributo secundario, riesgo de sobreestimar su importancia.
+
+\subsection*{H3. Debo aleatorizar el orden de los atributos por respondiente?}
+La plantilla no lo hace: el orden de los atributos (filas de la tabla) es fijo. Si te preocupa el sesgo de orden, modifica \texttt{tabla\_tarea} para muestrear el orden por respondiente. Cambia el analisis muy poco pero suma consistencia.
+
+\subsection*{H4. Debo aleatorizar el orden de las alternativas por tarea?}
+La plantilla las etiqueta A, B, C en orden fijo dentro de la tarea, pero \emph{el contenido} de cada letra es aleatorio. Los respondientes con sesgo posicional (siempre eligen la primera) contaminan por igual todas las alternativas. Si quieres eliminar del todo el sesgo, muestrea el orden de columnas dentro de \texttt{generar\_tarea}.
+
+\subsection*{H5. Como cambio del diseno full random a D-eficiente?}
+Necesitas: (1) construir el diseno con \texttt{idefix::CEA} antes de tener respuestas; (2) reemplazar \texttt{generar\_todas\_tareas} para que lea del diseno pre-construido en vez de generar al azar; (3) balancear que cada respondiente reciba un bloque distinto del diseno. Es un cambio no trivial. Para trabajos de curso, full random esta bien.
+
+\subsection*{H6. Que hago con respondientes que responden todo en menos de 30 segundos?}
+Excluyelos del analisis (la rubrica del TG2 lo pide explicitamente). Documenta cuantos excluiste y el criterio.
+
+\subsection*{H7. Que hago con respondientes que siempre eligen ``ninguna''?}
+Si eligen ``ninguna'' en las 8 tareas, no aportan informacion sobre trade-offs entre alternativas. Documenta cuantos hay y considera dos analisis: uno incluyendolos (para estimar demanda absoluta) y otro sin ellos (para estimar solo preferencias condicionales).
+
+\subsection*{H8. Que hago con respondientes que siempre eligen la Opcion A?}
+Puede ser: (a) sesgo posicional; (b) fatiga; (c) que en tu diseno la letra A tenga por casualidad opciones sistematicamente mejores. Chequea (c) primero mirando los perfiles que aparecieron como A a lo largo de la muestra. Si es sesgo posicional, excluye o pesa a esos respondientes.
+
+\subsection*{H9. Puedo agregar restricciones (por ejemplo, precio bajo NO puede aparecer con cobertura alta)?}
+Si. Modifica \texttt{generar\_tarea} para rechazar tareas que violen la restriccion, con el mismo patron del chequeo anti-perfiles-identicos. Cuidado: restricciones muy duras reducen el numero de perfiles validos y afectan la eficiencia del diseno.
+
+\subsection*{H10. Como estimo willingness to accept en vez de willingness to pay?}
+Es lo mismo con el signo cambiado. WTA por un atributo \emph{desmejora} (por ejemplo, aceptar cobertura reducida): dividir el coeficiente del atributo entre el coeficiente del precio, sin cambio de signo.
+
+\subsection*{H11. Debo incluir un chequeo de atencion (attention check)?}
+Opcional pero recomendable. Un patron comun: en una de las 8 tareas, incluir una opcion \emph{dominante trivial} (mejor en todos los atributos, precio mas bajo). Respondientes que no la eligen probablemente no leyeron.
+
+\subsection*{H12. Que reporto en el paper si el R2 del MNL es bajo?}
+El pseudo-R2 (McFadden) de un MNL bien especificado suele estar entre 0.10 y 0.35. Si tienes menos de 0.05, o hay algo mal en el diseno, o los atributos que elegiste no capturan lo que motiva la decision. Reporta el pseudo-R2 pero no obsesiones con su magnitud absoluta.
+
+\subsection*{H13. Puedo estimar interacciones entre atributos?}
+Si. Agrega terminos \texttt{a:b} a la formula del \texttt{clogit}. Cuidado: cada interaccion consume grados de libertad y necesitas mas $N$ para estimarla con precision.
+
+\subsection*{H14. Puedo comparar dos submuestras (por ejemplo, dos regiones)?}
+Si, con el patron de heterogeneidad de G8: crea la dummy de segmento e interactuala con los atributos de interes. Alternativa: estima el MNL por separado en cada submuestra y compara los coeficientes (menos eficiente pero mas simple de reportar).
+
+\subsection*{H15. Cual es la diferencia entre AMCE y WTP?}
+El AMCE (average marginal component effect) es el efecto causal promedio de un nivel sobre la probabilidad de eleccion. Se expresa en probabilidad (por ejemplo, ``pasar de precio S/ 300 a S/ 150 aumenta la probabilidad de eleccion en 12 pp''). La WTP se expresa en unidades monetarias. Son complementarios: AMCE es mas intuitivo para audiencias no tecnicas; WTP es mas util para decisiones de pricing.
+
+\subsection*{H16. La app funciona en celular con datos moviles?}
+Si. La app pesa poco (menos de 500KB), corre en shinyapps.io, y la interfaz esta pensada mobile-first. Prueba en tu propio celular con datos moviles antes de compartir el link.
+
+\subsection*{H17. Que pasa si mi Sheet supera las 5 millones de celdas?}
+Google Sheets tiene un limite duro de 10 millones de celdas por hoja. Con los defaults, un respondiente aporta $32 \times 14 \approx 450$ celdas. Puedes tener hasta $\sim$22\,000 respondientes antes de acercarte al limite. Muy por encima de lo esperable en un curso.
+
+\subsection*{H18. Puedo usar la misma URL del webhook para varios estudios en paralelo?}
+No. Cada estudio necesita su propio Sheet y su propio webhook. Los respondientes de estudios distintos no pueden mezclarse.
+
+\subsection*{H19. Puedo pausar la recoleccion y reanudarla despues?}
+Si. La app en shinyapps.io se puede detener desde el dashboard (\emph{Applications > tu app > Settings > Suspend}). Al reanudarla, la URL sigue funcionando. Las respuestas recibidas antes se conservan en el Sheet.
+
+\subsection*{H20. Que hago si en la mitad de la recoleccion descubro un typo en un atributo?}
+Depende de la gravedad. Si es un typo cosmetico (\emph{``Rimca''} en vez de \emph{``Rimac''}), corrigelo en \texttt{app.R} y re-desplega; probablemente no afecta las respuestas. Si el typo cambia el sentido (por ejemplo, \emph{``S/ 100''} debia ser \emph{``S/ 1000''}), tienes un problema serio: las respuestas previas no son comparables. Documenta el corte, reporta ambos analisis (antes/despues del fix), y consulta al docente.
+
+% =============================================================
+\clearpage
+\appendix
+\section{Apendice A. Codigo completo del analisis MNL + WTP}
+% =============================================================
+
+\begin{rcode}
+# ============================================================
+# Analisis DCE del Grupo Salud Financiera
+# Curso 1INT46. Trabajo Grupal 2.
+# ============================================================
+
+library(dplyr)
+library(tidyr)
+library(survival)
+library(broom)
+library(msm)
+library(ggplot2)
+
+# ---- 1. Cargar los datos -----------------------------------
+df <- read.csv("respuestas.csv",
+               stringsAsFactors = FALSE,
+               encoding = "UTF-8")
+
+cat("N filas:", nrow(df), "\n")
+cat("N respondientes:", length(unique(df$id_sesion)), "\n")
+
+# ---- 2. Filtrado y control de calidad ----------------------
+# Excluir respondientes que completaron en menos de 30 segundos totales
+tiempos_resp <- df %>%
+  group_by(id_sesion) %>%
+  summarise(t_total = sum(unique(tiempo_tarea_seg), na.rm = TRUE),
+            .groups = "drop")
+
+ids_validos <- tiempos_resp %>%
+  filter(t_total >= 30) %>%
+  pull(id_sesion)
+
+df_real <- df %>%
+  filter(id_sesion %in% ids_validos) %>%
+  filter(alternativa != "ninguna") %>%
+  mutate(
+    choice_id = paste(id_sesion, tarea, sep = "_"),
+    alt_id    = as.integer(alternativa)
+  )
+
+# ---- 3. Recodificacion ------------------------------------
+df_real <- df_real %>%
+  mutate(
+    prima_num     = as.numeric(gsub("[^0-9]", "", prima_mensual)),
+    copago_num    = as.numeric(gsub("[^0-9]", "", copago_por_consulta)),
+    cobertura_num = as.numeric(gsub("[^0-9]", "", cobertura_mensual)) / 1000,
+    red_ampliada  = as.integer(red_de_clinicas != "Solo Rimac"),
+    red_total     = as.integer(red_de_clinicas == "Todas las clinicas de Lima")
+  )
+
+# ---- 4. Estimacion MNL basico -----------------------------
+fit_mnl <- clogit(
+  elegida ~ prima_num + copago_num + cobertura_num +
+            red_ampliada + red_total +
+            strata(choice_id),
+  data = df_real
+)
+
+resumen <- tidy(fit_mnl, conf.int = TRUE) %>%
+  mutate(across(where(is.numeric), round, 3))
+print(resumen)
+
+# ---- 5. WTP con metodo delta ------------------------------
+b <- coef(fit_mnl)
+V <- vcov(fit_mnl)
+
+wtp_calc <- function(atributo) {
+  wtp_val <- -b[atributo] / b["prima_num"]
+  se_wtp  <- deltamethod(
+    as.formula("~ -x1/x2"),
+    mean = c(b[atributo], b["prima_num"]),
+    cov  = V[c(atributo, "prima_num"),
+             c(atributo, "prima_num")]
+  )
+  data.frame(
+    atributo = atributo,
+    wtp      = round(wtp_val, 2),
+    se       = round(se_wtp, 2),
+    ic_low   = round(wtp_val - 1.96 * se_wtp, 2),
+    ic_high  = round(wtp_val + 1.96 * se_wtp, 2)
+  )
+}
+
+wtp_tabla <- bind_rows(
+  wtp_calc("copago_num"),
+  wtp_calc("cobertura_num"),
+  wtp_calc("red_ampliada"),
+  wtp_calc("red_total")
+)
+print(wtp_tabla)
+write.csv(wtp_tabla, "wtp_tabla.csv", row.names = FALSE)
+
+# ---- 6. Simulacion de escenarios --------------------------
+utilidad <- function(cob, cop, red_amp, red_tot, prima) {
+  b["cobertura_num"] * cob +
+  b["copago_num"]    * cop +
+  b["red_ampliada"]  * red_amp +
+  b["red_total"]     * red_tot +
+  b["prima_num"]     * prima
+}
+
+escenarios <- data.frame(
+  plan  = c("Basico", "Premium", "Full"),
+  cob   = c(200, 500, 1000),
+  cop   = c(30, 0, 0),
+  ramp  = c(0, 1, 1),
+  rtot  = c(0, 0, 1),
+  prima = c(150, 300, 500)
+)
+
+escenarios <- escenarios %>%
+  rowwise() %>%
+  mutate(V = utilidad(cob, cop, ramp, rtot, prima)) %>%
+  ungroup() %>%
+  mutate(share = round(exp(V) / sum(exp(V)) * 100, 1))
+
+print(escenarios)
+
+# ---- 7. Heterogeneidad por edad ---------------------------
+df_real <- df_real %>% mutate(joven = as.integer(edad < 35))
+
+fit_hetero <- clogit(
+  elegida ~ prima_num + copago_num + cobertura_num +
+            red_ampliada + red_total +
+            prima_num:joven + copago_num:joven +
+            strata(choice_id),
+  data = df_real
+)
+
+anova(fit_mnl, fit_hetero, test = "Chisq")
+
+# ---- 8. Grafico ------------------------------------------
+grafico <- resumen %>%
+  mutate(term = factor(term, levels = term[order(estimate)])) %>%
+  ggplot(aes(x = term, y = estimate)) +
+  geom_col(fill = "#1E4266") +
+  geom_errorbar(aes(ymin = conf.low, ymax = conf.high),
+                width = 0.2, color = "#5A6472") +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "#5A6472") +
+  coord_flip() +
+  labs(title = "Utilidades estimadas (MNL) con IC 95%",
+       x = NULL, y = "Coeficiente") +
+  theme_minimal()
+
+ggsave("figura_mnl.png", grafico, width = 8, height = 5, dpi = 150)
+
+cat("\n=== Analisis completo ===\n")
+\end{rcode}
+
+% =============================================================
+\clearpage
+\section{Apendice B. Extensiones opcionales}
+% =============================================================
+
+\subsection{B1. Heterogeneidad por multiples segmentos con MNL}
+
+Extendemos el analisis de G8 a varios segmentos simultaneos:
+
+\begin{rcode}
+df_real <- df_real %>%
+  mutate(
+    joven   = as.integer(edad < 35),
+    mujer   = as.integer(genero == "Mujer"),
+    posgrado = as.integer(educacion == "Posgrado (maestria o doctorado)")
+  )
+
+fit_hetero_full <- clogit(
+  elegida ~ prima_num * joven + prima_num * mujer +
+            copago_num * joven +
+            cobertura_num +
+            red_ampliada + red_total +
+            strata(choice_id),
+  data = df_real
+)
+summary(fit_hetero_full)
+\end{rcode}
+
+Cuidado: agregar muchas interacciones consume grados de libertad y la estimacion se vuelve ruidosa si el $N$ no es grande.
+
+\subsection{B2. Mixed logit con mlogit}
+
+Si quieres capturar heterogeneidad no observada (respondientes con distintos gustos por atributo, incluso dentro del mismo segmento demografico), usa mixed logit:
+
+\begin{rcode}
+library(mlogit)
+
+df_mlogit <- mlogit.data(
+  df_real,
+  choice   = "elegida",
+  shape    = "long",
+  chid.var = "choice_id",
+  alt.var  = "alt_id"
+)
+
+fit_mixed <- mlogit(
+  elegida ~ prima_num + copago_num + cobertura_num +
+            red_ampliada + red_total | 0,
+  data = df_mlogit,
+  rpar = c(cobertura_num = "n", copago_num = "n"),
+  R = 500,
+  halton = NA
+)
+summary(fit_mixed)
+\end{rcode}
+
+Interpretacion: los parametros marcados como random (\texttt{rpar}) tienen una distribucion en la poblacion, no un valor unico. La salida da media y desviacion estandar.
+
+\subsection{B3. Disenio D-eficiente con idefix}
+
+Para reemplazar el full random por un diseno mas informativo:
+
+\begin{rcode}
+library(idefix)
+
+# Definir el conjunto de perfiles factibles
+niveles_lst <- list(
+  cobertura = c("200000", "500000", "1000000"),
+  copago    = c("0", "30", "80"),
+  red       = c("solo_rimac", "rimac_pacifico", "todas"),
+  prima     = c("150", "300", "500")
+)
+
+# Codificar como dummy
+cs <- Profiles(
+  lvls   = c(3, 3, 3, 3),
+  coding = c("D", "D", "D", "D")
+)
+
+# Prior de coeficientes (aproximacion inicial)
+mu   <- c(0, -0.5, 0, -0.5, 0, 0.5, 0, -0.5)
+sigma <- diag(length(mu)) * 0.1
+
+# Diseno CEA de 8 tareas x 3 alternativas
+diseno <- CEA(
+  lvls    = c(3, 3, 3, 3),
+  coding  = c("D", "D", "D", "D"),
+  n.sets  = 8,
+  n.alts  = 3,
+  par.draws = MASS::mvrnorm(1000, mu, sigma)
+)
+
+diseno$design
+\end{rcode}
+
+Para usar este diseno en la Shiny, hay que:
+
+\begin{enumerate}
+  \item Guardar el diseno como un CSV.
+  \item Modificar \texttt{generar\_todas\_tareas} para que lea del CSV en vez de muestrear al azar.
+  \item Definir bloques (si el diseno es demasiado grande para un solo respondiente) y asignar bloques aleatoriamente.
+\end{enumerate}
+
+Es no trivial. Para trabajos de curso, full random esta bien; deja D-eficiente para tesis o publicacion.
+
+\subsection{B4. Bootstrap para WTP en vez de metodo delta}
+
+El metodo delta asume normalidad del ratio, lo que puede fallar cuando el coeficiente del precio no esta bien estimado (SE grande relativo al valor). Alternativa mas robusta: bootstrap:
+
+\begin{rcode}
+library(boot)
+
+wtp_boot <- function(data, indices) {
+  d <- data[indices, ]
+  fit <- clogit(
+    elegida ~ prima_num + copago_num + cobertura_num +
+              red_ampliada + red_total +
+              strata(choice_id),
+    data = d
+  )
+  bb <- coef(fit)
+  -bb["copago_num"] / bb["prima_num"]
+}
+
+# Cluster bootstrap por id_sesion (respondientes, no filas)
+resultado_boot <- boot(
+  data = df_real,
+  statistic = wtp_boot,
+  R = 500,
+  strata = df_real$id_sesion
+)
+
+boot.ci(resultado_boot, type = "perc")
+\end{rcode}
+
+Cuidado: bootstrap por cluster es lo correcto (resamplear respondientes, no filas), sino subestimas la varianza.
+
+\subsection{B5. Reportar AMCE en vez de coeficientes}
+
+El AMCE es mas facil de comunicar a audiencias no tecnicas. Con MNL basico, la forma mas rapida es simular:
+
+\begin{rcode}
+# AMCE de pasar de S/ 500 a S/ 150 de prima (bajar 350 soles)
+# Simular con perfiles hipoteticos:
+
+n_sim <- 10000
+set.seed(2026)
+
+# Perfil promedio de la muestra
+perfil_prom <- c(
+  cobertura_num = 500,
+  copago_num    = 30,
+  red_ampliada  = 1,
+  red_total     = 0
+)
+
+utilidad_pnt <- function(prima) {
+  as.numeric(perfil_prom %*% b[c("cobertura_num","copago_num",
+                                   "red_ampliada","red_total")]) +
+    b["prima_num"] * prima
+}
+
+# Probabilidad de eleccion cuando compite con un competidor promedio
+V_alt <- utilidad_pnt(300)  # competidor con prima 300
+
+p_500 <- exp(utilidad_pnt(500)) / (exp(utilidad_pnt(500)) + exp(V_alt))
+p_150 <- exp(utilidad_pnt(150)) / (exp(utilidad_pnt(150)) + exp(V_alt))
+
+amce <- p_150 - p_500
+cat(sprintf("AMCE de bajar prima de 500 a 150 soles: %.1f pp\n",
+            amce * 100))
+\end{rcode}
+
+% =============================================================
+\clearpage
+\section*{Cierre}
+\addcontentsline{toc}{section}{Cierre}
+
+Este walkthrough cubre el ciclo completo del TG2. En resumen:
+
+\begin{itemize}
+  \item \textbf{Parte A}: pensar el diseno antes de tocar codigo (atributos, niveles, tamanio de muestra).
+  \item \textbf{Parte B}: montar el backend en Google (Sheet + Apps Script con schema flexible).
+  \item \textbf{Parte C}: adaptar \texttt{app.R} (solo la seccion Configuracion Editable).
+  \item \textbf{Parte D}: deploy a shinyapps.io.
+  \item \textbf{Parte E}: piloto interno riguroso.
+  \item \textbf{Parte F}: recoleccion con monitoreo diario.
+  \item \textbf{Parte G}: analisis en R con \texttt{clogit}, WTP con metodo delta, simulacion de escenarios.
+\end{itemize}
+
+Cuando algo no funcione, revisa primero el manual de errores comunes (\texttt{transversales/troubleshooting/manual-errores.pdf}). El 90\% de los problemas ya estan diagnosticados ahi. Si despues de intentar los pasos del manual sigue sin funcionar, escribe al docente con: (1) captura del error exacto, (2) resumen de lo que probaste, (3) URL del Sheet y del webhook.
+
+\vspace{1cm}
+\begin{center}
+\color{gris}\small Fin del walkthrough. Curso 1INT46, PUCP 2026-2.
+\end{center}
+
+\end{document}

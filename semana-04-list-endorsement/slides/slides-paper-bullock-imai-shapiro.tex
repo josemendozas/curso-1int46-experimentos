@@ -1,0 +1,288 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 3 - Slides del paper (semana 4)
+% Discusion de Bullock, Imai y Shapiro (2011)
+% "Statistical analysis of endorsement experiments"
+% Political Analysis 19(4), 363-384
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{array}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+\title{Statistical analysis of endorsement experiments}
+\subtitle{Bullock, Imai y Shapiro (2011) \, Discusi\'on de lectura}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Bloque III \, Facultad de Ciencias Sociales PUCP}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Sobre esta discusi\'on}
+  \begin{itemize}
+    \item Comentamos Bullock, W., Imai, K.\ y Shapiro, J.\ (2011). \emph{Statistical analysis of endorsement experiments}. \emph{Political Analysis}, 19(4), 363-384.
+    \item Es el paper que introduce el modelo estad\'istico moderno para \textbf{endorsement experiments}.
+    \item Aplicaci\'on emp\'irica: apoyo a grupos militantes en Pakist\'an (2007-2009).
+    \item Introduce el paquete de R \texttt{endorse} que estima el modelo de manera jerarquica.
+  \end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Contexto y motivaci\'on}
+% ============================================================
+
+\begin{frame}{El problema}
+  \textbf{Preguntar directamente} sobre apoyo a un actor sensible tiene tres problemas:
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{Deseabilidad social}: los respondientes ocultan el apoyo a actores estigmatizados.
+    \item \textbf{Riesgo personal}: en contextos autoritarios responder honestamente puede ser peligroso.
+    \item \textbf{Rechazo a la pregunta}: si el nombre es sensible, sube la tasa de no respuesta.
+  \end{itemize}
+  \vspace{0.6em}
+  El resultado: subestimaci\'on sistem\'atica del apoyo real a organizaciones militantes, partidos radicales, l\'ideres controvertidos.
+\end{frame}
+
+\begin{frame}{La idea del endorsement}
+  \begin{block}{Intuici\'on}
+    En lugar de preguntar ``\textit{apoyas a X}'', se pregunta el apoyo a una \textbf{pol\'itica p\'ublica}, aleatorizando si se menciona o no que X la respalda. La diferencia en el apoyo revela lo que los respondientes sienten por X, sin mencionar sentimientos hacia X.
+  \end{block}
+  \vspace{0.6em}
+  Ventajas clave:
+  \begin{itemize}
+    \item Nunca se pide una evaluaci\'on directa de X.
+    \item El respondiente reporta apoyo a la pol\'itica, tarea psicol\'ogicamente m\'as segura.
+    \item La comparaci\'on entre brazos identifica el efecto de asociar a X con la pol\'itica.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aplicaci\'on: organizaciones militantes en Pakist\'an}
+  Los autores midieron el apoyo latente a cuatro tipos de organizaciones militantes descritas en categor\'ias generales (separatistas, sectarias, insurgentes af-pak, redes transnacionales) sin nombrarlas individualmente en el instrumento.
+  \vspace{0.4em}
+
+  Cada respondiente evaluaba \textbf{cuatro pol\'iticas p\'ublicas} (educaci\'on universal, salud materna, censo comunal, control de polio). Aleatoriamente cada pol\'itica llevaba o no el endoso de una de las organizaciones categorizadas.
+  \vspace{0.4em}
+
+  El dise\~no permite estimar el efecto por categor\'ia sin exponer al respondiente a nombres espec\'ificos.
+\end{frame}
+
+
+% ============================================================
+\section{Dise\~no experimental}
+% ============================================================
+
+\begin{frame}{Dise\~no}
+  \begin{itemize}
+    \item Cada respondiente responde $J$ preguntas de apoyo a $J$ pol\'iticas.
+    \item Para cada pol\'itica $j$, con probabilidad $1/2$ se asigna a un brazo con endoso de un actor sensible; con probabilidad $1/2$ va al brazo control (sin endoso).
+    \item El respondiente reporta apoyo en escala Likert (por ejemplo 1 a 5, o 1 a 7).
+    \item La aleatorizaci\'on es \textbf{intra respondiente}: cada persona ve una mezcla de pol\'iticas con y sin endoso.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Ejemplo concreto de item}
+  \small
+  \begin{block}{Control}
+    Se est\'a discutiendo la propuesta de universalizar la educaci\'on primaria en las regiones del norte del pa\'is. \textbf{En una escala de 1 a 5, cu\'anto apoyas esta propuesta?}
+  \end{block}
+  \begin{block}{Tratamiento (con endoso)}
+    Se est\'a discutiendo la propuesta de universalizar la educaci\'on primaria en las regiones del norte del pa\'is. \emph{La organizaci\'on \'X\' ha manifestado su apoyo a esta propuesta.} \textbf{En una escala de 1 a 5, cu\'anto apoyas esta propuesta?}
+  \end{block}
+  \vspace{0.4em}
+  La \'unica diferencia entre brazos es la oraci\'on que atribuye el endoso; el nombre real del actor sensible reemplaza \'X\' en el instrumento.
+\end{frame}
+
+
+% ============================================================
+\section{Modelo estad\'istico}
+% ============================================================
+
+\begin{frame}{Formulaci\'on b\'asica}
+  Sea $Y_{ij}$ el apoyo del respondiente $i$ a la pol\'itica $j$. En el modelo b\'asico:
+  \vspace{0.4em}
+  \[
+    Y_{ij} = \mu_j + \tau_k \cdot T_{ij} + \varepsilon_{ij}
+  \]
+  \begin{itemize}
+    \item $\mu_j$: apoyo base a la pol\'itica $j$ (sin endoso).
+    \item $T_{ij}$: indicador de haber recibido el endoso del actor $k$.
+    \item $\tau_k$: \textbf{efecto del endoso} del actor $k$ (el objeto de inter\'es).
+    \item $\varepsilon_{ij}$: error idiosincr\'atico.
+  \end{itemize}
+  \vspace{0.4em}
+  Bullock, Imai y Shapiro extienden esto a un modelo IRT jer\'arquico con m\'ultiples actores y pol\'iticas.
+\end{frame}
+
+\begin{frame}{Extensi\'on jer\'arquica IRT}
+  El modelo IRT (item response theory) permite:
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Estimar el efecto $\tau_k$ de cada actor $k$ ajustando por dificultad y discriminaci\'on de cada pol\'itica $j$.
+    \item Modelar heterogeneidad: distintos respondientes pueden reaccionar distinto al mismo actor.
+    \item Introducir covariables (educaci\'on, regi\'on, ideolog\'ia) para explicar la variaci\'on en la respuesta al endoso.
+    \item Estimaci\'on por MCMC (paquete R \texttt{endorse}).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Supuestos clave}
+  \begin{itemize}
+    \item \textbf{Aleatorizaci\'on correcta}: el brazo de cada item se sortea genuinamente al azar.
+    \item \textbf{No interferencia entre items}: ver un endoso en un item no altera la respuesta al siguiente. En la pr\'actica se controla rotando el orden.
+    \item \textbf{Estabilidad del endoso}: el efecto de mencionar al actor $k$ no depende de la pol\'itica $j$ en la que aparece (asunci\'on relajable en modelos jerarquicos).
+    \item \textbf{Efecto lineal en Likert}: el modelo b\'asico trata la escala 1-5 como continua. Extensiones ordinales relajan esto.
+  \end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Resultados en Pakist\'an}
+% ============================================================
+
+\begin{frame}{Hallazgos principales}
+  \begin{itemize}
+    \item Efectos negativos peque\~nos pero significativos: mencionar a cualquiera de los cuatro grupos militantes \textbf{reduce} el apoyo promedio a la pol\'itica.
+    \item Sin embargo, aparece \textbf{heterogeneidad regional} y \textbf{socioecon\'omica}: en algunas provincias fronterizas el endoso es neutro o incluso positivo.
+    \item El apoyo latente estimado es mayor que el que se hubiera medido con preguntas directas (que eran cercanas a cero en encuestas convencionales).
+    \item El paquete \texttt{endorse} devuelve estos efectos con IC creibles bayesianos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Comparaci\'on con m\'etodos directos}
+  \begin{itemize}
+    \item Preguntar directamente ``\textit{apoyas al Lashkar-e-Taiba?}'' produc\'ia respuestas casi todas negativas o rechazadas.
+    \item El endorsement recuper\'o distribuciones de apoyo mucho m\'as ricas, revelando heterogeneidad geogr\'afica y clase social.
+    \item Los autores argumentan que el endorsement es una herramienta indispensable cuando el tema es peligroso o extremadamente estigmatizado.
+  \end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Cr\'iticas y extensiones}
+% ============================================================
+
+\begin{frame}{Limitaciones}
+  \begin{itemize}
+    \item El endoso identifica la \textbf{diferencia} en apoyo, no el apoyo absoluto al actor.
+    \item Necesita muchas observaciones para poder detectar efectos peque\~nos, sobre todo cuando la escala Likert tiene alta varianza.
+    \item Los efectos pueden depender de las pol\'iticas elegidas: pol\'iticas muy populares o muy impopulares dan poca variaci\'on.
+    \item Menor sensibilidad a heterogeneidad extrema que un list experiment bien dise\~nado.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Extensiones posteriores}
+  \begin{itemize}
+    \item Blair, Fair, Malhotra y Shapiro (2013) aplican el modelo IRT jer\'arquico a apoyo a militantes en Pakist\'an con muestras mucho mayores.
+    \item Blair, Imai y Lyall (2014) comparan endorsement con list experiments y ``endorsement adaptativo''.
+    \item Chou, Imai y Rosenfeld (2019) extienden el modelo a items con respuesta binaria y a experimentos multi-actor.
+    \item Nicholson (2011) mide el efecto de endorsements partidarios en EE.UU.\ con dise\~no similar.
+  \end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{List vs. endorsement}
+% ============================================================
+
+\begin{frame}{Cu\'ando usar cada uno}
+  \small
+  \begin{tabular}{p{4.5cm}p{4.5cm}p{4.5cm}}
+    \toprule
+    & \textbf{List experiment} & \textbf{Endorsement} \\
+    \midrule
+    Objeto de medici\'on & Prevalencia de un comportamiento o creencia sensible & Apoyo latente a un actor sensible \\
+    Unidad del outcome & Conteo (0 a $J$ items) & Escala Likert (por ejemplo 1-5 o 1-7) \\
+    Requiere lista de items & S\'i (5 a 8 no sensibles + 1 sensible) & No, pero requiere varias pol\'iticas y varios actores \\
+    Estimador principal & $\hat\pi = \bar Y_1 - \bar Y_0$ o \texttt{ictreg} & Diferencia de medias por brazo, o \texttt{endorse} IRT \\
+    Sensibilidad al dise\~no & Alta (ceiling / floor) & Media (elecci\'on de pol\'iticas) \\
+    Bibliograf\'ia base & Blair-Imai (2012) & Bullock-Imai-Shapiro (2011) \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+
+% ============================================================
+\section{Aplicaci\'on al Per\'u}
+% ============================================================
+
+\begin{frame}{Casos donde encajar\'ia un endorsement en el Per\'u}
+  \begin{itemize}
+    \item Apoyo latente a partidos o l\'ideres pol\'iticos controvertidos frente a los mismos programas sin atribuci\'on partidaria.
+    \item Apoyo a medidas fiscales asociadas al MEF frente a las mismas medidas sin atribuci\'on.
+    \item Apoyo a reformas educativas asociadas al SUTEP frente a las mismas reformas sin endoso.
+    \item Apoyo a propuestas ambientales asociadas a comunidades ind\'igenas frente a las mismas propuestas sin atribuci\'on.
+    \item Apoyo a reformas laborales asociadas a la CGTP o a la Confiep frente a las mismas reformas sin atribuci\'on gremial.
+  \end{itemize}
+  \vspace{0.4em}
+  Ninguno de estos ha sido medido sistem\'aticamente con endorsement en el Per\'u. Es un espacio abierto para tesis.
+\end{frame}
+
+
+% ============================================================
+\section{Puentes con la clase de hoy}
+% ============================================================
+
+\begin{frame}{Qu\'e llevarse a la clase}
+  \begin{itemize}
+    \item El endorsement es el complemento natural al list experiment cuando lo que interesa es el apoyo a un actor, no la prevalencia de un comportamiento.
+    \item El estimador b\'asico es una diferencia de medias entre brazos; se extiende con regresi\'on por covariables y con IRT jer\'arquico para muchos actores y pol\'iticas.
+    \item Hoy en la sesi\'on pr\'actica vamos a simular un endorsement sencillo sobre reducci\'on del subsidio al gas en el Per\'u, con y sin endoso del MEF.
+    \item Y desplegamos una encuesta real en Shiny para vivir el dise\~no.
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Preguntas.
+  \vfill
+  \small \color{muted} Bullock, Imai y Shapiro (2011). \emph{Political Analysis}, 19(4), 363-384.
+  \vfill
+\end{frame}
+
+\end{document}

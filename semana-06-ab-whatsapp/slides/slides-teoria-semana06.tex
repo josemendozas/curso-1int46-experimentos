@@ -1,0 +1,418 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 4 - Slides de teoria - Semana 6
+% Experimentos de campo digitales: A/B testing con mensajeria
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{array}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+% ============================================================
+\title{Experimentos de campo digitales}
+\subtitle{Bloque IV \, Semana 6 \, A/B testing con mensajer\'ia}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Facultad de Ciencias Sociales PUCP}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+% ============================================================
+\section{Recap y motivaci\'on}
+% ============================================================
+
+\begin{frame}{Recap del Bloque III}
+  La semana pasada vimos:
+  \begin{itemize}
+    \item Audit y correspondence studies: se aleatoriza un est\'imulo enviado (CV, consulta) a un tercero (empresa, arrendador) y se mide su respuesta.
+    \item El respondiente ya no est\'a en una encuesta; es el receptor del est\'imulo el que se estudia.
+    \item Ejemplo canonico: Bertrand-Mullainathan 2004 sobre discriminaci\'on laboral.
+  \end{itemize}
+  \vspace{0.4em}
+  Hoy damos otro paso: en vez de estudiar la reacci\'on de una empresa a un CV, estudiamos la reacci\'on de miles de personas a un mensaje que les enviamos por WhatsApp, SMS o email.
+\end{frame}
+
+\begin{frame}{Del laboratorio al campo digital}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{Experimentos de encuesta}
+    \begin{itemize}
+      \item Sujeto en un entorno artificial.
+      \item Outcome: respuesta autoreportada.
+      \item Muestra: cientos a miles.
+    \end{itemize}
+    \column{0.48\linewidth}
+    \textbf{Campo digital}
+    \begin{itemize}
+      \item Sujeto en su vida diaria.
+      \item Outcome: conducta observada.
+      \item Muestra: miles a millones.
+    \end{itemize}
+  \end{columns}
+  \vspace{0.6em}
+  El campo digital da lo mejor de dos mundos: identificaci\'on causal por aleatorizaci\'on m\'as validez ecol\'ogica alta porque el sujeto est\'a en su contexto real.
+\end{frame}
+
+\begin{frame}{Qu\'e es un experimento de campo digital}
+  \begin{block}{}
+    Un experimento en el que se aleatoriza un est\'imulo digital (mensaje, contenido, diseño de app, precio, nudge) que llega al sujeto en su rutina normal, y se mide una conducta real observable en el sistema.
+  \end{block}
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Est\'imulo: se entrega por WhatsApp, SMS, email, notificaci\'on push, banner en app.
+    \item Aleatorizaci\'on: entre versiones del mensaje o entre recibir/no recibir.
+    \item Outcome: se mide en el mismo sistema (click, apertura, compra, ahorro, respuesta).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Por qu\'e se hicieron dominantes}
+  \begin{itemize}
+    \item Costo marginal muy bajo por respondiente (env\'ios en masa por API).
+    \item Muestras enormes: se puede alcanzar poder estad\'istico para detectar efectos pequeños.
+    \item Aleatorizaci\'on trivial: el sistema asigna la versi\'on en el momento del env\'io.
+    \item Outcome ya digitalizado: no hay error de medida por autoreporte.
+    \item Escala global: el mismo diseño se ejecuta en muchos pa\'ises a la vez.
+    \item Bajo el paraguas del \emph{nudge}: sector p\'ublico y privado incorporaron el m\'etodo desde 2010 en adelante.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Nudge units: la infraestructura institucional}
+  Unidades que institucionalizaron el m\'etodo:
+  \begin{itemize}
+    \item \textbf{Behavioural Insights Team} (BIT, Reino Unido, 2010): pionero, hoy consultora global.
+    \item \textbf{Office of Evaluation Sciences} (OES, EE.UU.): dentro de la administraci\'on federal.
+    \item \textbf{ideas42}: sin fines de lucro; fundada por Sendhil Mullainathan y Eldar Shafir.
+    \item \textbf{BIT Latin America}, \textbf{Cambridge Nudge Innovation}: replican el modelo en distintos contextos.
+    \item En el Per\'u: MINEDU y MIDIS han corrido pilotos de nudges.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Tipos de intervenci\'on digital}
+% ============================================================
+
+\begin{frame}{Canales m\'as usados}
+  \begin{itemize}
+    \item \textbf{SMS}: baja fricci\'on, alta penetraci\'on incluso sin smartphone. Costo por env\'io moderado.
+    \item \textbf{WhatsApp Business API}: dominante en Am\'erica Latina, incluye texto, imagen, video, botones interactivos. Requiere plantillas aprobadas por Meta.
+    \item \textbf{Email}: costo casi cero, pero baja apertura ($\sim 20\%$ promedio). Ideal para segmentos con alto uso de email.
+    \item \textbf{Notificaciones push}: dentro de apps propias; requiere que el usuario tenga la app instalada.
+    \item \textbf{Chatbot}: interactivo, permite recolectar respuestas estructuradas.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Tipos de manipulaci\'on experimental}
+  Qu\'e se puede aleatorizar en un experimento de mensajer\'ia:
+  \begin{itemize}
+    \item \textbf{Contenido del mensaje}: framing, tono, longitud, informaci\'on incluida.
+    \item \textbf{Fuente}: qui\'en aparece como remitente (institucional, personal, autoridad).
+    \item \textbf{Timing}: hora del d\'ia, d\'ia de la semana, distancia al deadline.
+    \item \textbf{Frecuencia}: uno, tres, siete mensajes por semana.
+    \item \textbf{Recibir o no recibir}: brazo control puro sin mensaje.
+    \item \textbf{Ancla del mensaje}: agradecimiento, castigo social, comparaci\'on con vecinos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Categor\'ias de aplicaciones}
+  \small
+  \begin{tabular}{@{}p{0.28\linewidth} p{0.68\linewidth}@{}}
+    \toprule
+    \textbf{\'Area} & \textbf{Aplicaciones t\'ipicas} \\
+    \midrule
+    Salud p\'ublica       & Recordatorios de vacunaci\'on, adherencia a medicaci\'on, controles \\
+    Educaci\'on           & Recordatorios de matr\'icula, apoyo a padres, retenci\'on en cursos \\
+    Finanzas personales   & Recordatorios de ahorro, pago de deudas, planificaci\'on \\
+    Tributaci\'on         & Cumplimiento tributario con norma social \\
+    Participaci\'on c\'ivica & Registro para votar, participaci\'on electoral \\
+    Salud reproductiva    & Prevenci\'on, planificaci\'on familiar \\
+    Marketing             & A/B testing de conversi\'on, precios, diseño \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Ejemplos motivadores: tres papers}
+  \begin{itemize}
+    \item \textbf{Karlan, McConnell, Mullainathan y Zinman} (2016), \emph{Management Science} 62(12): mensajes SMS a ahorristas en Per\'u, Bolivia, Filipinas. Efectos sobre ahorro y adherencia.
+    \item \textbf{DellaVigna y Linos} (2022), \emph{Econometrica} 90(1): meta-an\'alisis de $\sim 126$ ensayos corridos por dos nudge units (BIT UK y OES US). Los efectos son m\'as chicos en la pr\'actica que en la literatura publicada.
+    \item \textbf{Del Carpio y Guadalupe} (2022), \emph{Management Science} 68(5): experimento con Booking sobre atracci\'on de mujeres a puestos de tecnolog\'ia con mensajes de identidad social.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Diseño b\'asico de un A/B test}
+% ============================================================
+
+\begin{frame}{Los seis pasos de un A/B test}
+  \begin{enumerate}
+    \item Definir la pregunta causal y la m\'etrica principal (outcome).
+    \item Elegir la poblaci\'on y el marco muestral.
+    \item Diseñar las variantes del est\'imulo (control y tratamiento).
+    \item Programar la aleatorizaci\'on en el sistema de env\'io.
+    \item Enviar los mensajes y registrar entrega.
+    \item Medir el outcome y analizar el efecto causal.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Aleatorizaci\'on en el sistema}
+  \begin{itemize}
+    \item En sistemas de mensajer\'ia masiva, la aleatorizaci\'on se implementa como un hash sobre el ID del usuario.
+    \item Ejemplo: si $\mathrm{hash}(\text{user\_id})$ mod $2 = 0$, brazo A; si es 1, brazo B.
+    \item Ventaja: reproducible; el mismo usuario siempre cae en el mismo brazo.
+    \item Alternativa: sampling estratificado por edad, g\'enero, regi\'on antes de aleatorizar.
+    \item Ratio t\'ipico: 50/50 en A/B; 33/33/33 en A/B/C.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Aleatorizaci\'on: nivel individual vs cluster}
+  \begin{itemize}
+    \item \textbf{Individual}: cada persona recibe su propio brazo. Sirve cuando no hay spillover.
+    \item \textbf{Cluster}: escuela, barrio, comunidad recibe un brazo com\'un. Sirve cuando la exposici\'on puede propagarse (recibir el mensaje puede contarle a amigos).
+    \item Cluster reduce el poder efectivo: la varianza se acumula al nivel del cluster, no del individuo.
+    \item Requiere ajuste de SE clusterizados en el an\'alisis.
+    \item Bajo cluster, el $n$ efectivo es aproximadamente el n\'umero de clusters, no de individuos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Tamaño de muestra}
+  Para detectar una brecha absoluta $\Delta = p_1 - p_0$ en outcomes binarios:
+  \[
+    n_{\text{por brazo}} \approx \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \bigl(p_1(1-p_1) + p_0(1-p_0)\bigr)}{\Delta^2}
+  \]
+  \vspace{0.2em}
+  Para outcomes continuos con desviaci\'on est\'andar $\sigma$:
+  \[
+    n_{\text{por brazo}} \approx \frac{2 \sigma^2 (z_{1-\alpha/2} + z_{1-\beta})^2}{\delta^2}
+  \]
+  \vspace{0.2em}
+  \begin{itemize}
+    \item Para $\Delta = 2$ pp desde una tasa base de 10\%: $n \approx 3{,}600$ por brazo.
+    \item Para $\Delta = 0{,}5$ pp: $n \approx 60{,}000$ por brazo.
+    \item Los efectos pequeños requieren muestras enormes; el campo digital lo permite.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Balance y aleatorizaci\'on verificable}
+  \begin{itemize}
+    \item Comparar covariables observables entre brazos: edad, g\'enero, tenure, tamaño de saldo.
+    \item Bajo aleatorizaci\'on correcta, las medias por brazo deben ser estad\'isticamente equivalentes.
+    \item Un test de balance falla el 5\% del tiempo por azar: reportar el patr\'on global, no atajar por una diferencia aislada.
+    \item En sistemas grandes, monitorear el balance en tiempo real durante el env\'io es una buena pr\'actica.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Delivery: recibir el mensaje}
+  El experimento se ejecuta bajo condiciones reales:
+  \begin{itemize}
+    \item No todos los usuarios reciben el mensaje: algunos tienen n\'umero incorrecto, algunos bloquean al remitente.
+    \item Tasa de entrega t\'ipica en WhatsApp: 90-95\%. En SMS: 80-90\%. En email: 95-99\%.
+    \item Tasa de apertura: WhatsApp $\sim 90\%$, SMS $\sim 80\%$, email $\sim 20\%$.
+    \item Distinci\'on cr\'itica: \textbf{env\'io} vs \textbf{recepci\'on} vs \textbf{apertura} vs \textbf{acci\'on}.
+    \item Este embudo motiva el an\'alisis ITT vs TOT que veremos la semana pr\'oxima.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Consideraciones \'eticas y regulatorias}
+  \begin{itemize}
+    \item \textbf{Consentimiento}: en pilotos institucionales, el usuario suele haber consentido al recibir comunicaciones del proveedor.
+    \item \textbf{Opt-out}: cada mensaje debe permitir salir del programa.
+    \item \textbf{Datos personales}: en Am\'erica Latina, la Ley de Protecci\'on de Datos aplica; los datos deben estar anonimizados al analizar.
+    \item \textbf{No engaño}: los mensajes deben ser veraces incluso cuando el contenido cambia entre brazos.
+    \item \textbf{Aprobaci\'on \'etica}: comit\'e IRB formal si es investigaci\'on acad\'emica; buenas pr\'acticas incluso si es operativo.
+    \item \textbf{Uso de IA}: si el mensaje viene de un chatbot, declarar claramente que es autom\'atico.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Framework Karlan et al.\ (2016)}
+% ============================================================
+
+\begin{frame}{El paper de la semana}
+  Karlan, D., McConnell, M., Mullainathan, S.\ y Zinman, J.\ (2016). \emph{Getting to the top of mind: How reminders increase saving}. \emph{Management Science}, 62(12), 3393-3411.
+  \begin{itemize}
+    \item Publicado despu\'es de una d\'ecada de trabajo experimental en pa\'ises en desarrollo.
+    \item Es la referencia est\'andar sobre el efecto causal de recordatorios en ahorro.
+    \item Combina tres experimentos en Per\'u, Bolivia y Filipinas.
+    \item Discutimos este paper en detalle en la sesi\'on de discusi\'on de la semana pr\'oxima.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Diseño del experimento peruano en Karlan et al.}
+  El brazo peruano trabaj\'o con \textbf{Caja de Ica}, un banco estatal regional de la regi\'on de Ica. Producto: Plan Ahorro con commitment (dep\'osito mensual y fecha objetivo).
+  \begin{itemize}
+    \item Aleatorizaci\'on: individual entre recibir recordatorio y no recibirlo.
+    \item Canal: \textbf{carta} (a diferencia de los otros sitios que usaron SMS).
+    \item Contenido variado por diseño factorial: timing (regular vs. tard\'io), menci\'on de meta, menci\'on de incentivo financiero, frame gain/loss.
+    \item Outcome: cumplir con la meta de ahorro dentro del \emph{commitment period}.
+    \item Marketing del producto: TV y radio en la regi\'on de Ica.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contenido de los mensajes aleatorizados}
+  Karlan et al.\ tambi\'en variaron el \emph{contenido} del recordatorio:
+  \begin{itemize}
+    \item \textbf{Recordatorio simple}: "Recuerde depositar en su cuenta este mes."
+    \item \textbf{Con meta}: menciona la meta de ahorro que el usuario declar\'o al abrir la cuenta.
+    \item \textbf{Con incentivo}: menciona la tasa de inter\'es o beneficios.
+    \item Encuentran: mencionar la meta declarada es lo m\'as efectivo. La consistencia con el compromiso personal es el mecanismo.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Por qu\'e este paper importa para el bloque}
+  \begin{itemize}
+    \item Es una de las primeras aplicaciones de A/B con SMS en pa\'ises en desarrollo.
+    \item Prueba que efectos pequeños ($\sim 6\%$ sobre la tasa base) son detectables con muestra moderada.
+    \item Muestra el valor de aleatorizar el \emph{contenido} y no solo la exposici\'on: entender mecanismos requiere variar la señal.
+    \item Base metodol\'ogica para proyectos aplicados en Per\'u en la \'ultima d\'ecada.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Infraestructura t\'ecnica}
+% ============================================================
+
+\begin{frame}{Herramientas para envi\'ar mensajes en masa}
+  \begin{itemize}
+    \item \textbf{Twilio}: API global, soporta SMS, WhatsApp, voz. Costo por mensaje. Ampliamente usada.
+    \item \textbf{WhatsApp Business API}: directo con Meta, requiere aprobaci\'on de plantillas.
+    \item \textbf{SendGrid, Mailchimp}: email marketing con soporte para segmentaci\'on y aleatorizaci\'on.
+    \item \textbf{Airtable + Make (Integromat)}: plataformas no-code para pilotos pequeños.
+    \item \textbf{n8n}: alternativa open source auto-hospedada.
+    \item Para plataformas propias (banco, app): API interna del proveedor.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Arquitectura t\'ipica de un A/B test con mensajer\'ia}
+  \small
+  \begin{center}
+    \begin{tabular}{c c c c c}
+      \textbf{Base de usuarios} & $\rightarrow$ & \textbf{Aleatorizaci\'on} & $\rightarrow$ & \textbf{Env\'io} \\
+      (CRM del proveedor) & & (script Python o SQL) & & (Twilio API) \\
+      \multicolumn{5}{c}{} \\
+      & & $\downarrow$ & & \\
+      & & \textbf{Registro de entrega} & & \\
+      & & (webhook a base de datos) & & \\
+      \multicolumn{5}{c}{} \\
+      & & $\downarrow$ & & \\
+      & & \textbf{Medici\'on de outcome} & & \\
+      & & (query al CRM tras N d\'ias) & & \\
+    \end{tabular}
+  \end{center}
+  \vspace{0.4em}
+  Cada capa se puede armar con software gratis o barato; los proyectos grupales van a operar en esta escala.
+\end{frame}
+
+\begin{frame}{Manejo de datos durante el experimento}
+  \begin{itemize}
+    \item \textbf{Antes del env\'io}: exportar la lista de usuarios elegibles, incluir metadata (\'ultima actividad, saldo, historial).
+    \item \textbf{Aleatorizar y guardar la asignaci\'on}: registrar qui\'en fue asignado a qu\'e brazo, con timestamp.
+    \item \textbf{Durante el env\'io}: registrar entrega, apertura, click con webhooks.
+    \item \textbf{Despu\'es}: extraer el outcome medido al horizonte relevante (7 d\'ias, 30 d\'ias).
+    \item \textbf{An\'alisis}: unir asignaci\'on, entrega, apertura y outcome en un \emph{dataset final} para la regresi\'on.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Buenas pr\'acticas de infraestructura}
+  \begin{itemize}
+    \item \textbf{Registrar todo}: cada mensaje enviado, cada webhook recibido. Los errores de env\'io son fuente frecuente de sesgo.
+    \item \textbf{Idempotencia}: si un mensaje falla y se reintenta, verificar que no se env\'ie dos veces a un mismo usuario.
+    \item \textbf{Ventana temporal fija}: definir de antemano por cu\'anto tiempo se mide el outcome. Ampliar despu\'es de ver los datos es equivalente a hacer p-hacking.
+    \item \textbf{Backup del asignamiento}: guardar la lista de aleatorizaci\'on en un lugar imutable (versionado con git, timestamp fijo).
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Cierre}
+% ============================================================
+
+\begin{frame}{Recap de la sesi\'on}
+  \begin{enumerate}
+    \item Los experimentos de campo digital combinan identificaci\'on causal con validez ecol\'ogica alta.
+    \item Se aleatoriza un est\'imulo digital (mensaje, contenido, timing) y se mide conducta real.
+    \item Los canales dominantes en Am\'erica Latina son WhatsApp y SMS.
+    \item El diseño requiere infraestructura: aleatorizaci\'on con hash, env\'io v\'ia API, registro de entrega, medici\'on de outcome.
+    \item La semana pr\'oxima veremos el an\'alisis en detalle: ITT, TOT, cluster, meta-an\'alisis.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Lecturas de esta semana}
+  \small
+  Obligatoria:
+  \begin{enumerate}
+    \item Karlan, D., McConnell, M., Mullainathan, S.\ y Zinman, J.\ (2016). Getting to the top of mind: How reminders increase saving. \emph{Management Science}, 62(12), 3393-3411.
+  \end{enumerate}
+  \vspace{0.4em}
+  Complementarias:
+  \begin{itemize}
+    \item DellaVigna, S.\ y Linos, E.\ (2022). RCTs to scale. \emph{Econometrica} 90(1), 81-116. (Se leer\'a la pr\'oxima semana.)
+    \item Athey, S.\ y Imbens, G.\ (2017). The econometrics of randomized experiments. En \emph{Handbook of Field Experiments}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Para la sesi\'on pr\'actica de hoy}
+  \textbf{Pr\'actica Dirigida 3}: diseño de un A/B test.
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Vamos a simular un A/B test de recordatorios SMS sobre ahorro (adaptando Karlan et al.\ 2016).
+    \item Aleatorizamos la exposici\'on al mensaje.
+    \item Estimamos el efecto ITT con OLS.
+    \item Calculamos tamaño de muestra necesario para detectar efectos pequeños.
+    \item Discutimos c\'omo escalar a un piloto real para el proyecto grupal.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Preguntas.
+  \vfill
+  \small \color{muted} Sesi\'on pr\'actica: PD3, diseño de un A/B test.
+  \vfill
+\end{frame}
+
+\end{document}

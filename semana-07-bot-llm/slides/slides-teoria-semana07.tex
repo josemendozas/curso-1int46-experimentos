@@ -1,0 +1,487 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 4 - Slides de teoria - Semana 7
+% Del A/B simple al experimento con outcome textual + GenAI
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{array}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+% ============================================================
+\title{Experimentos con outcome textual}
+\subtitle{Bloque IV \, Semana 7 \, GenAI como instrumento de medici\'on}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Facultad de Ciencias Sociales PUCP}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+% ============================================================
+\section{Recap y encuadre}
+% ============================================================
+
+\begin{frame}{Recap de la semana pasada}
+  La semana 6 vimos:
+  \begin{itemize}
+    \item A/B testing digital con mensajer\'ia (SMS, WhatsApp, email, push).
+    \item Replicaci\'on en vivo del dise\~no de \textbf{Karlan et al.\ (2016)}: alumnos declaran meta de ahorro, se aleatoriza recordatorio, se mide logro al final del mes.
+    \item \textbf{Outcome num\'erico} (``alcanz\'o meta'' s\'i/no), medido con auto-reporte v\'ia bot.
+  \end{itemize}
+  \vspace{0.5em}
+  Hoy damos un paso que cambia el juego: el \textbf{outcome deja de ser un n\'umero y pasa a ser texto libre}.
+\end{frame}
+
+\begin{frame}{Del cross-section num\'erico al outcome textual}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{Semana 6 (Karlan)}
+    \begin{itemize}
+      \item Outcome: $Y_i \in \{0, 1\}$ (alcanz\'o meta).
+      \item Pregunta: ¿el nudge aument\'o la tasa de logro?
+      \item Estimador: ITT.
+      \item Dato denso, informaci\'on angosta.
+    \end{itemize}
+    \column{0.48\linewidth}
+    \textbf{Semana 7 (hoy)}
+    \begin{itemize}
+      \item Outcome: $W_i$ es un texto libre.
+      \item Pregunta: ¿el framing cambi\'o c\'omo la gente razona?
+      \item Estimador: ITT sobre dimensiones extra\'idas del texto.
+      \item Dato ``bruto'' rico, requiere transformaci\'on.
+    \end{itemize}
+  \end{columns}
+  \vspace{0.6em}
+  La riqueza del outcome textual tiene un costo: hay que decidir qu\'e dimensiones del texto importan.
+\end{frame}
+
+\begin{frame}{La idea central}
+  \begin{block}{}
+    Si manipulamos $Z_i \in \{0, 1\}$ y observamos un \textbf{texto libre} $W_i$ como respuesta, podemos estimar efectos causales sobre \emph{propiedades sem\'anticas} del texto siempre que podamos proyectarlo a dimensiones de inter\'es.
+  \end{block}
+  \vspace{0.5em}
+  Formalmente:
+  \[
+    Z_i \to W_i \to Y_i = g(W_i) \in \mathbb{R}^K
+  \]
+  \begin{itemize}
+    \item $Z_i$: brazo aleatorizado (la manipulaci\'on).
+    \item $W_i$: texto crudo (alta dimensi\'on, no estructurado).
+    \item $g(\cdot)$: funci\'on de transformaci\'on del texto a $K$ dimensiones.
+    \item $Y_i$: outcome procesable.
+  \end{itemize}
+  La \emph{novedad} de los \'ultimos a\~nos: $g$ puede ser un \textbf{LLM}.
+\end{frame}
+
+
+% ============================================================
+\section{Framework te\'orico}
+% ============================================================
+
+\begin{frame}{Dos usos del LLM: no confundir}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{LLM como brazo (NO lo haremos hoy)}
+    \begin{itemize}
+      \item El LLM genera el est\'imulo que recibe el sujeto.
+      \item Ejemplo: GPT escribe mensajes personalizados.
+      \item El tratamiento es end\'ogeno al modelo.
+    \end{itemize}
+    \column{0.48\linewidth}
+    \textbf{LLM como instrumento de medici\'on (hoy)}
+    \begin{itemize}
+      \item El LLM transforma el texto del sujeto en variables cuantitativas.
+      \item Ejemplo: Claude clasifica si la respuesta ``menciona poder de compra''.
+      \item El tratamiento es un prime humano, el LLM mide el outcome.
+    \end{itemize}
+  \end{columns}
+  \vspace{0.5em}
+  La diferencia es cr\'itica para interpretar sesgos y para la validez externa.
+\end{frame}
+
+\begin{frame}{El paper que legitima usar LLM como codificador}
+  \textbf{Gilardi, Alizadeh y Kubli (2023)}. \emph{ChatGPT outperforms crowd workers for text-annotation tasks}. PNAS 120(30).
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Compararon ChatGPT contra trabajadores de Mechanical Turk y contra codificadores entrenados.
+    \item Tareas: clasificaci\'on de sentimiento, de t\'opicos, de posiciones pol\'iticas en tuits.
+    \item \textbf{Resultado:} ChatGPT super\'o a MTurk en accuracy, en Cohen's $\kappa$ y a una fracci\'on del costo.
+    \item Es el paper que las ciencias sociales citan como argumento para que un LLM remplace al equipo de codificadores entrenados en estudios con texto.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Codebook tradicional vs prompt al LLM}
+  \begin{block}{}
+    Un \textbf{codebook} de content analysis cl\'asico (Krippendorff, Holsti) no es una lista de palabras clave. Es un documento con \emph{definiciones conceptuales} + criterios de inclusi\'on/exclusi\'on + ejemplos + reglas para zonas grises.
+  \end{block}
+  \vspace{0.5em}
+  Un prompt a un LLM cumple \textbf{exactamente la misma funci\'on}:
+  \begin{itemize}
+    \item Las definiciones conceptuales se escriben en espa\~nol.
+    \item Los ejemplos van como \emph{few-shot examples} dentro del prompt.
+    \item Las reglas de borde se enuncian al final.
+    \item El output se fuerza a JSON con un schema expl\'icito.
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{El prompt es el codebook ejecutable.} La diferencia es que lo aplica un modelo, no un humano entrenado.
+\end{frame}
+
+\begin{frame}{Framework formal (Egami et al.\ 2022)}
+  \textbf{Egami, Fong, Grimmer, Roberts, Stewart (2022)}. \emph{How to Make Causal Inferences Using Texts}. Science Advances 8(42).
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Definen formalmente c\'omo estimar un ITT cuando el outcome vive en un espacio de texto. El estimador objetivo es:
+    \[
+      \tau_k = E[g_k(W_i(1))] - E[g_k(W_i(0))]
+    \]
+    para cada dimensi\'on $k$.
+    \item \textbf{Problema que identifican:} si la funci\'on $g$ se \emph{aprende} de los mismos datos del experimento, aparecen riesgos de identificaci\'on y overfitting.
+    \item \textbf{Soluci\'on que proponen \textemdash\ split-sample workflow:}
+    \begin{itemize}
+      \item \textbf{Training set}: usar para \emph{descubrir} la funci\'on $g$ (topic models, codebook, prompt).
+      \item \textbf{Test set} (separado): usar para \emph{estimar} el ITT condicional en $g$ ya fijada.
+    \end{itemize}
+    \item Nuestro caso simplificado: $g$ es un prompt \emph{preregistrado} humano, no aprendido de datos. Igual aplica la buena pr\'actica de congelar $g$ antes de analizar.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Error de medici\'on en el outcome, caso 1}
+  Sea $\hat{Y}_{ik} = Y_{ik} + U_{ik}$ con $U_{ik}$ el error del LLM.
+  \vspace{0.4em}
+  \begin{block}{Caso 1: ruido cl\'asico ($U_{ik} \perp Z_i$)}
+    El LLM se equivoca igual en los dos brazos. Entonces:
+    \[
+      \hat{\tau}_k = \tau_k + (\bar{U}_{k, Z=1} - \bar{U}_{k, Z=0}) \xrightarrow{p} \tau_k
+    \]
+  \end{block}
+  \vspace{0.5em}
+  \textbf{Contraintuitivo:} el ITT queda \emph{insesgado}. La attenuation bias cl\'asica \emph{no} aplica cuando el error est\'a en Y, no en X.
+  \begin{itemize}
+    \item El \'unico costo es \textbf{varianza inflada}: necesitas m\'as $n$ para el mismo poder.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Error de medici\'on en el outcome, caso 2}
+  \begin{block}{Caso 2: error diferencial ($U_{ik} \not\perp Z_i$)}
+    El LLM se equivoca \emph{m\'as} en un brazo que en otro. Entonces:
+    \[
+      \hat{\tau}_k = \tau_k + \underbrace{(E[U_{ik}|Z=1] - E[U_{ik}|Z=0])}_{\text{sesgo}}
+    \]
+  \end{block}
+  \vspace{0.4em}
+  \textbf{El ITT queda sesgado.} Este es el problema serio.
+  \begin{itemize}
+    \item Pasa cuando un brazo genera respuestas con jerga, iron\'ia, estructura inusual que el LLM procesa peor.
+    \item \alert{No} se puede ignorar: hay que detectarlo activamente.
+    \item El chequeo: \textbf{Cohen's $\kappa$ entre LLM y humano, calculado \emph{por brazo}}. Si $\kappa$ es muy distinto entre A y B, hay error diferencial.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Otras referencias \'utiles del campo}
+  \begin{itemize}
+    \item \textbf{Grimmer, Roberts, Stewart (2022)} libro \emph{Text as Data: A New Framework for Machine Learning and the Social Sciences} (Princeton). Caps 20-22 cubren experimentos con texto como outcome.
+    \item \textbf{Fong \& Grimmer (2016)} ICML \textemdash\ el precursor con topic models.
+    \item \textbf{Gilardi, Alizadeh y Kubli (2023)} PNAS \textemdash\ LLM como codificador supera a crowd workers.
+    \item \textbf{T\"ornberg (2024)} SSRN \textemdash\ protocolo pr\'actico para anotaci\'on con LLMs.
+    \item \textbf{Feder et al.\ (2022)} TACL \textemdash\ \emph{Causal Inference in NLP}: review formal del campo con checklist.
+  \end{itemize}
+  \vspace{0.4em}
+  Para TG2: cualquier dise\~no con outcome abierto puede usar este paradigma. Empiecen por el libro de Grimmer-Roberts-Stewart (2022) para el marco general.
+\end{frame}
+
+
+% ============================================================
+\section{Dise\~no del experimento de hoy}
+% ============================================================
+
+\begin{frame}{La pregunta de investigaci\'on}
+  \begin{block}{}
+    Si a dos personas les presentamos el \textbf{mismo trade-off} (inflaci\'on vs empleo) con un \textbf{encuadre distinto} del da\~no m\'as saliente, ¿c\'omo cambia la elecci\'on de pol\'itica monetaria y el vocabulario con el que la justifican?
+  \end{block}
+  \vspace{0.5em}
+  Es el patr\'on de \textbf{Haaland, Roth y Wohlfart (2023)} (Journal of Economic Literature) aplicado a un trade-off cl\'asico de macroeconom\'ia (Phillips curve) con outcome \emph{textual} en vez de Likert.
+  \vspace{0.4em}
+  \begin{itemize}
+    \item El marco de fondo lo pusieron \textbf{Shiller (1997)} y \textbf{Stantcheva (2024, QJE)}: la gente razona la inflaci\'on en t\'erminos morales y distributivos, no macroecon\'omicos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Los dos primes (manipulaci\'on)}
+  Cada alumno recibe \textbf{solo uno} de los dos encuadres, al azar.
+  \vspace{0.4em}
+  \begin{block}{Brazo A \textemdash\ el da\~no es la inflaci\'on}
+    ``La inflaci\'on destruye el poder de compra de las familias y erosiona los ahorros. Un sol de hace cinco a\~nos vale significativamente menos hoy.''
+  \end{block}
+  \begin{block}{Brazo B \textemdash\ el da\~no es el desempleo}
+    ``El desempleo priva a las familias de ingresos estables y dignidad. Un trabajador peruano sin empleo pierde no solo su sueldo sino parte de su proyecto de vida.''
+  \end{block}
+  Despu\'es del prime, \textbf{ambos brazos ven lo mismo}: los dos candidatos y la pregunta.
+\end{frame}
+
+\begin{frame}{Los dos candidatos (elecci\'on)}
+  \begin{itemize}
+    \item \textbf{Candidato A}: ``Mi prioridad es mantener la inflaci\'on baja, incluso si eso cuesta algo de empleo.''
+    \item \textbf{Candidato B}: ``Mi prioridad es generar empleo, incluso si eso significa un poco m\'as de inflaci\'on.''
+  \end{itemize}
+  \vspace{0.5em}
+  \textbf{Pregunta final:} ¿a cu\'al apoyar\'ias y por qu\'e? Respuesta en 4-6 oraciones.
+  \vspace{0.5em}
+  \begin{itemize}
+    \item El outcome es ese texto libre.
+    \item Claude lo clasifica en 7 dimensiones + 1 texto de razonamiento.
+    \item Despu\'es el bot pregunta edad y g\'enero (variables de control).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Codebook v1 \textemdash\ dimensiones (1/2)}
+  \textbf{D1. Elecci\'on} (categ\'orica):
+  \begin{itemize}
+    \item \texttt{A} / \texttt{B} / \texttt{ninguno} / \texttt{ambos\_critica}.
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{D2. Marco argumentativo} (multi-label booleano):
+  \begin{itemize}
+    \item \texttt{marco\_macro\_tecnico}: menciona BCR, pol\'itica monetaria, metas de inflaci\'on, Phillips, oferta monetaria.
+    \item \texttt{marco\_social\_moral}: familias, pobreza, dignidad, derechos, grupos vulnerables.
+    \item \texttt{marco\_historico\_cultural}: hiperinflaci\'on 80s, Fujimori, memoria generacional.
+    \item \texttt{marco\_pragmatico\_coyuntura}: lo urgente, lo cotidiano, ``ahora''.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Codebook v1 \textemdash\ dimensiones (2/2)}
+  \textbf{D3. Reconoce el trade-off} (booleano):
+  \begin{itemize}
+    \item \texttt{true} si la respuesta reconoce expl\'icitamente el costo de la elecci\'on (``prefiero m\'as desempleo \emph{si eso significa} precios estables'').
+  \end{itemize}
+  \vspace{0.5em}
+  \textbf{D4. Manipulation checks} (dos booleanos independientes):
+  \begin{itemize}
+    \item \texttt{menciona\_poder\_compra}: poder adquisitivo, ahorros, erosi\'on del dinero, costo de vida.
+    \item \texttt{menciona\_dignidad\_empleo}: dignidad del trabajo, proyecto de vida, ingreso estable, familia sin sustento.
+  \end{itemize}
+  \vspace{0.4em}
+  Los D4 son el \emph{chequeo} de si el prime se internaliz\'o. Si estuviste en Brazo A, esperamos m\'as poder\_compra; si en B, m\'as dignidad\_empleo.
+\end{frame}
+
+\begin{frame}[fragile]{Prompt v1 \textemdash\ codebook ejecutable (1/3)}
+  \scriptsize
+  \begin{verbatim}
+Eres un codificador de respuestas abiertas a un experimento
+de opinión sobre política monetaria en el Perú.
+
+CONTEXTO:
+Al participante se le presentó uno de dos primes (PRIME A: inflación-daño /
+PRIME B: desempleo-daño), luego los dos candidatos (A prioriza inflación baja /
+B prioriza empleo), y la pregunta "¿a cuál apoyarías y por qué?".
+
+D1. ELECCIÓN (categórica, un valor):
+  - "A": apoya al Candidato A
+  - "B": apoya al Candidato B
+  - "ninguno": no se decanta
+  - "ambos_critica": critica a ambos
+
+D2. MARCO ARGUMENTATIVO (multi-label booleano):
+  - marco_macro_tecnico: BCR, política monetaria, tasas, metas de inflación.
+  - marco_social_moral: familias, pobreza, dignidad, grupos vulnerables.
+  - marco_historico_cultural: hiperinflación 80s, Fujimori, memoria generacional.
+  - marco_pragmatico_coyuntura: lo urgente, lo cotidiano, "ahora".
+  \end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt v1 \textemdash\ codebook ejecutable (2/3)}
+  \scriptsize
+  \begin{verbatim}
+D3. RECONOCE EL TRADE-OFF (booleano):
+  - true si la respuesta reconoce explícitamente que elegir una opción
+    tiene un costo en la otra variable.
+
+D4. MANIPULATION CHECKS (dos booleanos independientes):
+  - menciona_poder_compra: poder adquisitivo, ahorro, erosión del dinero.
+  - menciona_dignidad_empleo: dignidad, proyecto de vida, ingreso estable.
+
+EJEMPLO 1 (A, histórico-cultural + social-moral):
+"Apoyo a A sin dudar. En el Perú hemos vivido la hiperinflación de los 80
+y mis padres me cuentan cómo perdieron todo. Prefiero algo más de
+desempleo antes que volver a ver precios cambiando cada día."
+-> eleccion=A, marco_historico_cultural=true, marco_social_moral=true,
+   reconoce_tradeoff=true, menciona_poder_compra=false
+
+EJEMPLO 2 (B, social-moral + dignidad):
+"Elijo B. El desempleo priva a las familias de ingresos. Un poco más de
+inflación se controla, pero una familia sin ingresos pierde su proyecto
+de vida."
+-> eleccion=B, marco_social_moral=true, menciona_dignidad_empleo=true,
+   reconoce_tradeoff=true
+  \end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt v1 \textemdash\ codebook ejecutable (3/3)}
+  \scriptsize
+  \begin{verbatim}
+REGLAS DE DECISIÓN:
+1. Si menciona dos candidatos pero se decanta por uno, clasificar en el elegido.
+2. Si la respuesta es muy corta (<30 palabras), los marcos pueden ser todos false.
+3. "marco_pragmatico_coyuntura" es default cuando no hay otro marco pero sí
+   hay justificación mínima.
+4. "reconoce_tradeoff" requiere mención explícita del costo de la elección.
+5. En dudas en manipulation checks, prefiere false.
+
+RESPUESTA A CLASIFICAR:
+{{TEXTO_RESPUESTA}}
+
+FORMATO DE SALIDA (JSON exclusivamente):
+{
+  "eleccion": "A" | "B" | "ninguno" | "ambos_critica",
+  "marco_macro_tecnico": true | false,
+  "marco_social_moral": true | false,
+  "marco_historico_cultural": true | false,
+  "marco_pragmatico_coyuntura": true | false,
+  "reconoce_tradeoff": true | false,
+  "menciona_poder_compra": true | false,
+  "menciona_dignidad_empleo": true | false,
+  "razonamiento": "2-3 oraciones explicando la clasificación."
+}
+  \end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]{Actividad: clasifica t\'u mismo}
+  Antes de ver c\'omo clasific\'o Claude, apliquen el codebook v1 a estos tres textos. Marquen D1 (elecci\'on), los 4 marcos, D3 (reconoce\_tradeoff) y los 2 manipulation checks.
+  \vspace{0.4em}
+  \scriptsize
+  \textbf{Texto 1:}
+  \begin{quote}
+  ``Apoyo al Candidato A. La inflaci\'on destruye el poder adquisitivo y mi abuelo todav\'ia me habla de la hiperinflaci\'on de los 80 cuando perd\'ia su sueldo en d\'ias. El BCR debe cuidar la estabilidad por encima de todo.''
+  \end{quote}
+  \textbf{Texto 2:}
+  \begin{quote}
+  ``Elijo B. En el Per\'u hay demasiada gente joven sin trabajo digno. Un poco m\'as de inflaci\'on se maneja; una familia sin ingresos pierde su proyecto de vida. Priorizar empleo es priorizar al pa\'is real.''
+  \end{quote}
+  \textbf{Texto 3:}
+  \begin{quote}
+  ``La verdad no s\'e. Los dos tienen puntos buenos. Habr\'ia que ver el contexto espec\'ifico. Lo importante es que la econom\'ia avance.''
+  \end{quote}
+\end{frame}
+
+\begin{frame}{La hip\'otesis central}
+  \begin{block}{}
+    El framing del Brazo B aumentar\'a la proporci\'on que apoya al Candidato B respecto al Brazo A. \alert{Pero} siguiendo \textbf{Shiller (1997)}, en ambos brazos la mayor\'ia va a apoyar al Candidato A \textemdash\ la \emph{inflation aversion} cultural resiste al framing.
+  \end{block}
+  \vspace{0.5em}
+  Dos escenarios posibles de hallazgo:
+  \begin{itemize}
+    \item El framing \emph{mueve} la elecci\'on $\Rightarrow$ efecto del encuadre documentado.
+    \item El framing \emph{no mueve} la elecci\'on $\Rightarrow$ \emph{inflation narrative gap} de Stantcheva. Hallazgo m\'as potente: marcos culturales resisten al prime.
+  \end{itemize}
+  \vspace{0.3em}
+  Cualquiera de los dos es un hallazgo con contenido.
+\end{frame}
+
+% ============================================================
+\section{El sistema que vamos a correr}
+% ============================================================
+
+\begin{frame}{Arquitectura del bot}
+  \small
+  \begin{center}
+    \begin{tabular}{@{}p{0.26\linewidth} p{0.68\linewidth}@{}}
+      \toprule
+      \textbf{Pieza} & \textbf{Rol} \\
+      \midrule
+      QR + form n8n       & Inscripci\'on. Aleatoriza el brazo al momento del registro. \\
+      Template Meta       & Abre la ventana de 24h de WhatsApp Business. \\
+      Workflow 12 n8n     & State machine: enviar PRIME, recibir respuesta, pedir demograf\'ia, cerrar. \\
+      Supabase            & 6 tablas: participantes, estado, mensajes, respuestas, clasificaciones LLM, clasificaciones humanas. \\
+      Workflow 13 n8n     & As\'incrono: lee respuestas pendientes, env\'ia a Claude, guarda clasificaci\'on. \\
+      Script R            & ITT + permutation test + BH + Cohen $\kappa$ + gr\'aficos. \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vspace{0.4em}
+  Mismo stack que semana 6 (n8n + Twilio + Supabase) + una pieza nueva: \textbf{nodo Claude API}.
+\end{frame}
+
+\begin{frame}{Clasificaci\'on as\'incrona, no en vivo}
+  Decisi\'on de dise\~no: el LLM clasifica \emph{despu\'es} de que el alumno cerr\'o la conversaci\'on.
+  \vspace{0.5em}
+  \begin{itemize}
+    \item El bot cierra r\'apido (``Gracias por participar''), independiente de que Claude est\'e disponible.
+    \item El workflow de clasificaci\'on se dispara manualmente, en lote.
+    \item Permite \textbf{versionar el prompt} (v1, v2, v3) y re-correr sobre los mismos textos.
+    \item Permite \textbf{iterar el codebook} sin re-contactar al participante.
+  \end{itemize}
+  \vspace{0.4em}
+  Ventaja pedag\'ogica: la clasificaci\'on se puede correr en vivo en la clase como demo visible del codificador.
+\end{frame}
+
+
+% ============================================================
+\section{Casos reales}
+% ============================================================
+
+\begin{frame}{LVL Bot: el modelo adaptado a estudios de mercado}
+  Startup de La Victoria Lab aplicando el mismo stack a research cualitativo-cuantitativo h\'ibrido para empresas.
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Diario digital por WhatsApp 7-14 d\'ias.
+    \item Participantes reportan h\'abitos, consumo, decisiones.
+    \item LLM clasifica respuestas abiertas en dimensiones de inter\'es del cliente.
+    \item Dashboard entrega resultados cualitativos ya cuantificados.
+  \end{itemize}
+  \vspace{0.4em}
+  Mismo esquema del bot de hoy, con panel m\'as largo y clasificaci\'on multi-dimensional dirigida al problema del cliente.
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Vamos al bot.
+  \vfill
+\end{frame}
+
+\end{document}

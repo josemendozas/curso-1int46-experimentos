@@ -1,0 +1,453 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 1 - Guía de setup del entorno
+% Beamer deck para revisar en la sesión práctica
+% José Antonio Mendoza Sánchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=acento,
+  urlcolor=acento,
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=none,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keywordstyle=\color{acento}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{destaque},
+  language=R,
+  extendedchars=true,
+  literate={ñ}{{\~n}}1 {Ñ}{{\~N}}1 {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+% ============================================================
+\title{Setup del entorno de trabajo}
+\subtitle{Bloque I \, Semana 1 \, sesi\'on pr\'actica}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Facultad de Ciencias Sociales PUCP}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+% ============================================================
+\section{Antes de empezar}
+% ============================================================
+
+\begin{frame}{Qu\'e vamos a instalar y configurar}
+  \begin{itemize}
+    \item \textbf{R}: el lenguaje estad\'istico del curso.
+    \item \textbf{RStudio}: entorno de desarrollo para R.
+    \item \textbf{git} (opcional): para clonar el repositorio del curso.
+    \item Un conjunto de \textbf{paquetes de R} para experimentos de elecci\'on.
+    \item \textbf{LaTeX} (opcional): si quieres redactar reportes reproducibles.
+    \item Una \textbf{cuenta gratuita en shinyapps.io}: para desplegar la encuesta que vas a lanzar en tu trabajo grupal 1.
+    \item Una \textbf{cuenta Google} activa: para el backend de la encuesta (Google Sheets + Apps Script).
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{Tiempo estimado:} 30 a 75 minutos seg\'un velocidad de descarga.
+\end{frame}
+
+% ============================================================
+\section{Instalar R}
+% ============================================================
+
+\begin{frame}[fragile]{R: descarga oficial}
+  Sitio oficial: \url{https://cran.r-project.org}
+  \vspace{0.8em}
+  \begin{itemize}
+    \item Bajar la versi\'on m\'as reciente para tu sistema operativo.
+    \item Es gratuito y multiplataforma.
+    \item Si ya tienes R instalado, verifica que sea versi\'on 4.2 o m\'as reciente:
+  \end{itemize}
+  \vspace{0.5em}
+  \begin{lstlisting}
+R.version.string
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{R en macOS}
+  \begin{enumerate}
+    \item Entra a \url{https://cran.r-project.org/bin/macosx/}
+    \item Descarga el archivo \texttt{.pkg} correspondiente a tu chip:
+    \begin{itemize}
+      \item Apple Silicon (M1/M2/M3): archivo \texttt{arm64}
+      \item Intel: archivo \texttt{x86\_64}
+    \end{itemize}
+    \item Abre el instalador y sigue las opciones por defecto.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{R en Windows}
+  \begin{enumerate}
+    \item Entra a \url{https://cran.r-project.org/bin/windows/base/}
+    \item Descarga el instalador \texttt{.exe}.
+    \item Ejecuta y acepta las opciones por defecto.
+    \item Instala tambi\'en \emph{Rtools} desde el mismo sitio si vas a compilar paquetes desde c\'odigo fuente.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{R en Linux (Ubuntu / Debian)}
+  \begin{lstlisting}[language=bash, basicstyle=\ttfamily\small]
+sudo apt update
+sudo apt install r-base r-base-dev
+\end{lstlisting}
+  \vspace{0.5em}
+  Para otras distribuciones consultar la documentaci\'on de CRAN.
+\end{frame}
+
+% ============================================================
+\section{Instalar RStudio}
+% ============================================================
+
+\begin{frame}{RStudio: el editor gr\'afico}
+  Sitio oficial: \url{https://posit.co/download/rstudio-desktop/}
+  \vspace{0.6em}
+  \begin{itemize}
+    \item Baja la versi\'on \emph{Desktop} (gratuita).
+    \item Elige el instalador para tu sistema operativo.
+    \item Al abrirlo por primera vez detecta autom\'aticamente la instalaci\'on de R.
+    \item Si ves un error de \emph{R no detectado}, primero verifica que R est\'e instalado.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Instalar git (opcional)}
+% ============================================================
+
+\begin{frame}[fragile]{git en macOS}
+  Opci\'on 1, herramientas de Xcode:
+  \begin{lstlisting}[language=bash, basicstyle=\ttfamily\small]
+xcode-select --install
+\end{lstlisting}
+  \vspace{0.4em}
+  Opci\'on 2, Homebrew:
+  \begin{lstlisting}[language=bash, basicstyle=\ttfamily\small]
+brew install git
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{git en Windows y Linux}
+  \textbf{Windows:} baja \emph{Git for Windows} desde \url{https://git-scm.com/download/win} y ejecuta con opciones por defecto.
+  \vspace{0.8em}
+  \textbf{Linux:}
+  \begin{lstlisting}[language=bash, basicstyle=\ttfamily\small]
+sudo apt install git
+\end{lstlisting}
+  \vspace{0.6em}
+  \textbf{Verificar en cualquier sistema:}
+  \begin{lstlisting}[language=bash, basicstyle=\ttfamily\small]
+git --version
+\end{lstlisting}
+  Debe imprimir algo como \texttt{git version 2.x.x}.
+\end{frame}
+
+% ============================================================
+\section{Instalar LaTeX (opcional)}
+% ============================================================
+
+\begin{frame}{LaTeX seg\'un sistema}
+  Recomendado si quieres redactar informes reproducibles (tesis, papers).
+  \vspace{0.5em}
+  \begin{itemize}
+    \item \textbf{macOS}: \href{https://www.tug.org/mactex/}{MacTeX} completo (~5 GB) o \href{https://www.tug.org/mactex/morepackages.html}{BasicTeX} m\'inimo (~100 MB).
+    \item \textbf{Windows}: \href{https://miktex.org/}{MiKTeX} o \href{https://www.tug.org/texlive/}{TeX Live}.
+    \item \textbf{Linux}: \texttt{sudo apt install texlive-latex-recommended} (m\'inimo) o \texttt{texlive-full} (completo).
+  \end{itemize}
+  \vspace{0.4em}
+  Para el curso alcanza con la instalaci\'on m\'inima.
+\end{frame}
+
+% ============================================================
+\section{Instalar paquetes de R}
+% ============================================================
+
+\begin{frame}[fragile]{Paquetes base del curso}
+  Abrir RStudio, pegar en la consola y ejecutar:
+  \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+paquetes <- c(
+  # Manipulacion de datos
+  "tidyverse", "data.table",
+  # Modelos de eleccion
+  "mlogit", "survival", "nnet",
+  # Conjoint y experimentos
+  "cregg", "marginaleffects", "sandwich", "lmtest",
+  # Encuestas, Shiny y deploy
+  "shiny", "shinyjs", "DT", "rsconnect", "httr", "jsonlite",
+  # Reportes y utilidades
+  "knitr", "rmarkdown", "here", "janitor", "broom"
+)
+
+faltantes <- setdiff(paquetes, rownames(installed.packages()))
+if (length(faltantes) > 0) install.packages(faltantes)
+\end{lstlisting}
+  \vspace{0.4em}
+  Tarda entre 5 y 20 minutos la primera vez.
+\end{frame}
+
+\begin{frame}[fragile]{Paquetes espec\'ificos para bloques posteriores}
+  Se instalan m\'as tarde, no son necesarios para el smoke test:
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \texttt{surveydown} (encuestas conjoint):
+      \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+remotes::install_github("jhelvy/surveydown")
+\end{lstlisting}
+    \item \texttt{support.BWS} (escalamiento mejor-peor, bloque V).
+    \item \texttt{DCchoice} y \texttt{Rchoice} (DCE avanzado, bloque VII).
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Cuentas para desplegar encuestas}
+% ============================================================
+
+\begin{frame}{Por qu\'e necesitas estas cuentas}
+  Desde el trabajo grupal 1 vas a necesitar \textbf{recolectar datos de respondientes reales} a trav\'es de una encuesta que despliegues en la web. Para eso hacen falta dos cuentas:
+  \begin{itemize}
+    \item \textbf{shinyapps.io}: donde vive la aplicaci\'on Shiny que muestra la encuesta a los respondientes.
+    \item \textbf{cuenta Google}: donde se almacenan las respuestas, v\'ia un Google Sheet + un webhook de Apps Script.
+  \end{itemize}
+  \vspace{0.4em}
+  Ambas son gratuitas. La plantilla de la app y el paso a paso completo est\'an en el repositorio, en \texttt{transversales/shiny-template/}.
+\end{frame}
+
+\begin{frame}{Crear cuenta en shinyapps.io}
+  \begin{enumerate}
+    \item Ir a \url{https://www.shinyapps.io}.
+    \item Click en \emph{Sign Up}. Se puede con tu cuenta Google.
+    \item Confirmar tu correo.
+    \item Elegir un \emph{account name}: aparecer\'a en la URL de tus apps (ejemplo: \texttt{grupo3-1int46.shinyapps.io/tu-app}). Elige algo corto y sin tildes.
+    \item El plan gratuito permite 5 apps activas y 25 horas de uso al mes. Suficiente para los pilotos del curso.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Autenticar tu R con shinyapps.io}
+  Ya en la cuenta:
+  \begin{enumerate}
+    \item Ir a \emph{Account > Tokens > Show}.
+    \item Copiar el bloque de c\'odigo que aparece (tres l\'ineas de \texttt{rsconnect::setAccountInfo}).
+    \item Pegarlo y ejecutarlo en la consola de R:
+  \end{enumerate}
+  \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+rsconnect::setAccountInfo(
+  name   = "tu-account-name",
+  token  = "abc123...",
+  secret = "xyz789..."
+)
+\end{lstlisting}
+  \vspace{0.3em}
+  Se hace una sola vez. Deja tu R listo para desplegar apps con \texttt{rsconnect::deployApp()}.
+\end{frame}
+
+\begin{frame}{Cuenta Google para el backend}
+  \begin{itemize}
+    \item Si ya tienes correo \texttt{@pucp.edu.pe} activo, sirve.
+    \item Si prefieres separar, puedes crear una cuenta Gmail personal para el proyecto.
+    \item Con esa cuenta vas a poder:
+      \begin{itemize}
+        \item Crear un Google Sheet donde caen las respuestas.
+        \item Escribir un webhook en Google Apps Script que reciba los POST de tu app.
+      \end{itemize}
+    \item Todo el flujo est\'a descrito en \texttt{transversales/shiny-template/guia-deploy.pdf}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Cu\'ando vas a usar estas cuentas}
+  \small
+  \begin{tabular}{@{}p{0.10\linewidth} p{0.86\linewidth}@{}}
+    \toprule
+    \textbf{Semana} & \textbf{Uso} \\
+    \midrule
+    1     & Crear las cuentas (esta gu\'ia). Autenticar R con shinyapps.io. \\
+    2-3   & Ver la plantilla y entender c\'omo funciona. \\
+    4     & Demo en la pr\'actica dirigida 2: c\'omo adaptar la plantilla. \\
+    5-6   & Cada grupo adapta su versi\'on y hace piloto interno. \\
+    7     & Grupos afinan su app con feedback del piloto. \\
+    8     & Semana asincr\'onica: recolectan datos reales. \\
+    9     & Analizan los datos recolectados para el trabajo grupal 1. \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ============================================================
+\section{Correr el smoke test}
+% ============================================================
+
+\begin{frame}{Qu\'e es el smoke test}
+  Un script corto que verifica que:
+  \begin{itemize}
+    \item Los paquetes cr\'iticos se cargan sin error.
+    \item Se puede simular datos de elecci\'on.
+    \item Se puede estimar un logit condicional.
+    \item Los coeficientes recuperados se parecen a los verdaderos.
+  \end{itemize}
+  \vspace{0.5em}
+  Est\'a en el archivo \texttt{smoke-test.R} de esta misma carpeta.
+\end{frame}
+
+\begin{frame}{C\'omo correrlo}
+  \begin{enumerate}
+    \item Abre \texttt{smoke-test.R} en RStudio (\texttt{File > Open File}).
+    \item Selecciona todo el contenido:
+      \begin{itemize}
+        \item Mac: \texttt{Cmd + A}
+        \item Windows / Linux: \texttt{Ctrl + A}
+      \end{itemize}
+    \item Ejecuta:
+      \begin{itemize}
+        \item Mac: \texttt{Cmd + Enter}
+        \item Windows / Linux: \texttt{Ctrl + Enter}
+      \end{itemize}
+    \item Espera unos segundos.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Qu\'e debe imprimir}
+  \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+=======================================
+Smoke test 1INT46 - Resultados
+=======================================
+Paquetes cargados: OK
+Simulación de datos: OK (500 personas x 4 alternativas)
+Estimación de logit condicional: OK
+Coeficiente estimado (tiempo): -0.048 (verdadero: -0.050)
+Coeficiente estimado (costo):  -0.098 (verdadero: -0.100)
+=======================================
+Todo funciona. Puedes empezar el curso.
+=======================================
+\end{lstlisting}
+  \vspace{0.4em}
+  Si aparece \texttt{ERROR} o el script se detiene antes, tr\'aelo a la sesi\'on pr\'actica.
+\end{frame}
+
+% ============================================================
+\section{Problemas comunes}
+% ============================================================
+
+\begin{frame}{Errores frecuentes al instalar R o RStudio}
+  \begin{itemize}
+    \item \textbf{RStudio no detecta R}: instala R primero, RStudio despu\'es. Reinicia el sistema si es necesario.
+    \item \textbf{Permisos denegados en macOS}: acepta la instalaci\'on en \texttt{Ajustes del sistema > Privacidad y seguridad}.
+    \item \textbf{Instalador congelado en Windows}: desactiva temporalmente el antivirus durante la instalaci\'on.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Errores al instalar paquetes}
+  \begin{itemize}
+    \item \texttt{"dependency 'X' is not available"}: falta una librer\'ia del sistema. En Windows suele ser \emph{Rtools}, en macOS es Xcode command line tools, en Linux es \texttt{r-base-dev}.
+    \item \texttt{"could not find function 'X'"}: el paquete se instal\'o pero no est\'a cargado. Usa \texttt{library(paquete)} antes de la funci\'on.
+    \item \texttt{"package 'X' was built under R version Y.Z.Z"}: tu R es m\'as viejo que el paquete. Actualiza R.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Errores con caracteres tildados o ñ}
+  Si al abrir archivos con acentos ves cuadraditos o s\'imbolos raros:
+  \vspace{0.5em}
+  \begin{itemize}
+    \item En RStudio ve a \texttt{Tools > Global Options > Code > Saving}.
+    \item En \emph{Default text encoding} elige \texttt{UTF-8}.
+    \item Vuelve a abrir el archivo.
+  \end{itemize}
+  \vspace{0.5em}
+  Todo el material del curso est\'a en UTF-8.
+\end{frame}
+
+% ============================================================
+\section{Recursos y siguiente paso}
+% ============================================================
+
+\begin{frame}{Recursos adicionales}
+  Si quieres profundizar:
+  \begin{itemize}
+    \item \href{https://education.rstudio.com/}{RStudio Education}: tutoriales oficiales.
+    \item \href{https://r4ds.hadley.nz/}{R for Data Science (2\textordfeminine\ ed.)}: libro abierto, mejor introducci\'on a R moderno.
+    \item \href{https://happygitwithr.com/}{Happy Git and GitHub for the useR}: gu\'ia de git para usuarios de R.
+    \item Documentaci\'on de paquetes:
+      \begin{itemize}
+        \item \href{https://thomasleeper.com/cregg/}{cregg} (conjoint).
+        \item \href{https://marginaleffects.com/}{marginaleffects} (efectos marginales, AMCE).
+        \item \href{https://shiny.posit.co/}{shiny} y \href{https://shiny.posit.co/r/articles/share/shinyapps/}{deploy a shinyapps.io}.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Material del curso relacionado}
+  \begin{itemize}
+    \item \texttt{materiales/transversales/shiny-template/}: plantilla completa de la app Shiny para las encuestas del semestre.
+    \item \texttt{shiny-template/guia-deploy.pdf}: paso a paso ilustrado del deploy con capturas.
+    \item \texttt{shiny-template/README.md}: c\'omo adaptar la plantilla a tu propia pregunta de investigaci\'on.
+    \item \texttt{shiny-template/apps-script.gs}: c\'odigo listo para pegar en Google Apps Script.
+  \end{itemize}
+  \vspace{0.4em}
+  Consult\'a esos archivos cuando llegue el momento de recolectar datos para el trabajo grupal 1.
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} \textquestiondown Todo instalado?
+  \vfill
+  \small \color{muted} Corramos el smoke test ahora en clase.
+  \vfill
+\end{frame}
+
+\end{document}

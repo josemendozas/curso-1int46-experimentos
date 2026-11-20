@@ -1,0 +1,563 @@
+\documentclass[11pt,a4paper]{article}
+
+% =====================================================================
+% Guia paso a paso: desplegar un experimento en Shiny + Google Sheets
+% Curso 1INT46 - Bloque 2 - PUCP 2026-2
+% =====================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=acento,
+  urlcolor=acento,
+  citecolor=acento,
+  pdftitle={Guia deploy experimento Shiny - Curso 1INT46},
+  pdfauthor={Jose Antonio Mendoza Sanchez}
+}
+
+\titleformat{\section}{\Large\bfseries\color{acento}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{acento}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{muted}}{\thesubsubsection}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Deploy experimento Shiny}
+\fancyhead[R]{\small\color{muted}Curso 1INT46 PUCP}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\renewcommand{\headrule}{\color{muted}\hrulefill}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt,
+  xrightmargin=8pt,
+  aboveskip=8pt,
+  belowskip=8pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keywordstyle=\color{acento}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{destaque},
+  numbers=none,
+  extendedchars=true,
+  inputencoding=utf8,
+  language=R,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+    {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+\newtcolorbox{nota}{
+  colback=suave, colframe=acento, boxrule=0.5pt,
+  arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title=\textbf{\color{white}Nota}
+}
+
+\newtcolorbox{checklist}{
+  colback=codebg, colframe=muted, boxrule=0.5pt,
+  arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title=\textbf{\color{acento}¿Cómo saber que funcionó?}
+}
+
+\newtcolorbox{alerta}{
+  colback=codebg, colframe=destaque, boxrule=0.6pt,
+  arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title=\textbf{\color{destaque}Atención}
+}
+
+% =====================================================================
+\begin{document}
+% =====================================================================
+
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+
+{\color{muted}\Large Curso 1INT46 \, Facultad de Ciencias Sociales PUCP}\\[0.4cm]
+{\color{muted}\large Semestre 2026-2 \, Bloque 2}\\[3cm]
+
+{\color{acento}\Huge\bfseries Guía paso a paso}\\[0.6cm]
+{\color{acento}\LARGE Desplegar tu experimento en Shiny}\\[0.4cm]
+{\color{muted}\large Encuesta online conectada a Google Sheets, desde cero}\\[3cm]
+
+\begin{tcolorbox}[colback=suave, colframe=acento, width=0.85\textwidth]
+\centering
+\textbf{¿Para quién es esta guía?}\\[0.2cm]
+\small Para alguien que nunca desplegó una app Shiny. Cubre desde crear la cuenta de shinyapps.io hasta correr el análisis con datos reales. La primera vez toma entre 45 y 60 minutos.
+\end{tcolorbox}
+
+\vfill
+{\color{muted}\small Jose Antonio Mendoza Sanchez \, PUCP 2026-2}
+\end{titlepage}
+
+% =====================================================================
+\tableofcontents
+\newpage
+% =====================================================================
+
+\section{Antes de empezar}
+
+\subsection{Qué vas a lograr}
+
+Al terminar esta guía vas a tener:
+\begin{itemize}
+  \item Un experimento tipo split-ballot corriendo en internet, con URL pública que podés compartir por WhatsApp, correo o redes sociales.
+  \item Un Google Sheet donde cada respuesta se guarda automáticamente en una fila.
+  \item Un script en R para analizar los datos apenas termines de recolectar.
+\end{itemize}
+
+Vas a haber usado tres cosas nuevas: \textbf{shinyapps.io} (hosting gratuito para apps R), \textbf{Google Cloud} (para autenticar acceso al Sheet) y el paquete \texttt{rsconnect} (para hacer deploy desde R).
+
+\subsection{Prerrequisitos}
+
+\begin{itemize}
+  \item R y RStudio instalados (ver \texttt{bloque-01-fundamentos/setup/guia-setup.pdf}).
+  \item Una cuenta de Google activa (Gmail o correo institucional gestionado con Google Workspace).
+  \item Los archivos base del experimento: \texttt{app.R} y \texttt{analisis.R} en tu carpeta local.
+  \item Conexión estable a internet (algunos pasos requieren descargar paquetes grandes).
+\end{itemize}
+
+\begin{nota}
+Esta guía usa como ejemplo el experimento de framing (asistencia vs pobreza) del curso, pero los pasos son los mismos para cualquier experimento Shiny que quieras desplegar en el futuro. Guardala para reusarla en el Trabajo Grupal 1.
+\end{nota}
+
+\subsection{Ruta de los 10 pasos}
+
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item Instalar los paquetes de R necesarios.
+  \item Crear el Google Sheet con los encabezados.
+  \item Crear un proyecto en Google Cloud y habilitar dos APIs.
+  \item Crear un \emph{service account} y descargar su clave JSON.
+  \item Compartir el Sheet con el correo del service account.
+  \item Editar \texttt{app.R} con tu \texttt{SHEET\_ID}.
+  \item Crear cuenta en \href{https://www.shinyapps.io}{shinyapps.io}.
+  \item Configurar el token de shinyapps.io dentro de R.
+  \item Deploy con \texttt{rsconnect::deployApp()}.
+  \item Correr el análisis con \texttt{analisis.R}.
+\end{enumerate}
+
+\newpage
+
+% =====================================================================
+\section{Paso 1: Instalar los paquetes en R}
+
+Abrí RStudio. En la consola pegá y ejecutá (una sola vez):
+
+\begin{lstlisting}
+install.packages(c(
+  "shiny",           # framework de la app
+  "googlesheets4",   # que la app escriba al Sheet
+  "dplyr", "tibble", # manipulacion de datos
+  "rsconnect",       # deploy a shinyapps.io
+  "readxl",          # leer el Excel para el analisis
+  "broom", "knitr",  # analisis y tablas
+  "ggplot2"          # graficos
+))
+\end{lstlisting}
+
+Puede tomar 3-5 minutos. Al terminar no debe haber mensajes rojos que digan "Error".
+
+\begin{checklist}
+Verificá con:
+\begin{lstlisting}
+library(shiny); library(googlesheets4); library(rsconnect); library(readxl)
+\end{lstlisting}
+Si no aparecen errores, los paquetes están instalados.
+\end{checklist}
+
+% =====================================================================
+\section{Paso 2: Crear el Google Sheet}
+
+\begin{enumerate}[leftmargin=*]
+  \item Ir a \url{https://sheets.google.com} (loggeado con tu cuenta Google).
+  \item Click en el botón \textbf{+} (Blank / En blanco). Se abre un sheet vacío.
+  \item Renombralo arriba a la izquierda. Sugerido: \texttt{experimento-<tu\_nombre>}.
+  \item En la fila 1, escribir los siguientes encabezados, cada uno en una columna (A, B, C, ...):
+\end{enumerate}
+
+\begin{center}
+\small
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+\textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} & \textbf{E} & \textbf{F} & \textbf{G} \\
+\hline
+\texttt{timestamp} & \texttt{session\_id} & \texttt{tratamiento} & \texttt{version} & \texttt{apoyo} & \texttt{check} & \texttt{check\_ok} \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[leftmargin=*, resume]
+  \item Copiar el \textbf{ID del sheet} desde la URL. La URL se ve así:
+\end{enumerate}
+
+\begin{center}
+\small\ttfamily
+https://docs.google.com/spreadsheets/d/\textbf{\color{destaque}TU_SHEET_ID\_58}/edit
+\end{center}
+
+El ID es la cadena entre \texttt{/d/} y \texttt{/edit}. Copialo, lo vas a pegar en el Paso 6.
+
+\begin{alerta}
+Los encabezados de la fila 1 deben coincidir \textbf{exactamente} con los nombres arriba (minúsculas, guiones bajos, sin espacios). Si escribís \texttt{Tratamiento} con mayúscula o \texttt{time stamp} con espacio, la app va a fallar al escribir.
+\end{alerta}
+
+% =====================================================================
+\section{Paso 3: Crear un proyecto en Google Cloud}
+
+Google Cloud es la plataforma que administra el acceso programático a Google Sheets. Vas a crear un proyecto (contenedor de servicios) una única vez.
+
+\begin{enumerate}[leftmargin=*]
+  \item Ir a \url{https://console.cloud.google.com/}.
+  \item Aceptar términos si es la primera vez.
+  \item Arriba a la izquierda, al lado del logo, click en el selector de proyectos (dice ``Select a project'' o el nombre de un proyecto existente).
+  \item Click en \textbf{New Project}.
+  \item Nombre sugerido: \texttt{curso1int46-<tu\_nombre>}. Location: \texttt{No organization}. Click \textbf{Create}.
+  \item Esperar 30 segundos. Cuando aparezca la notificación ``Project created'', seleccionar ese proyecto en el selector.
+\end{enumerate}
+
+\subsection{Habilitar las APIs}
+
+Dentro del proyecto:
+
+\begin{enumerate}[leftmargin=*]
+  \item En la barra de búsqueda superior, escribir \texttt{Google Sheets API}. Click en el resultado.
+  \item Botón grande azul \textbf{Enable}. Esperar 20 segundos.
+  \item Volver a la barra de búsqueda, escribir \texttt{Google Drive API}. Click en el resultado. Botón \textbf{Enable}.
+\end{enumerate}
+
+\begin{checklist}
+En el menú lateral, sección \textbf{APIs \& Services > Enabled APIs}, deben aparecer ambas APIs habilitadas.
+\end{checklist}
+
+\newpage
+
+% =====================================================================
+\section{Paso 4: Crear un service account y descargar la clave JSON}
+
+Un \emph{service account} es una ``cuenta robot'' que representa a tu app cuando accede a Google Sheets. En vez de que la app pida tu usuario/contraseña personal, usa las credenciales del service account.
+
+\begin{enumerate}[leftmargin=*]
+  \item En el menú lateral (icono de tres rayas arriba a la izquierda): \textbf{IAM \& Admin > Service Accounts}.
+  \item Click en \textbf{+ Create Service Account} arriba.
+  \item \textbf{Service account name}: \texttt{curso1int46-writer}. El resto de campos: dejar por defecto.
+  \item Click \textbf{Create and Continue}.
+  \item En ``Grant this service account access'': dejar vacío. Click \textbf{Continue}.
+  \item En ``Grant users access'': dejar vacío. Click \textbf{Done}.
+  \item Volvés a la lista de service accounts. Copiar el \textbf{correo} del service account que acabás de crear. Se ve así:
+\end{enumerate}
+
+\begin{center}
+\small\ttfamily
+curso1int46-writer@\textbf{\color{destaque}tu-proyecto}.iam.gserviceaccount.com
+\end{center}
+
+\textbf{Guardá ese correo}, lo usás en el Paso 5.
+
+\subsection{Descargar la clave JSON}
+
+\begin{enumerate}[leftmargin=*]
+  \item Click en el correo del service account (te lleva a su ficha).
+  \item Pestaña \textbf{Keys} (arriba).
+  \item Botón \textbf{Add Key > Create new key}.
+  \item Tipo: \textbf{JSON}. Click \textbf{Create}.
+  \item Se descarga un archivo con nombre largo tipo \texttt{tu-proyecto-abc123.json}. Guardalo.
+  \item \textbf{Renombralo} a \texttt{service-account.json}.
+  \item \textbf{Movelo} a la misma carpeta donde tenés \texttt{app.R} y \texttt{analisis.R}.
+\end{enumerate}
+
+\begin{alerta}
+El JSON contiene credenciales secretas. \textbf{No lo subas a GitHub, no lo compartas por chat, no lo pegues en ningún documento público}. Si por accidente se filtra, borralo desde Google Cloud (\emph{Keys > \dots > Delete}) y generá uno nuevo.
+\end{alerta}
+
+% =====================================================================
+\section{Paso 5: Compartir el Sheet con el service account}
+
+Este paso es el que la mayoría olvida. Sin él, el script va a fallar con un error de permisos.
+
+\begin{enumerate}[leftmargin=*]
+  \item Volver al Google Sheet creado en el Paso 2.
+  \item Arriba a la derecha, botón \textbf{Compartir} (\emph{Share}).
+  \item En el campo ``Añadir personas y grupos'', pegar el correo del service account (el que copiaste en el Paso 4).
+  \item Rol: \textbf{Editor} (para que la app pueda escribir filas nuevas).
+  \item Desmarcar ``Notificar a las personas'' (es un correo robot, no le llega nada).
+  \item Click \textbf{Compartir} / \textbf{Send}.
+\end{enumerate}
+
+\begin{checklist}
+En la pantalla de compartir, el correo del service account aparece listado con rol Editor. Cierrá la ventana.
+\end{checklist}
+
+\newpage
+
+% =====================================================================
+\section{Paso 6: Editar \texttt{app.R} con tu SHEET\_ID}
+
+\begin{enumerate}[leftmargin=*]
+  \item Abrir \texttt{app.R} en RStudio.
+  \item Buscar la línea que dice:
+\end{enumerate}
+
+\begin{lstlisting}
+SHEET_ID <- "TU_SHEET_ID"
+\end{lstlisting}
+
+\begin{enumerate}[leftmargin=*, resume]
+  \item Reemplazar el ID entre comillas por el ID de \emph{tu} sheet (el que copiaste en el Paso 2).
+  \item Guardar el archivo (\texttt{Ctrl+S} o \texttt{Cmd+S}).
+\end{enumerate}
+
+\begin{nota}
+En \texttt{app.R} también aparece la constante \texttt{SERVICE\_ACCOUNT\_JSON} apuntando a \texttt{"service-account.json"}. No la cambies si respetaste el nombre del archivo en el Paso 4. En \texttt{analisis.R} no hay que tocar nada acá: ese script lee un Excel local que vas a descargar más adelante (ver Paso 10).
+\end{nota}
+
+% =====================================================================
+\section{Paso 7: Crear cuenta en shinyapps.io}
+
+\begin{enumerate}[leftmargin=*]
+  \item Ir a \url{https://www.shinyapps.io/}.
+  \item Click \textbf{Sign Up}.
+  \item Elegir \textbf{Sign up with Google} (más rápido) o registrarse con correo y contraseña.
+  \item Elegir un \textbf{account name}. Este nombre va a aparecer en la URL pública de tus apps: \texttt{https://<account-name>.shinyapps.io/tu-app/}. Elegí algo profesional (tu nombre, tu apellido, tu iniciales). No lo podés cambiar después.
+  \item Elegir el plan \textbf{Free} (permite 5 apps activas y 25 horas al mes de uso, suficiente para el curso).
+\end{enumerate}
+
+\begin{checklist}
+Después de completar el registro, deberías ver el dashboard de shinyapps.io con secciones \emph{Applications}, \emph{Account}, \emph{Logs}.
+\end{checklist}
+
+% =====================================================================
+\section{Paso 8: Configurar el token de shinyapps.io en R}
+
+R necesita saber qué cuenta usar cuando hacés deploy. Esto se configura una única vez.
+
+\subsection{Obtener el token}
+
+\begin{enumerate}[leftmargin=*]
+  \item Dentro del dashboard de shinyapps.io, arriba a la derecha, click en tu nombre de usuario > \textbf{Tokens}.
+  \item Botón \textbf{Add Token}. Se crea un token nuevo.
+  \item Al lado del token, botón \textbf{Show}. Se abre un pop-up con un bloque de código R como este:
+\end{enumerate}
+
+\begin{lstlisting}
+rsconnect::setAccountInfo(
+  name   = "tu_cuenta",
+  token  = "ABCDEFG1234567890...",
+  secret = "ZYXWVUT9876543210..."
+)
+\end{lstlisting}
+
+\begin{enumerate}[leftmargin=*, resume]
+  \item Click \textbf{Copy to Clipboard}.
+\end{enumerate}
+
+\subsection{Pegarlo en R}
+
+En la consola de RStudio, pegar el código copiado y ejecutarlo (Enter). No debería devolver nada visible: si no hay error, quedó configurado.
+
+\begin{checklist}
+Verificá que la cuenta quedó registrada corriendo:
+\begin{lstlisting}
+rsconnect::accounts()
+\end{lstlisting}
+Debe aparecer una fila con tu \texttt{name} y \texttt{server = "shinyapps.io"}.
+\end{checklist}
+
+\newpage
+
+% =====================================================================
+\section{Paso 9: Deploy con \texttt{rsconnect::deployApp()}}
+
+Ahora sí, subir la app al servidor.
+
+\begin{enumerate}[leftmargin=*]
+  \item En RStudio, poner el directorio de trabajo en la carpeta donde están \texttt{app.R} y \texttt{service-account.json}:
+\end{enumerate}
+
+\begin{lstlisting}
+setwd("<ruta a tu carpeta>")
+# ejemplo:
+# setwd("~/Documents/1INT46/experimento-vivo")
+\end{lstlisting}
+
+\begin{enumerate}[leftmargin=*, resume]
+  \item Ejecutar el deploy:
+\end{enumerate}
+
+\begin{lstlisting}
+rsconnect::deployApp(
+  appDir   = ".",
+  appName  = "experimento-vivo",
+  appFiles = c("app.R", "service-account.json"),
+  forceUpdate = TRUE,
+  launch.browser = FALSE
+)
+\end{lstlisting}
+
+\begin{enumerate}[leftmargin=*, resume]
+  \item Esperar 2-3 minutos. Vas a ver mensajes de progreso: \emph{Bundling files}, \emph{Uploading}, \emph{Deploying}, \emph{Building image}, \emph{Deploying instances}.
+  \item Al final debe aparecer:
+\end{enumerate}
+
+\begin{lstlisting}
+Deployment complete
+Successfully deployed to https://tu_cuenta.shinyapps.io/experimento-vivo/
+\end{lstlisting}
+
+\textbf{Esa es la URL pública de tu app.} Copiala.
+
+\begin{alerta}
+El argumento \texttt{appFiles} restringe qué archivos suben al servidor. Es importante para dos cosas: (a) \texttt{service-account.json} sube al servidor (donde no es público, solo lo usa la app internamente), pero (b) archivos como \texttt{analisis.R} o \texttt{README.md} no suben (no los necesita el servidor).
+\end{alerta}
+
+% =====================================================================
+\section{Paso 10: Probar y compartir}
+
+\subsection{Testear que funciona}
+
+\begin{enumerate}[leftmargin=*]
+  \item Abrir la URL en un navegador (idealmente en modo incógnito para simular a un respondiente nuevo).
+  \item Responder la pregunta y el manipulation check.
+  \item Al ver el ``Gracias'', abrir tu Google Sheet en otra pestaña.
+  \item Deberías ver una fila nueva con timestamp, session\_id, tratamiento (0 o 1), version, apoyo (1-7), check y check\_ok.
+\end{enumerate}
+
+\begin{checklist}
+Si la fila aparece, todo el pipeline funciona: aleatorización + registro + auth con Google Sheets.
+\end{checklist}
+
+\subsection{Repartir}
+
+Compartir la URL por WhatsApp, correo o redes. La app puede recibir respuestas en paralelo sin problema.
+
+\subsection{Correr el análisis}
+
+Cuando decidas cerrar la recolección (o simplemente ver el estado en cualquier momento), el análisis se hace en \textbf{tres sub-pasos} bien concretos.
+
+\subsubsection*{Sub-paso A: descargar las respuestas del Sheet}
+
+\begin{enumerate}[leftmargin=*]
+  \item Abrir el Google Sheet donde caen las respuestas.
+  \item Menú \textbf{Archivo > Descargar > Microsoft Excel (.xlsx)}.
+  \item Se descarga a tu carpeta \emph{Descargas} con un nombre largo.
+\end{enumerate}
+
+\subsubsection*{Sub-paso B: poner el archivo en la carpeta de trabajo}
+
+\begin{enumerate}[leftmargin=*]
+  \item Movelo desde \emph{Descargas} hasta la \textbf{misma carpeta donde está \texttt{analisis.R}} (la carpeta que armaste al principio, con \texttt{app.R}, \texttt{service-account.json}, etc.).
+  \item \textbf{Renombralo} a \texttt{respuestas.xlsx} exactamente (con .xlsx en minúsculas).
+\end{enumerate}
+
+\begin{alerta}
+Si dejás el archivo en \emph{Descargas} el script no lo encuentra. Y si lo llamás \texttt{Respuestas.xlsx} o \texttt{respuestas (1).xlsx} tampoco. Movelo y renombralo, son 10 segundos.
+\end{alerta}
+
+\subsubsection*{Sub-paso C: correr \texttt{analisis.R}}
+
+En RStudio:
+
+\begin{lstlisting}
+setwd("<ruta a tu carpeta>")
+source("analisis.R")
+\end{lstlisting}
+
+El script imprime en consola los descriptivos por brazo, el t-test, la regresión OLS, la tabla consolidada, la tasa del manipulation check por brazo y el análisis restringido. Al final abre el boxplot en la ventana de gráficos de RStudio.
+
+\begin{nota}
+Cada vez que quieras ver el estado más actualizado del experimento, repetí los sub-pasos A y B (bajás el Excel de nuevo, sobreescribís el anterior) y volvés a correr el script. No hay que reautenticar nada.
+\end{nota}
+
+\newpage
+
+% =====================================================================
+\section{Troubleshooting: errores comunes}
+
+\subsection{``The caller does not have permission'' al escribir al Sheet}
+
+Faltó el Paso 5. Volvé al Sheet, botón Compartir, pegá el correo del service account y dale rol Editor.
+
+\subsection{``No such file or directory: service-account.json''}
+
+El archivo no está en la carpeta correcta. Verificá con \texttt{list.files()} en R. Debe aparecer \texttt{service-account.json} en la lista. Si no, movelo desde donde lo descargaste.
+
+\subsection{``ID \dots does not match any known sheet''}
+
+Copiaste mal el SHEET\_ID. Volvé al Paso 2 y copiá de nuevo, cuidando de tomar solo la cadena entre \texttt{/d/} y \texttt{/edit}.
+
+\subsection{``HTTP 402: maximum number of applications''}
+
+Tenés 5 apps activas en shinyapps.io (límite del plan free). Borrá o archivá una que no uses desde el dashboard, o desde R con:
+
+\begin{lstlisting}
+rsconnect::terminateApp(appName = "vieja", account = "tu_cuenta")
+\end{lstlisting}
+
+\subsection{``Package X not found'' al deployar}
+
+Instalá el paquete faltante con \texttt{install.packages("X")} y volvé a correr \texttt{deployApp()}.
+
+\subsection{``Error: gargle:::gs4\_auth() ...'' al abrir la app deployada}
+
+El \texttt{service-account.json} no subió al servidor. Verificá que \texttt{appFiles} en el \texttt{deployApp()} incluya \texttt{"service-account.json"}, y redeployá.
+
+\subsection{La app está en ``Terminated'' o ``Sleeping''}
+
+Terminated: fue apagada manualmente, se puede reactivar con otro \texttt{deployApp()}. Sleeping: normal cuando no hay uso reciente, se despierta sola al primer acceso (puede tardar 10-20 segundos la primera vez).
+
+\subsection{Al correr \texttt{analisis.R}, error ``No encuentro respuestas.xlsx''}
+
+Faltó el Sub-paso B del Paso 10. El script espera un archivo llamado exactamente \texttt{respuestas.xlsx} en la misma carpeta donde está \texttt{analisis.R}. Verificá el nombre y la ubicación (\texttt{list.files()} en R debe mostrarlo).
+
+\subsection{Columnas del Excel salen como texto y \texttt{as.integer()} da NA}
+
+Puede pasar si en el Google Sheet una celda quedó con texto libre (por ejemplo alguien escribió ``cinco'' en vez de 5). Chequeá el Sheet a mano, corregí las celdas problemáticas, volvé a descargar el Excel y sobreescribí \texttt{respuestas.xlsx}.
+
+% =====================================================================
+\section{Reutilización futura}
+
+Para el Trabajo Grupal 1 y para experimentos propios, ya tenés todo lo pesado hecho:
+
+\begin{itemize}
+  \item \textbf{Google Cloud + service account}: uno solo para todo el semestre. No hay que crear otro.
+  \item \textbf{Cuenta shinyapps.io}: la misma para todas tus apps.
+  \item \textbf{Sheet nuevo por experimento}: crear un sheet nuevo, compartirlo con el mismo service account, pegar el ID en el nuevo \texttt{app.R}.
+  \item \textbf{App nueva}: cambiar \texttt{appName} en \texttt{deployApp()} y listo.
+\end{itemize}
+
+\begin{nota}
+Los archivos \texttt{app.R} y \texttt{analisis.R} de esta carpeta funcionan como plantilla. Copialos, cambiá el texto de la pregunta y las opciones de respuesta, y ya tenés un experimento nuevo listo para deploy.
+\end{nota}
+
+\end{document}

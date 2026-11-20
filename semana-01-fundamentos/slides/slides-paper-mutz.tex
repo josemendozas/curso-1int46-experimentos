@@ -1,0 +1,307 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 1 - Slides del paper
+% Discusion de Mutz (2011), Population-Based Survey Experiments, Cap. 1
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{array}
+
+% Tema sobrio
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+% ============================================================
+\title{Population-Based Survey Experiments}
+\subtitle{Mutz (2011), Cap\'itulo 1 \, Discusi\'on de lectura}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Bloque I \, Facultad de Ciencias Sociales PUCP}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+% ============================================================
+% Portada
+% ============================================================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Sobre esta discusi\'on}
+  \begin{itemize}
+    \item Comentamos el cap\'itulo 1 del libro de Diana Mutz, \emph{Population-Based Survey Experiments} (Princeton University Press, 2011).
+    \item El libro es una de las referencias fundacionales del campo. Este primer cap\'itulo define qu\'e son y por qu\'e importan los experimentos de encuesta poblacionales.
+    \item Objetivo de la discusi\'on: ubicar los m\'etodos que veremos en el resto del semestre dentro de una tradici\'on con historia y con reglas.
+  \end{itemize}
+\end{frame}
+
+
+% ============================================================
+\section{Contexto: del laboratorio a la encuesta}
+% ============================================================
+
+\begin{frame}{La divisi\'on cl\'asica antes de Mutz}
+  Durante d\'ecadas, la investigaci\'on emp\'irica en ciencias sociales se dividi\'o en dos tradiciones que no se hablaban:
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{Experimentos de laboratorio}
+    \begin{itemize}
+      \item Fuertes en identificaci\'on causal.
+      \item Muestras de conveniencia (peque\~nas).
+      \item Usualmente estudiantes universitarios (WEIRD).
+      \item Validez externa cuestionada.
+    \end{itemize}
+    \column{0.48\linewidth}
+    \textbf{Encuestas representativas}
+    \begin{itemize}
+      \item Fuertes en representatividad.
+      \item Muestras grandes, aleatorias.
+      \item Datos observacionales.
+      \item Sin identificaci\'on causal.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{El punto ciego}
+  Cada tradici\'on ten\'ia un punto ciego que la otra pod\'ia cubrir:
+  \begin{itemize}
+    \item El experimento de laboratorio pod\'ia decirte \textbf{qu\'e causa qu\'e}, pero no si eso mismo pasar\'ia en la poblaci\'on general.
+    \item La encuesta pod\'ia decirte \textbf{c\'omo se distribuye una actitud} en la poblaci\'on, pero no de qu\'e depend\'ia causalmente.
+  \end{itemize}
+  \vspace{0.4em}
+  \begin{alertblock}{La pregunta de Mutz}
+    \textquestiondown Se pueden combinar las dos fortalezas en un solo dise\~no?
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+\section{El experimento de encuesta poblacional (PBSE)}
+% ============================================================
+
+\begin{frame}{Definici\'on}
+  Un \textbf{Population-Based Survey Experiment} (PBSE) es un experimento cuya asignaci\'on aleatoria a condiciones se administra \emph{dentro} de una encuesta representativa de una poblaci\'on de inter\'es.
+  \vspace{0.5em}
+  \begin{block}{}
+    \begin{itemize}
+      \item El est\'imulo experimental (redacci\'on de una pregunta, informaci\'on entregada, vi\~neta) se aleatoriza entre respondientes.
+      \item La muestra que recibe cada versi\'on es representativa de la poblaci\'on.
+      \item Se recupera la ventaja causal del experimento y la generalizabilidad de la encuesta.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Por qu\'e la combinaci\'on no es obvia}
+  Combinar las dos tradiciones tiene costos que el capítulo discute:
+  \begin{itemize}
+    \item El est\'imulo debe caber dentro del formato de una encuesta (t\'ipicamente, texto breve).
+    \item No hay debrief individual: la escala hace imposible atender a cada respondiente.
+    \item Los efectos son en general m\'as chicos que en laboratorio, porque el contexto es menos controlado.
+    \item Requiere infraestructura de encuestas (paneles, plataformas, presupuesto).
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Los cuatro tipos de tratamientos seg\'un Mutz}
+% ============================================================
+
+\begin{frame}{Cuatro familias de tratamientos}
+  En la Parte I del libro (Cap\'itulos 2 a 5), Mutz organiza los tratamientos experimentales en cuatro tipos:
+  \begin{enumerate}
+    \item \textbf{Tratamientos para mejorar la medici\'on} (Cap. 2).
+    \item \textbf{Tratamientos directos e indirectos} (Cap. 3).
+    \item \textbf{Tratamientos con vi\~netas} (Cap. 4).
+    \item \textbf{Tratamientos en el contexto de juegos} (Cap. 5).
+  \end{enumerate}
+  \vspace{0.5em}
+  En los cuatro casos, la asignaci\'on a la condici\'on experimental se aleatoriza entre respondientes dentro de la encuesta. Estas familias reaparecen a lo largo del curso.
+\end{frame}
+
+\begin{frame}{Tipo 1: Tratamientos para mejorar la medici\'on}
+  \begin{itemize}
+    \item El est\'imulo es la formulaci\'on de la pregunta o su presentaci\'on.
+    \item Se aleatoriza qu\'e versi\'on de la pregunta ve cada respondiente para diagnosticar si diferencias en redacci\'on, orden o escala cambian sistem\'aticamente la respuesta.
+    \item Sirven como diagn\'ostico de sesgos de medici\'on (framing, deseabilidad social, sensibilidad al encuadre).
+  \end{itemize}
+  \vspace{0.4em}
+  Se profundiza en el \textbf{bloque II} del curso (split-ballot, framing).
+\end{frame}
+
+\begin{frame}{Tipo 2: Tratamientos directos e indirectos}
+  \begin{itemize}
+    \item \textbf{Directos}: el respondiente recibe una intervenci\'on cuyo efecto se mide inmediatamente en la misma encuesta (por ej., un fragmento de informaci\'on antes de la pregunta).
+    \item \textbf{Indirectos}: se aleatoriza un est\'imulo cuyo efecto se identifica en un outcome subsecuente o mediante inferencia (por ej., el respondiente no percibe la manipulaci\'on).
+    \item Esta familia cubre experimentos de provisi\'on de informaci\'on (Bloque II) y muchas variantes de encuadre.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Tipo 3: Tratamientos con vi\~netas}
+  \begin{itemize}
+    \item El est\'imulo es una descripci\'on breve de una persona o situaci\'on. Los atributos de la vi\~neta se aleatorizan.
+    \item El respondiente eval\'ua la vi\~neta (aprobaci\'on, juicio, decisi\'on hipot\'etica).
+    \item Es el antecedente directo del an\'alisis conjunto y de las vi\~netas factoriales que veremos en el \textbf{bloque VI}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Tipo 4: Tratamientos en el contexto de juegos}
+  \begin{itemize}
+    \item El est\'imulo es una situaci\'on interactiva o de decisi\'on estrat\'egica, adaptada de la econom\'ia experimental (dictador, ultim\'atum, bienes p\'ublicos).
+    \item Se aleatorizan par\'ametros del juego o la informaci\'on disponible al respondiente.
+    \item Permite medir preferencias reveladas en tareas incentivadas dentro de la encuesta.
+  \end{itemize}
+  \vspace{0.4em}
+  Menos frecuente en el curso, pero relevante para conectar con econom\'ia experimental.
+\end{frame}
+
+% ============================================================
+\section{PBSE frente a otras familias experimentales}
+% ============================================================
+
+\begin{frame}{PBSE vs laboratorio}
+  \small
+  \begin{tabular}{@{}p{0.28\linewidth} p{0.32\linewidth} p{0.32\linewidth}@{}}
+    \toprule
+     & \textbf{Laboratorio} & \textbf{PBSE} \\
+    \midrule
+    Muestra              & De conveniencia (estudiantes)       & Grande, representativa de la poblaci\'on \\
+    Contexto             & Alta manipulaci\'on ambiental       & Contexto natural del respondiente \\
+    Est\'imulo           & Puede ser complejo, con debrief     & Debe caber en la encuesta \\
+    Validez interna      & Muy alta                            & Alta \\
+    Validez externa      & Cuestionada                         & Alta por dise\~no \\
+    Costo unitario       & Bajo por respondiente               & M\'as alto por respondiente \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{PBSE vs experimento de campo}
+  \small
+  \begin{tabular}{@{}p{0.28\linewidth} p{0.32\linewidth} p{0.32\linewidth}@{}}
+    \toprule
+     & \textbf{Campo} & \textbf{PBSE} \\
+    \midrule
+    Conducta medida      & Real, observada                    & Autorreportada \\
+    Contexto             & Entorno natural de decisi\'on       & Dentro del cuestionario \\
+    Escala               & Dif\'icil de escalar r\'apido       & F\'acil de escalar con plataformas \\
+    \'Etica              & Consentimiento a menudo impl\'icito & Consentimiento en la encuesta \\
+    Aplicabilidad        & Cuando el comportamiento es observable & Cuando la actitud o intenci\'on es lo que importa \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Cu\'ando conviene un PBSE}
+  Mutz argumenta que el PBSE es preferible cuando:
+  \begin{itemize}
+    \item La pregunta de investigaci\'on requiere identificaci\'on causal.
+    \item Los resultados deben generalizar a una poblaci\'on definida.
+    \item El est\'imulo puede administrarse dentro de una encuesta.
+    \item El outcome de inter\'es es una actitud, creencia, opini\'on o intenci\'on.
+    \item Los efectos esperados son plausibles a escala poblacional (no solo en muestras selectas).
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Infraestructura, \'etica y d\'onde estamos hoy}
+% ============================================================
+
+\begin{frame}{TESS y la democratizaci\'on}
+  \begin{itemize}
+    \item Un hito que Mutz destaca: TESS (Time-sharing Experiments for the Social Sciences), un programa financiado por la NSF en Estados Unidos que permite a investigadores presentar propuestas de experimentos que se ejecutan sobre muestras nacionales representativas.
+    \item Democratiz\'o el acceso a muestras representativas para experimentaci\'on.
+    \item Modelos similares hoy: paneles pagos (YouGov, Prolific, Lucid), plataformas ad hoc, colaboraciones institucionales.
+  \end{itemize}
+  \vspace{0.4em}
+  Durante el curso veremos ejemplos que originalmente corrieron sobre paneles representativos como TESS o sus equivalentes modernos.
+\end{frame}
+
+\begin{frame}{Consideraciones \'eticas (tema recurrente en el libro)}
+  El libro trata la \'etica del PBSE en varios cap\'itulos. Puntos clave a considerar:
+  \begin{itemize}
+    \item Consentimiento informado es habitual en encuestas, pero el respondiente puede no saber que est\'a en una condici\'on experimental.
+    \item Dif\'icil hacer \emph{debrief} individual cuando el n es grande.
+    \item Riesgos m\'as altos con vi\~netas sensibles o con provisi\'on de informaci\'on que pueda inducir cambios reales de actitud.
+    \item Buenas pr\'acticas: pilotar est\'imulos, evitar enga\~no, contar con revisi\'on \'etica formal.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{L\'imites que Mutz reconoce}
+  \begin{itemize}
+    \item Los efectos suelen ser peque\~nos: la se\~nal experimental compite con el ruido de la encuesta.
+    \item El outcome autorreportado no siempre traduce a conducta real.
+    \item Los est\'imulos deben ser breves; teor\'ias complejas pueden no caber.
+    \item Efectos de moderaci\'on (heterogeneidad) requieren muestras muy grandes para detectarse.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Qu\'e llevarse al curso}
+% ============================================================
+
+\begin{frame}{Qu\'e llevamos de Mutz al resto del curso}
+  \begin{itemize}
+    \item Todos los m\'etodos del curso (encuesta simple, sensibles, campo digital, BWS, conjoint, DCE) heredan la l\'ogica del PBSE: aleatorizar un est\'imulo dentro de un instrumento de recolecci\'on.
+    \item El curso extiende la tradici\'on de Mutz en dos direcciones:
+      \begin{itemize}
+        \item M\'as sofisticaci\'on en el est\'imulo (perfiles multiatributo, mensajes en canales digitales).
+        \item M\'as sofisticaci\'on en el modelo (RUM, logit condicional, mixed logit).
+      \end{itemize}
+    \item Pero el n\'ucleo se mantiene: identificar el efecto causal de un cambio en el est\'imulo sobre una decisi\'on o actitud.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Puntos de discusi\'on para la clase}
+  \begin{enumerate}
+    \item \textquestiondown Cu\'al de los cuatro tipos de tratamiento se acerca m\'as al tipo de pregunta que te interesa investigar?
+    \item Pensando en tu carrera, \textquestiondown qu\'e outcomes se pueden medir con encuesta y cu\'ales exigir\'ian salir al campo?
+    \item Mutz argumenta que el PBSE es un puente entre laboratorio y campo. \textquestiondown Es un puente o es una tercera cosa distinta?
+    \item Si tuvieras que dise\~nar un PBSE en el Per\'u sobre un tema pol\'iticamente sensible, \textquestiondown qu\'e cuidados \'eticos priorizar\'ias?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Discusi\'on abierta.
+  \vfill
+  \small \color{muted} Cierre del bloque I: pasamos a la sesi\'on pr\'actica.
+  \vfill
+\end{frame}
+
+\end{document}

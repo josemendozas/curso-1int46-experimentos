@@ -1,0 +1,762 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ============================================================
+% Curso 1INT46 - Bloque 1 - Slides de teoria
+% Fundamentos de los experimentos de eleccion
+% Jose Antonio Mendoza Sanchez - PUCP 2026-2
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{multirow}
+
+% Tema sobrio, tipografia serif academica
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+\usecolortheme{seahorse}
+
+% Paleta editorial (tinta azul, sin PUCP navy ni rust)
+\definecolor{tinta}{HTML}{14181D}
+\definecolor{acento}{HTML}{1E4266}
+\definecolor{suave}{HTML}{EAEDEE}
+\definecolor{muted}{HTML}{5A6472}
+\definecolor{destaque}{HTML}{8B2E1F}
+
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento, bg=suave}
+\setbeamercolor{title}{fg=acento}
+\setbeamercolor{author}{fg=muted}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{institute}{fg=muted}
+\setbeamercolor{block title}{fg=white, bg=acento}
+\setbeamercolor{block body}{fg=tinta, bg=suave}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{section in head/foot}{fg=white, bg=acento}
+\setbeamercolor{subsection in head/foot}{fg=acento, bg=suave}
+\setbeamercolor{alerted text}{fg=destaque}
+
+% Fuentes
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+
+% ============================================================
+\title{Fundamentos de los experimentos de elecci\'on}
+\subtitle{Bloque I \, Semana 1}
+\author{Jos\'e Antonio Mendoza S\'anchez}
+\institute{Curso 1INT46 \, Facultad de Ciencias Sociales PUCP}
+\date{Semestre 2026-2}
+
+\begin{document}
+
+% ============================================================
+% Portada
+% ============================================================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+% ============================================================
+\section{Bienvenida y panorama}
+% ============================================================
+
+\begin{frame}{Bienvenidos al curso}
+  Este curso te ense\~na a \textbf{dise\~nar, ejecutar y analizar experimentos de elecci\'on} en ciencias sociales.
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Es un curso metodol\'ogico, no de contenidos de un campo espec\'ifico.
+    \item Es interdisciplinario: los proyectos se arman mezclando estudiantes de distintas carreras de la Facultad.
+    \item Es pr\'actico: casi la mitad del semestre trabajamos con datos y c\'odigo.
+    \item Es \'util para tesis, consultor\'ia, gesti\'on de pol\'iticas y evaluaci\'on de productos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Por qu\'e este curso importa}
+  Los experimentos de elecci\'on permiten:
+  \begin{itemize}
+    \item Estimar cu\'anto pesa un atributo cuando la gente elige entre alternativas.
+    \item Medir preferencias por productos o pol\'iticas que no existen todav\'ia.
+    \item Cuantificar cu\'anto est\'a dispuesta a pagar la gente por una caracter\'istica (WTP).
+    \item Detectar discriminaci\'on, corrupci\'on o comportamientos que la gente no reporta directamente.
+    \item Testear el efecto causal de un mensaje sobre una conducta real.
+  \end{itemize}
+  \vspace{0.4em}
+  Todo eso con una l\'ogica com\'un: aleatorizar variaci\'on en un est\'imulo y medir su efecto en la decisi\'on.
+\end{frame}
+
+\begin{frame}{C\'omo funciona una sesi\'on t\'ipica}
+  \begin{itemize}
+    \item \textbf{Primera hora}: teor\'ia. Presentamos el m\'etodo, sus supuestos, un paper aplicado.
+    \item \textbf{Segunda y tercera hora}: laboratorio. Trabajamos c\'odigo, dise\~namos o analizamos un experimento.
+  \end{itemize}
+  \vspace{0.6em}
+  Todas las sesiones son los \textbf{jueves de 6 a 9 pm} en un aula-laboratorio con R y Python preinstalados.
+  \vspace{0.6em}
+  Trae tu laptop si prefieres tu propio entorno. Si no, hay computadoras del laboratorio disponibles.
+\end{frame}
+
+\begin{frame}{Los siete bloques del semestre}
+  \small
+  \begin{tabular}{@{}p{0.05\linewidth} p{0.28\linewidth} p{0.55\linewidth}@{}}
+    \toprule
+    \# & \textbf{Bloque} & \textbf{Contenido central} \\
+    \midrule
+    I    & Fundamentos                          & Teor\'ia del consumidor de Lancaster, utilidad aleatoria de McFadden, l\'ogica causal del experimento \\
+    II   & Encuesta simple                      & Split-ballot, framing, information provision \\
+    III  & Preguntas sensibles                  & List, endorsement, audit y correspondence studies \\
+    IV   & Campo digital y A/B testing          & Mensajer\'ia (WhatsApp, SMS), nudges, RCTs a escala \\
+    V    & Escalamiento mejor-peor              & MaxDiff / BWS, ranking forzado de atributos \\
+    VI   & An\'alisis conjunto                    & AMCE, marginal means, vi\~netas factoriales \\
+    VII  & DCE, WTP y LLMs                      & Mixed logit, disposici\'on a pagar, respondientes sint\'eticos \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{C\'omo se eval\'ua}
+  \begin{itemize}
+    \item \textbf{5 pr\'acticas calificadas} (30\%). Se elimina la nota m\'as baja. Fechas: 3 y 17 setiembre, 1 y 29 octubre, 12 noviembre.
+    \item \textbf{Trabajo grupal 1} (25\%). Entrega intermedia el \textbf{15 de octubre}.
+    \item \textbf{Trabajo grupal 2} (30\%). Presentaci\'on final con sustentaci\'on el \textbf{3 de diciembre}.
+    \item \textbf{Participaci\'on} (15\%). Continua a lo largo del semestre.
+  \end{itemize}
+  \vspace{0.5em}
+  \begin{block}{F\'ormula de nota final}
+    $\mathrm{NF} = \dfrac{30 \cdot \mathrm{PC} + 25 \cdot \mathrm{TG_1} + 30 \cdot \mathrm{TG_2} + 15 \cdot \mathrm{P}}{100}$
+  \end{block}
+  \small \textit{No hay ex\'amenes de aula.} La evaluaci\'on es continua.
+\end{frame}
+
+\begin{frame}{Herramientas del curso}
+  \begin{itemize}
+    \item \textbf{R}: an\'alisis estad\'istico, estimaci\'on de modelos, encuestas en Shiny.
+    \item \textbf{Python}: solo en el bloque VII para mixed logit (\texttt{xlogit}).
+    \item \textbf{LaTeX}: reportes reproducibles (opcional pero recomendado).
+    \item \textbf{Asistentes de IA} (Claude, ChatGPT): permitidos como apoyo de c\'odigo. La correcci\'on, la interpretaci\'on y la autor\'ia siguen siendo del estudiante.
+    \item \textbf{Paquetes clave que usaremos}: \texttt{cregg}, \texttt{marginaleffects}, \texttt{surveydown}, \texttt{shiny}, \texttt{xlogit}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Los dos proyectos grupales}
+  \begin{itemize}
+    \item \textbf{Proyecto 1} (semanas 3 a 9): un experimento de encuesta simple o de preguntas sensibles. Grupos interdisciplinarios asignados al final de la semana 3. Entrega el 15 de octubre.
+    \item \textbf{Proyecto 2} (semanas 10 a 16): un conjoint, un DCE o un experimento con LLMs. M\'as complejo y m\'as libre. Sustentaci\'on oral el 3 de diciembre.
+  \end{itemize}
+  \vspace{0.5em}
+  \textbf{Objetivo real}: que salgas del curso con dos experimentos propios, dise\~nados y analizados, que puedas reutilizar en tu tesis o en un trabajo de consultor\'ia.
+\end{frame}
+
+% ============================================================
+\section{Teor\'ia del consumidor: el giro de Lancaster}
+% ============================================================
+
+\begin{frame}{Contexto: la econom\'ia del consumidor antes de 1966}
+  Durante d\'ecadas, la teor\'ia del consumidor asum\'ia:
+  \begin{itemize}
+    \item El consumidor tiene preferencias definidas sobre \emph{bienes completos}.
+    \item Elige una canasta de bienes que maximiza la utilidad, sujeta a un presupuesto.
+    \item Los bienes son unidades indivisibles de an\'alisis: manzanas, autos, casas.
+  \end{itemize}
+  \vspace{0.4em}
+  Este marco funciona bien para explicar demanda agregada, pero no dice nada sobre \emph{por qu\'e} se elige un bien frente a otro cuando ambos entran en el presupuesto.
+\end{frame}
+
+\begin{frame}{Preguntas que la teor\'ia cl\'asica no puede responder}
+  \begin{itemize}
+    \item Si aparece un nuevo modelo de celular con mejor c\'amara pero peor bater\'ia, \textquestiondown c\'omo predecimos su cuota de mercado?
+    \item \textquestiondown Cu\'anto valora un votante que un candidato tenga experiencia previa versus que sea joven?
+    \item \textquestiondown Vale la pena para el Estado aumentar el tama\~no de un bono asistencial o mejor asegurarse de que la entrega sea m\'as r\'apida?
+    \item \textquestiondown Qu\'e importa m\'as al elegir un plan de salud: cobertura o tiempo de espera?
+  \end{itemize}
+  \vspace{0.4em}
+  Todas estas preguntas suponen que los bienes se descomponen en \emph{atributos} y que cada atributo tiene un peso propio.
+\end{frame}
+
+\begin{frame}{Lancaster (1966): el paper que cambi\'o la agenda}
+  Kelvin Lancaster public\'o en el \emph{Journal of Political Economy}: \textquotedblleft A new approach to consumer theory\textquotedblright.
+  \vspace{0.5em}
+  \begin{block}{Idea central}
+    \emph{La utilidad no viene del bien en s\'i, sino de los atributos que ese bien proporciona.}
+  \end{block}
+  \vspace{0.4em}
+  Consecuencias:
+  \begin{itemize}
+    \item Los bienes son \textbf{tecnolog\'ias} que producen atributos.
+    \item Las preferencias se definen sobre \textbf{vectores de atributos}, no sobre bienes.
+    \item Bienes con atributos similares son sustitutos (aunque no lo parezcan en el mercado).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Formalizaci\'on}
+  Cada bien $j$ es un vector de $K$ atributos:
+  \[
+    \mathbf{z}_j = (z_{j1}, z_{j2}, \dots, z_{jK})
+  \]
+  La funci\'on de utilidad se define sobre los atributos, no sobre el bien:
+  \[
+    U_j = U(z_{j1}, z_{j2}, \dots, z_{jK})
+  \]
+  El consumidor elige la opci\'on $j^{*}$ que maximiza su utilidad:
+  \[
+    j^{*} = \arg\max_{j \in \{1, \dots, J\}} U(\mathbf{z}_j)
+  \]
+  \vspace{0.4em}
+  \textbf{Consecuencia clave}: podemos hablar del efecto de un atributo $z_k$ sobre la elecci\'on, no solo del efecto de un bien completo.
+\end{frame}
+
+\begin{frame}{Ejemplo 1: alquilar un departamento en Lima}
+  \begin{columns}[T]
+    \column{0.32\linewidth}
+    \textbf{Opci\'on A}
+    \begin{itemize}
+      \item[$\star$] 2 dormitorios
+      \item[$\star$] 60 m$^2$
+      \item[$\star$] Miraflores
+      \item[$\star$] S/ 2,800
+      \item[$\star$] Sin cochera
+    \end{itemize}
+    \column{0.32\linewidth}
+    \textbf{Opci\'on B}
+    \begin{itemize}
+      \item[$\star$] 3 dormitorios
+      \item[$\star$] 75 m$^2$
+      \item[$\star$] San Miguel
+      \item[$\star$] S/ 2,300
+      \item[$\star$] Con cochera
+    \end{itemize}
+    \column{0.32\linewidth}
+    \textbf{Opci\'on C}
+    \begin{itemize}
+      \item[$\star$] 2 dormitorios
+      \item[$\star$] 55 m$^2$
+      \item[$\star$] Barranco
+      \item[$\star$] S/ 3,100
+      \item[$\star$] Con cochera
+    \end{itemize}
+  \end{columns}
+  \vspace{0.6em}
+  La elecci\'on entre A, B y C revela c\'omo el consumidor \emph{compensa} atributos: distrito por espacio, cochera por precio, tama\~no por ubicaci\'on.
+\end{frame}
+
+\begin{frame}{Ejemplo 2: elegir un candidato pol\'itico}
+  Cada candidato se puede representar como un vector:
+  \[
+    \mathbf{z}_{\text{candidato}} = (\text{edad}, \text{experiencia}, \text{ideolog\'ia}, \text{g\'enero}, \text{partido}, \text{propuestas})
+  \]
+  \begin{itemize}
+    \item Un votante compara candidatos comparando estos vectores.
+    \item Si dos candidatos comparten ideolog\'ia y partido pero difieren en experiencia, se identifica el peso de la experiencia en la elecci\'on.
+    \item Este es el principio detr\'as del an\'alisis conjunto experimental que veremos en el bloque VI (Hainmueller, Hopkins y Yamamoto, 2014).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Ejemplo 3: plan de celular}
+  \begin{center}
+    \begin{tabular}{@{}lccc@{}}
+      \toprule
+      Atributo & Plan A & Plan B & Plan C \\
+      \midrule
+      Datos m\'oviles         & 20 GB      & 40 GB       & 15 GB \\
+      Minutos                 & Ilimitados & Ilimitados  & 500   \\
+      Precio mensual (S/)     & 65         & 85          & 55    \\
+      Cobertura 5G            & S\'i       & S\'i        & No    \\
+      Roaming                 & No         & S\'i        & No    \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vspace{0.6em}
+  Un consumidor no prefiere \emph{Plan A}. Prefiere \emph{la combinaci\'on de atributos que ofrece el Plan A} en comparaci\'on con B y C.
+\end{frame}
+
+\begin{frame}{El puente hacia los experimentos}
+  Si el consumidor elige entre vectores de atributos:
+  \begin{itemize}
+    \item Podemos \textbf{manipular} los atributos.
+    \item Podemos \textbf{aleatorizar} qu\'e alternativas ve cada respondiente.
+    \item Podemos identificar el peso causal de cada atributo, no solo la preferencia agregada por el bien.
+  \end{itemize}
+  \vspace{0.5em}
+  \begin{alertblock}{Consecuencia metodol\'ogica}
+    Los experimentos de elecci\'on son la implementaci\'on estad\'istica del marco de Lancaster: presentan al respondiente vectores de atributos artificialmente construidos y observan sus elecciones.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Kelvin Lancaster: qui\'en era}
+  \begin{itemize}
+    \item Economista australiano, luego en Columbia (EE. UU.).
+    \item Antes del paper de 1966 era conocido por el teorema de \emph{second best} (con Lipsey, 1956), otro cl\'asico de la teor\'ia econ\'omica.
+    \item El paper de 1966 tiene m\'as de 14 mil citas hoy y sostiene tres campos enteros: marketing (an\'alisis conjunto), econom\'ia ambiental (valoraci\'on) y econom\'ia de la salud (WTP por atributos de servicios).
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Utilidad aleatoria: el modelo de McFadden}
+% ============================================================
+
+\begin{frame}{Por qu\'e la teor\'ia determinista no alcanza}
+  El modelo de Lancaster nos dice \emph{qu\'e} elegimos: vectores de atributos. Pero como modelo estad\'istico tiene un problema:
+  \begin{itemize}
+    \item Dos personas con los mismos atributos personales que ven las mismas opciones \emph{no siempre} eligen lo mismo.
+    \item La misma persona puede elegir diferente en momentos distintos.
+    \item Hay factores no observados (humor, urgencia, conocimiento previo) que influyen y no se pueden medir.
+  \end{itemize}
+  \vspace{0.4em}
+  Necesitamos una teor\'ia que reconozca la \textbf{aleatoriedad} en la elecci\'on.
+\end{frame}
+
+\begin{frame}{Contexto: McFadden y el BART}
+  A fines de los 60, San Francisco planeaba construir el metro (Bay Area Rapid Transit, BART). Necesitaban predecir cu\'antos usuarios pasar\'ian del auto al tren.
+  \vspace{0.4em}
+  \begin{itemize}
+    \item No se pod\'ia usar datos observados: el BART no exist\'ia todav\'ia.
+    \item Daniel McFadden desarroll\'o el \emph{logit condicional} para modelar la elecci\'on entre alternativas caracterizadas por atributos (tiempo, costo, comodidad).
+    \item El modelo estimado a principios de los 70 predijo una cuota de 6.3\% para el BART y la cuota observada en 1975 fue 6.2\%.
+  \end{itemize}
+  \vspace{0.4em}
+  Por este trabajo recibi\'o el \textbf{Premio Nobel de Econom\'ia en el a\~no 2000}.
+\end{frame}
+
+\begin{frame}{La utilidad como variable aleatoria}
+  La idea central del modelo de utilidad aleatoria (RUM):
+  \begin{block}{}
+    La utilidad de una alternativa tiene una parte que el investigador puede medir (los atributos observables) y una parte que no puede medir (todo lo dem\'as).
+  \end{block}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item La parte observable es sistem\'atica y se puede modelar.
+    \item La parte no observable es una perturbaci\'on aleatoria.
+    \item El consumidor sigue eligiendo la opci\'on de \emph{mayor utilidad total}. Nosotros solo observamos la parte modelable.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{El modelo RUM: ecuaci\'on fundamental}
+  Para el individuo $i$ ante la alternativa $j$:
+  \begin{block}{}
+    \[
+      U_{ij} = V_{ij}(\mathbf{z}_j, \boldsymbol{\beta}) + \varepsilon_{ij}
+    \]
+  \end{block}
+  \begin{itemize}
+    \item $U_{ij}$: utilidad total (no observable).
+    \item $V_{ij}$: componente sistem\'atico, funci\'on de los atributos y sus pesos.
+    \item $\varepsilon_{ij}$: componente estoc\'astico (todo lo no observado).
+  \end{itemize}
+  \vspace{0.4em}
+  El individuo elige la alternativa $j^{*}$ tal que $U_{ij^{*}} \geq U_{ij}$ para todo $j$. Nosotros observamos $j^{*}$ pero no $U_{ij^{*}}$.
+\end{frame}
+
+\begin{frame}{Componente sistem\'atico: forma lineal}
+  El caso m\'as usado supone que $V_{ij}$ es lineal en los atributos:
+  \[
+    V_{ij} = \beta_1 z_{j1} + \beta_2 z_{j2} + \dots + \beta_K z_{jK}
+  \]
+  \begin{itemize}
+    \item $\beta_k$ es el \textbf{peso} del atributo $k$ en la utilidad.
+    \item El \emph{signo} de $\beta_k$: positivo si el atributo aumenta utilidad, negativo si la reduce.
+    \item El \emph{tama\~no} de $\beta_k$: cu\'anto pesa relativo a los otros atributos.
+    \item Extensiones: interacciones ($\beta_{k \ell} z_{jk} z_{j\ell}$), t\'erminos cuadr\'aticos, heterogeneidad ($\beta_i$ var\'ia entre individuos).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Componente estoc\'astico y sus supuestos}
+  El t\'ermino $\varepsilon_{ij}$ recoge:
+  \begin{itemize}
+    \item Gustos idiosincr\'aticos no observados por el investigador.
+    \item Errores de medida en los atributos.
+    \item Atributos que existen pero que el investigador no incluy\'o.
+    \item Aleatoriedad genuina en la decisi\'on.
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{Supuesto est\'andar} del logit condicional:
+  \[
+    \varepsilon_{ij} \sim \text{Gumbel (Valor Extremo Tipo I)}, \quad \text{iid entre } i \text{ y } j.
+  \]
+  \vspace{0.2em}
+  La elecci\'on del Gumbel no es arbitraria: es la que produce la forma anal\'itica cerrada del logit.
+\end{frame}
+
+\begin{frame}{De Gumbel al logit: intuici\'on}
+  Con el supuesto Gumbel, se puede demostrar que la probabilidad de que $i$ elija $j$ es:
+  \begin{block}{Logit condicional}
+    \[
+      P_{ij} = \Pr(U_{ij} \geq U_{ik}\ \forall k) = \frac{\exp(V_{ij})}{\displaystyle\sum_{k=1}^{J} \exp(V_{ik})}
+    \]
+  \end{block}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Es la generalizaci\'on multialternativa del logit binario.
+    \item Se conoce como \emph{logit condicional} de McFadden (1974).
+    \item Es la base de los modelos m\'as sofisticados: mixed logit, nested logit, latent class.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Propiedades importantes}
+  \begin{itemize}
+    \item Las probabilidades suman a uno: $\sum_{j} P_{ij} = 1$.
+    \item Solo importa la \emph{diferencia} entre utilidades: $V_{ij} - V_{ik}$. Sumar una constante a todas las utilidades no cambia la elecci\'on.
+    \item Los par\'ametros $\beta_k$ se estiman por m\'axima verosimilitud sobre datos observados de elecci\'on.
+    \item Los coeficientes indican efectos sobre la utilidad. Los efectos sobre la probabilidad de elecci\'on (AMCE, marginal means) y la disposici\'on a pagar (WTP) requieren c\'alculos adicionales que veremos en bloques posteriores.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{IIA: la propiedad ineludible del logit}
+  El logit condicional impone la \textbf{Independencia de Alternativas Irrelevantes (IIA)}:
+  \begin{block}{Propiedad IIA}
+    El cociente de probabilidades entre dos alternativas $j$ y $k$ no depende de las dem\'as alternativas presentes en el conjunto de elecci\'on.
+  \end{block}
+  \[
+    \frac{P_{ij}}{P_{ik}} = \frac{\exp(V_{ij})}{\exp(V_{ik})} = \exp(V_{ij} - V_{ik})
+  \]
+  \vspace{0.2em}
+  Es matem\'aticamente elegante. Pero produce predicciones extra\~nas cuando las alternativas son parecidas entre s\'i.
+\end{frame}
+
+\begin{frame}{El problema del bus rojo y el bus azul}
+  Un ejemplo cl\'asico:
+  \begin{itemize}
+    \item Un usuario elige entre \emph{auto} y \emph{bus rojo} con probabilidad 50-50.
+    \item Aparece un nuevo bus, id\'entico al rojo pero pintado de azul.
+    \item L\'ogicamente, la elecci\'on deber\'ia ser 50\% auto, 25\% bus rojo, 25\% bus azul (los buses se dividen el mercado).
+    \item El logit predice: 33\% para cada uno. IIA obliga a mantener el cociente rojo/azul en 1 sin importar el auto.
+  \end{itemize}
+  \vspace{0.4em}
+  Esto motiva modelos m\'as flexibles (mixed logit, nested logit) que veremos brevemente en el bloque VII.
+\end{frame}
+
+\begin{frame}{Ejemplo num\'erico: elecci\'on de transporte en Lima}
+  Un usuario elige entre Metropolitano, taxi por app, auto propio y colectivo. Supongamos:
+  \[
+    V_j = \beta_{\text{tiempo}} \cdot \text{tiempo}_j + \beta_{\text{costo}} \cdot \text{costo}_j
+  \]
+  con $\beta_{\text{tiempo}} = -0{,}05$ y $\beta_{\text{costo}} = -0{,}10$.
+  \vspace{0.4em}
+  \begin{center}
+    \small
+    \begin{tabular}{@{}lrrrr@{}}
+      \toprule
+      Alternativa      & Tiempo (min) & Costo (S/) & $V_j$   & $P_j$ \\
+      \midrule
+      Metropolitano    & 45           & 3.50       & $-2{,}60$ & 0.31 \\
+      Taxi por app     & 25           & 18.00      & $-3{,}05$ & 0.20 \\
+      Auto propio      & 30           & 12.00      & $-2{,}70$ & 0.28 \\
+      Colectivo        & 55           & 2.50       & $-3{,}00$ & 0.21 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vspace{0.4em}
+  \emph{Nota}: los n\'umeros son ilustrativos, no una estimaci\'on real.
+\end{frame}
+
+\begin{frame}{Del logit al valor del tiempo}
+  El ratio de coeficientes entrega el \textbf{valor econ\'omico} del atributo:
+  \[
+    \text{Valor del tiempo} = \frac{\beta_{\text{tiempo}}}{\beta_{\text{costo}}} = \frac{-0{,}05}{-0{,}10} = 0{,}50 \text{ S/min}
+  \]
+  \vspace{0.2em}
+  Interpretaci\'on: el usuario est\'a dispuesto a pagar 0.50 soles por ahorrar un minuto de viaje.
+  \vspace{0.5em}
+  \begin{alertblock}{Anticipo}
+    Esta l\'ogica de \emph{ratio de coeficientes} es exactamente lo que usaremos para estimar disposici\'on a pagar (WTP) en el bloque VII. La estad\'istica es la misma, cambia el est\'imulo (viaje vs bien de consumo).
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Estimaci\'on: m\'axima verosimilitud}
+  Con datos observados de elecci\'on $\{y_{ij}\}$ (indicadores de qui\'en eligi\'o qu\'e), la verosimilitud es:
+  \[
+    \mathcal{L}(\boldsymbol{\beta}) = \prod_{i=1}^{N} \prod_{j=1}^{J} P_{ij}(\boldsymbol{\beta})^{y_{ij}}
+  \]
+  La log-verosimilitud:
+  \[
+    \ell(\boldsymbol{\beta}) = \sum_{i=1}^{N} \sum_{j=1}^{J} y_{ij} \log P_{ij}(\boldsymbol{\beta})
+  \]
+  \begin{itemize}
+    \item Se maximiza num\'ericamente (Newton-Raphson o similar).
+    \item En R: paquetes \texttt{survival::clogit}, \texttt{mlogit}, \texttt{cregg}.
+    \item En Python: \texttt{xlogit} (bloque VII).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Por qu\'e RUM importa para este curso}
+  El logit condicional es el \textbf{esqueleto anal\'itico} que sostiene:
+  \begin{itemize}
+    \item El an\'alisis conjunto (bloque VI): las AMCE se estiman con regresi\'on sobre elecciones observadas, apoy\'andose en la l\'ogica de utilidad aleatoria.
+    \item El escalamiento mejor-peor (bloque V): se estima con un logit condicional sobre subconjuntos de atributos.
+    \item El DCE cl\'asico (bloque VII): id\'entico logit, aplicado a alternativas con atributos ex\'ogenos por dise\~no.
+    \item La estimaci\'on de WTP (bloque VII): ratio de coeficientes del logit.
+    \item Los experimentos con vi\~netas factoriales (bloque VI): comparten estructura con el conjoint.
+  \end{itemize}
+  \vspace{0.4em}
+  Todo el semestre son variaciones sobre este tema.
+\end{frame}
+
+% ============================================================
+\section{L\'ogica causal del experimento}
+% ============================================================
+
+\begin{frame}{El problema fundamental de identificaci\'on}
+  Con datos observacionales de elecci\'on, no siempre podemos identificar el efecto causal de un atributo. Ejemplos:
+  \begin{itemize}
+    \item Autos m\'as caros tienen m\'as accesorios. \textquestiondown Prefiere la gente el precio alto o los accesorios?
+    \item Los candidatos con m\'as experiencia suelen ser mayores. \textquestiondown El votante prefiere experiencia o edad?
+    \item Las universidades con m\'as prestigio cobran m\'as. \textquestiondown El estudiante paga por prestigio o por el precio env\'ia se\~nal?
+  \end{itemize}
+  \vspace{0.4em}
+  El problema: los atributos \textbf{covar\'ian} en el mundo real.
+\end{frame}
+
+\begin{frame}{Correlaci\'on no es causalidad: casos famosos}
+  \begin{itemize}
+    \item Las ventas de helados correlacionan con los homicidios (ambos suben en verano).
+    \item Los pa\'ises que consumen m\'as chocolate producen m\'as premios Nobel per c\'apita.
+    \item La educaci\'on correlaciona con el ingreso (pero \textquestiondown se estudia m\'as porque ya se tiene ingreso, o se gana m\'as porque se estudi\'o?).
+  \end{itemize}
+  \vspace{0.4em}
+  El experimento es la \'unica herramienta que corta este nudo por dise\~no, no por correcciones estad\'isticas ex-post.
+\end{frame}
+
+\begin{frame}{Marco de resultados potenciales (Rubin, 1974)}
+  Para cada individuo $i$ y cada tratamiento $T \in \{0, 1\}$, existen dos resultados potenciales:
+  \[
+    Y_i(1) = \text{resultado si } i \text{ recibe tratamiento}
+  \]
+  \[
+    Y_i(0) = \text{resultado si } i \text{ no lo recibe}
+  \]
+  El efecto causal para $i$ es:
+  \[
+    \tau_i = Y_i(1) - Y_i(0)
+  \]
+  \vspace{0.4em}
+  \textbf{Problema fundamental}: nunca observamos $Y_i(1)$ y $Y_i(0)$ para el mismo $i$ al mismo tiempo. Solo uno de los dos ocurre.
+\end{frame}
+
+\begin{frame}{Aleatorizaci\'on como soluci\'on}
+  Si asignamos $T$ aleatoriamente:
+  \begin{itemize}
+    \item Los grupos tratado y control son \emph{en promedio} id\'enticos en todo lo dem\'as.
+    \item Independencia: $T \perp\!\!\!\perp \{Y(0), Y(1)\}$.
+    \item Entonces: $E[Y(1) \mid T = 1] = E[Y(1)]$ y $E[Y(0) \mid T = 0] = E[Y(0)]$.
+    \item Estimador insesgado del efecto promedio (ATE):
+    \[
+      \widehat{\text{ATE}} = \bar{Y}_{T=1} - \bar{Y}_{T=0}
+    \]
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{ATE, ATT y otros estimados}
+  \begin{itemize}
+    \item \textbf{ATE (Average Treatment Effect)}: efecto promedio sobre la poblaci\'on entera.
+    \item \textbf{ATT (Average Treatment on the Treated)}: efecto promedio sobre quienes recibieron el tratamiento.
+    \item \textbf{LATE (Local ATE)}: efecto sobre quienes cambian de conducta por el tratamiento (relevante cuando el cumplimiento es imperfecto).
+    \item \textbf{CATE (Conditional ATE)}: efecto condicional en covariables (\'util para heterogeneidad).
+  \end{itemize}
+  \vspace{0.4em}
+  En un experimento con aleatorizaci\'on completa y cumplimiento perfecto, ATE = ATT.
+\end{frame}
+
+\begin{frame}{En este curso, aleatorizamos sobre atributos}
+  A diferencia de un RCT cl\'asico que aleatoriza un tratamiento binario, en experimentos de elecci\'on:
+  \begin{itemize}
+    \item Aleatorizamos los \textbf{atributos que componen las alternativas}.
+    \item Cada respondiente ve alternativas cuyos atributos fueron asignados al azar.
+    \item El efecto causal de \emph{un atributo} se identifica variando ese atributo y manteniendo los otros como covariables aleatorizadas.
+  \end{itemize}
+  \vspace{0.4em}
+  Esa es la l\'ogica del conjoint experimental (Hainmueller et al., 2014), del bloque VI.
+\end{frame}
+
+\begin{frame}{Elecci\'on revelada versus elecci\'on declarada}
+  Dos grandes familias de datos:
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \textbf{Revealed Preference (RP)}
+    \begin{itemize}
+      \item Datos de mercado real.
+      \item Fuerte validez externa.
+      \item Limitado a productos existentes.
+      \item Endogeneidad frecuente.
+      \item Ejemplo: qu\'e auto compr\'o alguien de verdad.
+    \end{itemize}
+    \column{0.48\linewidth}
+    \textbf{Stated Preference (SP)}
+    \begin{itemize}
+      \item Escenarios hipot\'eticos construidos.
+      \item Control experimental total.
+      \item Cubre productos que no existen.
+      \item Riesgo de sesgo hipot\'etico.
+      \item Ejemplo: qu\'e auto elegir\'ia si tuviera que hacerlo hoy.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Cu\'ando conviene SP: cinco casos t\'ipicos}
+  \begin{enumerate}
+    \item \textbf{Productos o pol\'iticas nuevas}: departamentos con nuevas caracter\'isticas, bonos gubernamentales propuestos, candidatos hipot\'eticos.
+    \item \textbf{Atributos con poca variaci\'on en el mercado}: si todos los planes de salud incluyen ambulancia, no se puede identificar el peso de la ambulancia sin dise\~nar variaci\'on.
+    \item \textbf{Decisiones raras}: comprar auto, elegir posgrado, votar en referendos.
+    \item \textbf{Piloto previo a un lanzamiento}: entender preferencias antes de invertir en producci\'on.
+    \item \textbf{Trade-offs \'eticos o pol\'iticos}: comparar preferencias por libertad, seguridad, redistribuci\'on.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Cr\'iticas y desaf\'ios del SP}
+  \begin{itemize}
+    \item \textbf{Sesgo hipot\'etico}: la gente reporta lo que dice que har\'ia, no lo que realmente har\'ia.
+    \item \textbf{Deseabilidad social}: en atributos sensibles (raza, edad, ideolog\'ia) la gente reporta lo que suena aceptable, no su preferencia real.
+    \item \textbf{Carga cognitiva}: si las alternativas son muy complejas, la respuesta se degrada.
+    \item \textbf{Externalidades del dise\~no}: el orden de los atributos, el n\'umero de tareas y la fatiga afectan las respuestas.
+  \end{itemize}
+  \vspace{0.4em}
+  Todo el curso trata en parte de c\'omo mitigar estos problemas de dise\~no.
+\end{frame}
+
+% ============================================================
+\section{Los tres pilares y c\'omo se conectan}
+% ============================================================
+
+\begin{frame}{Los tres pilares del curso}
+  Todo lo que veremos combina tres ideas:
+  \begin{enumerate}
+    \item \textbf{Lancaster}: las preferencias son sobre atributos, no sobre bienes.
+    \item \textbf{RUM (McFadden)}: la elecci\'on es probabil\'istica; utilidad = sistem\'atica + estoc\'astica.
+    \item \textbf{Aleatorizaci\'on}: manipulamos los atributos experimentalmente para identificar sus pesos causales.
+  \end{enumerate}
+  \vspace{0.5em}
+  Cada bloque agrega refinamientos: cambia el est\'imulo (pregunta, mensaje, vi\~neta, perfil), la tarea (respuesta, click, ranking, elecci\'on) o el modelo (logit simple, mixed logit).
+\end{frame}
+
+\begin{frame}{Bloque II: manipulaciones simples de encuesta}
+  \begin{itemize}
+    \item El est\'imulo es una \emph{pregunta} cuya redacci\'on o framing var\'ia entre grupos.
+    \item Ejemplo: la mitad de una muestra ve una pregunta que menciona el costo de una pol\'itica, la otra mitad no. Comparamos el apoyo entre ambos.
+    \item M\'etodos: split-ballot, framing, information provision.
+    \item Papers cl\'asicos: Chong y Druckman (2007), Kahneman y Tversky (1984), Haaland, Roth y Wohlfart (2023).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bloque III: medir lo que no se dice}
+  \begin{itemize}
+    \item T\'ecnicas para estimar la prevalencia de conductas o actitudes que la gente no reporta directamente.
+    \item \emph{List experiments}: se pregunta cu\'antos \'items de una lista aplican al respondiente sin identificar cu\'ales.
+    \item \emph{Audit y correspondence studies}: se env\'ian curr\'iculums id\'enticos con nombres distintos y se mide la tasa de callback.
+    \item Aplicaciones: discriminaci\'on laboral (Bertrand y Mullainathan, 2004; Galarza y Yamada, 2014 para Lima), compra de votos (Gonzalez-Ocantos et al., 2012).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bloque IV: experimentar en campo digital}
+  \begin{itemize}
+    \item Randomizaci\'on de mensajes (WhatsApp, SMS, email) que buscan efectos sobre conductas reales.
+    \item Aplicaciones: recordatorios de ahorro (Karlan et al., 2016), nudges gubernamentales (DellaVigna y Linos, 2022).
+    \item Se conecta con la infraestructura del curso: veremos c\'omo integrar bots y APIs con l\'ogica experimental.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bloque V: escalamiento mejor-peor (BWS)}
+  \begin{itemize}
+    \item Al respondiente se le muestran subconjuntos de atributos y elige el \emph{mejor} y el \emph{peor}.
+    \item Se estima una escala cardinal (con distancias interpretables) con menos ruido que una escala Likert.
+    \item Aplicaciones: investigaci\'on de mercados, priorizaci\'on en pol\'iticas p\'ublicas, calidad de vida.
+    \item Base te\'orica: mismo logit condicional aplicado a subconjuntos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bloque VI: an\'alisis conjunto}
+  \begin{itemize}
+    \item El respondiente elige entre \emph{perfiles multiatributo} generados factorialmente.
+    \item Estimadores insignia:
+      \begin{itemize}
+        \item \textbf{AMCE} (Average Marginal Component Effect): efecto de un valor de un atributo, promediado sobre los otros.
+        \item \textbf{Marginal means}: probabilidad de que un perfil con cierto atributo sea elegido.
+      \end{itemize}
+    \item Extensiones: heterogeneidad (interacci\'on con caracter\'isticas del respondiente), vi\~netas factoriales (caso especial con contexto narrativo).
+    \item Papers clave: Hainmueller, Hopkins y Yamamoto (2014), Auspurg y Hinz (2015).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bloque VII: DCE, WTP y LLMs}
+  \begin{itemize}
+    \item Discrete Choice Experiments: el conjoint con \'enfasis en identificaci\'on de par\'ametros econ\'omicos.
+    \item Estimaci\'on de disposici\'on a pagar (WTP): ratio de coeficientes.
+    \item Mixed logit para acomodar heterogeneidad de preferencias.
+    \item Frontera reciente: uso de LLMs como respondientes sint\'eticos (Argyle et al., 2023). Ventajas y peligros.
+    \item Herramienta principal: \texttt{xlogit} en Python.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Los dos proyectos grupales, otra vez}
+  \begin{itemize}
+    \item \textbf{Proyecto 1} (bloques II-IV): un experimento de encuesta o de preguntas sensibles. Debe tener hip\'otesis, dise\~no, an\'alisis y discusi\'on.
+    \item \textbf{Proyecto 2} (bloques V-VII): un conjoint, un DCE o un experimento con LLMs. Se sustenta oralmente al cierre.
+    \item Grupos interdisciplinarios. Idealmente sale una pregunta de investigaci\'on que combine perspectivas de dos o m\'as carreras.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Cierre y c\'omo seguir}
+% ============================================================
+
+\begin{frame}{Recap: tres ideas para llevarse a casa}
+  \begin{enumerate}
+    \item \textbf{Los bienes son vectores de atributos.} No preferimos autos, preferimos combinaciones de atributos.
+    \item \textbf{La elecci\'on es probabil\'istica.} Descomponemos utilidad en sistem\'atica ($V$) y estoc\'astica ($\varepsilon$).
+    \item \textbf{La aleatorizaci\'on hace posible la identificaci\'on causal.} Sin aleatorizar los atributos no podemos separar sus pesos.
+  \end{enumerate}
+  \vspace{0.4em}
+  Todo el semestre son variaciones sobre estos tres pilares.
+\end{frame}
+
+\begin{frame}{Lecturas del bloque}
+  \small
+  Obligatorias (prioridad de lectura en el orden listado):
+  \begin{enumerate}
+    \item Mutz, D. C. (2011). \emph{Population-based survey experiments}. Princeton University Press. Cap\'itulo 1. \emph{Corto y accesible, empezar por aqu\'i.}
+    \item Lancaster, K. J. (1966). A new approach to consumer theory. \emph{Journal of Political Economy}, 74(2), 132-157. \emph{Denso pero fundamental. Leer con papel al lado.}
+    \item McFadden, D. (1974). Conditional logit analysis of qualitative choice behavior. En P. Zarembka (Ed.), \emph{Frontiers in Econometrics}. \emph{T\'ecnico. Suficiente entender la ecuaci\'on del logit y la intuici\'on.}
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{C\'omo leer un paper metodol\'ogico}
+  Cuatro pasadas, cada una con un objetivo:
+  \begin{enumerate}
+    \item \textbf{Abstract y conclusi\'on}: \textquestiondown qu\'e problema aborda y qu\'e propone?
+    \item \textbf{Introducci\'on y figuras}: \textquestiondown c\'omo motiva el problema y cu\'ales son los hallazgos visuales?
+    \item \textbf{Secci\'on de m\'etodos con papel al lado}: escribir el modelo, verificar supuestos, reproducir las f\'ormulas clave.
+    \item \textbf{Discusi\'on y limitaciones}: \textquestiondown d\'onde no funciona el m\'etodo y por qu\'e?
+  \end{enumerate}
+  \vspace{0.4em}
+  No hace falta leer todo linealmente. Es normal saltar entre secciones.
+\end{frame}
+
+\begin{frame}{Para la sesi\'on pr\'actica de hoy}
+  \begin{itemize}
+    \item Configuraci\'on del entorno de trabajo: R, RStudio, git, paquetes clave.
+    \item Verificaci\'on con un \emph{smoke test}: correr un logit condicional sobre datos simulados.
+    \item Repositorio de materiales del curso: c\'omo clonarlo, actualizarlo, subir tus tareas.
+    \item Preguntas y dudas.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \Large \color{acento} Preguntas.
+  \vfill
+  \small \color{muted} Sesi\'on pr\'actica: configuraci\'on del entorno de trabajo.
+  \vfill
+\end{frame}
+
+\end{document}

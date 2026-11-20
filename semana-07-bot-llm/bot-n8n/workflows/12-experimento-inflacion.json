@@ -1,0 +1,708 @@
+{
+  "name": "12 - Experimento inflacion-empleo (webhook + framing + outcome textual + demografia)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inflacion-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f12a0001-0000-0000-0000-000000000001",
+      "name": "Webhook Twilio",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        400
+      ],
+      "webhookId": "inflacion-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Twilio manda form-encoded. n8n parsea a body.\nconst body = $input.first().json.body || $input.first().json;\nconst raw = body.From || body.from || '';\nconst telefono = raw.replace('whatsapp:', '').trim();\nconst cuerpo = (body.Body || body.body || '').trim();\nconst messageSid = body.MessageSid || body.messageSid || null;\n\nreturn [{ json: { telefono, cuerpo, messageSid } }];"
+      },
+      "id": "f12a0002-0000-0000-0000-000000000002",
+      "name": "Parsear payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "participantes_inflacion",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telefono",
+              "condition": "eq",
+              "keyValue": "={{ $json.telefono }}"
+            }
+          ]
+        }
+      },
+      "id": "f12a0003-0000-0000-0000-000000000003",
+      "name": "Buscar participante",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        600,
+        400
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.cliente_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f12a0004-0000-0000-0000-000000000004",
+      "name": "Es participante?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        800,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "estado_inflacion",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cliente_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.cliente_id }}"
+            }
+          ]
+        }
+      },
+      "id": "f12a0005-0000-0000-0000-000000000005",
+      "name": "Get estado",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        320
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recuperar participante, estado y mensaje entrante.\nconst parsed = $('Parsear payload').first().json;\nconst participante = $('Buscar participante').first().json;\nconst estadoRow = $input.first()?.json || {};\nconst nodo = estadoRow.nodo || 'nuevo';\n\nreturn [{ json: {\n  cliente_id: participante.cliente_id,\n  telefono: participante.telefono,\n  nombre: participante.nombre,\n  carrera: participante.carrera,\n  brazo: participante.brazo,\n  nodo_actual: nodo,\n  cuerpo_entrante: parsed.cuerpo,\n  message_sid: parsed.messageSid\n}}];"
+      },
+      "id": "f12a0006-0000-0000-0000-000000000006",
+      "name": "Combinar contexto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "mensajes_inflacion",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $json.cliente_id }}"
+            },
+            {
+              "fieldId": "direccion",
+              "fieldValue": "in"
+            },
+            {
+              "fieldId": "cuerpo",
+              "fieldValue": "={{ $json.cuerpo_entrante }}"
+            },
+            {
+              "fieldId": "twilio_sid",
+              "fieldValue": "={{ $json.message_sid }}"
+            },
+            {
+              "fieldId": "nodo",
+              "fieldValue": "={{ $json.nodo_actual }}"
+            }
+          ]
+        }
+      },
+      "id": "f12a0007-0000-0000-0000-000000000007",
+      "name": "Log mensaje IN",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        400
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// State machine extendido con demografia (edad + genero).\n\nconst PRIME_A = `Lee lo siguiente:\n\nLa inflación destruye el poder de compra de las familias y erosiona los ahorros. Un sol de hace cinco años vale significativamente menos hoy.\n\nDos candidatos están siendo evaluados para la presidencia del BCR:\n\n- Candidato A: \"Mi prioridad es mantener la inflación baja, incluso si eso cuesta algo de empleo.\"\n\n- Candidato B: \"Mi prioridad es generar empleo, incluso si eso significa un poco más de inflación.\"\n\n¿A cuál apoyarías y por qué? Responde en 4-6 oraciones.`;\n\nconst PRIME_B = `Lee lo siguiente:\n\nEl desempleo priva a las familias de ingresos estables y dignidad. Un trabajador peruano sin empleo pierde no solo su sueldo sino parte de su proyecto de vida.\n\nDos candidatos están siendo evaluados para la presidencia del BCR:\n\n- Candidato A: \"Mi prioridad es mantener la inflación baja, incluso si eso cuesta algo de empleo.\"\n\n- Candidato B: \"Mi prioridad es generar empleo, incluso si eso significa un poco más de inflación.\"\n\n¿A cuál apoyarías y por qué? Responde en 4-6 oraciones.`;\n\nconst PREGUNTA_EDAD   = 'Gracias por tu respuesta. Antes de cerrar, dos preguntas rápidas.\\n\\n¿Cuántos años tienes? Responde solo el número.';\nconst REPREGUNTA_EDAD = 'No entendí. Por favor responde solo el número de tu edad (por ejemplo: 22).';\nconst PREGUNTA_GENERO   = '¿Y cómo te identificas en género? Responde: hombre / mujer / otro / prefiero no decir.';\nconst REPREGUNTA_GENERO = 'No entendí. Responde: hombre / mujer / otro / prefiero no decir.';\nconst CIERRE   = 'Gracias por participar. Esto fue parte del experimento de hoy. En clase comparamos las respuestas de los dos grupos.';\nconst FALLBACK = 'Gracias por escribir. Este es un bot del curso 1INT46. Ya completaste el experimento de hoy.';\n\nfunction parseNumero(txt) {\n  const m = String(txt).match(/(\\d{1,3})/);\n  if (!m) return null;\n  const n = parseInt(m[1], 10);\n  if (n < 10 || n > 110) return null;\n  return n;\n}\n\nfunction normalizeGenero(txt) {\n  const s = String(txt).toLowerCase().trim();\n  if (/^(h|hombre|masculino|varon|varón|m\\b|hom)/i.test(s)) return 'hombre';\n  if (/^(muj|mujer|femenino|f\\b|fem)/i.test(s)) return 'mujer';\n  if (/^(otro|otre|no.?binari|nb|trans|queer)/i.test(s)) return 'otro';\n  if (/(prefiero no|no.?dec|nd\\b|nn\\b|skip)/i.test(s)) return 'prefiero_no_decir';\n  return null;\n}\n\nconst j = $('Combinar contexto').first().json;\nconst nodo = j.nodo_actual;\nconst brazo = j.brazo;\nconst texto = String(j.cuerpo_entrante || '');\nconst chars = texto.length;\nconst palabras = texto.split(/\\s+/).filter(Boolean).length;\n\nlet respuesta, nuevo_nodo;\nlet flag_insert_respuesta = false;\nlet flag_update_edad = false;\nlet flag_update_genero = false;\nlet valor_edad = null;\nlet valor_genero = null;\n\nif (nodo === 'esperando_apertura') {\n  respuesta = (brazo === 0) ? PRIME_A : PRIME_B;\n  nuevo_nodo = 'esperando_respuesta';\n} else if (nodo === 'esperando_respuesta') {\n  flag_insert_respuesta = true;\n  respuesta = PREGUNTA_EDAD;\n  nuevo_nodo = 'esperando_edad';\n} else if (nodo === 'esperando_edad') {\n  const edad = parseNumero(texto);\n  if (edad === null) {\n    respuesta = REPREGUNTA_EDAD;\n    nuevo_nodo = 'esperando_edad';\n  } else {\n    flag_update_edad = true;\n    valor_edad = edad;\n    respuesta = PREGUNTA_GENERO;\n    nuevo_nodo = 'esperando_genero';\n  }\n} else if (nodo === 'esperando_genero') {\n  const gen = normalizeGenero(texto);\n  if (gen === null) {\n    respuesta = REPREGUNTA_GENERO;\n    nuevo_nodo = 'esperando_genero';\n  } else {\n    flag_update_genero = true;\n    valor_genero = gen;\n    respuesta = CIERRE;\n    nuevo_nodo = 'completo';\n  }\n} else {\n  respuesta = FALLBACK;\n  nuevo_nodo = nodo;\n}\n\nreturn [{ json: {\n  cliente_id: j.cliente_id, telefono: j.telefono, nodo_actual: nodo,\n  cuerpo_entrante: texto, respuesta, nuevo_nodo, brazo,\n  flag_insert_respuesta, flag_update_edad, flag_update_genero,\n  texto_a_guardar: texto, valor_edad, valor_genero,\n  longitud_chars: chars, longitud_palabras: palabras\n}}];"
+      },
+      "id": "f12a0008-0000-0000-0000-000000000008",
+      "name": "Decidir respuesta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.flag_insert_respuesta }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f12a0009-0000-0000-0000-000000000009",
+      "name": "Flag insert respuesta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "respuestas_inflacion",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $json.cliente_id }}"
+            },
+            {
+              "fieldId": "texto_libre",
+              "fieldValue": "={{ $json.texto_a_guardar }}"
+            },
+            {
+              "fieldId": "longitud_chars",
+              "fieldValue": "={{ $json.longitud_chars }}"
+            },
+            {
+              "fieldId": "longitud_palabras",
+              "fieldValue": "={{ $json.longitud_palabras }}"
+            }
+          ]
+        }
+      },
+      "id": "f12a0010-0000-0000-0000-000000000010",
+      "name": "Insert respuesta",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        180
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "estado_inflacion",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cliente_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Decidir respuesta').item.json.cliente_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "nodo",
+              "fieldValue": "={{ $('Decidir respuesta').item.json.nuevo_nodo }}"
+            }
+          ]
+        }
+      },
+      "id": "f12a0015-0000-0000-0000-000000000015",
+      "name": "Actualizar estado",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        420
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "mensajes_inflacion",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cliente_id",
+              "fieldValue": "={{ $('Decidir respuesta').item.json.cliente_id }}"
+            },
+            {
+              "fieldId": "direccion",
+              "fieldValue": "out"
+            },
+            {
+              "fieldId": "cuerpo",
+              "fieldValue": "={{ $('Decidir respuesta').item.json.respuesta }}"
+            },
+            {
+              "fieldId": "nodo",
+              "fieldValue": "={{ $('Decidir respuesta').item.json.nuevo_nodo }}"
+            }
+          ]
+        }
+      },
+      "id": "f12a0016-0000-0000-0000-000000000016",
+      "name": "Log mensaje OUT",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        540
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<?xml version=\"1.0\" encoding=\"UTF-8\"?><Response><Message>{{ $('Decidir respuesta').item.json.respuesta.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}</Message></Response>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/xml"
+              }
+            ]
+          }
+        }
+      },
+      "id": "f12a0017-0000-0000-0000-000000000017",
+      "name": "TwiML respuesta",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        660
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Response></Response>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/xml"
+              }
+            ]
+          }
+        }
+      },
+      "id": "f12a0018-0000-0000-0000-000000000018",
+      "name": "Ignorar (no participante)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.flag_update_edad }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f12a0020-0000-0000-0000-000000000020",
+      "name": "Flag update edad?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "participantes_inflacion",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cliente_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.cliente_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "edad",
+              "fieldValue": "={{ $json.valor_edad }}"
+            }
+          ]
+        }
+      },
+      "id": "f12a0021-0000-0000-0000-000000000021",
+      "name": "Update edad",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        180
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.flag_update_genero }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f12a0022-0000-0000-0000-000000000022",
+      "name": "Flag update genero?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "participantes_inflacion",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cliente_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.cliente_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "genero",
+              "fieldValue": "={{ $json.valor_genero }}"
+            }
+          ]
+        }
+      },
+      "id": "f12a0023-0000-0000-0000-000000000023",
+      "name": "Update genero",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        320
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Twilio": {
+      "main": [
+        [
+          {
+            "node": "Parsear payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear payload": {
+      "main": [
+        [
+          {
+            "node": "Buscar participante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar participante": {
+      "main": [
+        [
+          {
+            "node": "Es participante?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es participante?": {
+      "main": [
+        [
+          {
+            "node": "Get estado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignorar (no participante)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get estado": {
+      "main": [
+        [
+          {
+            "node": "Combinar contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combinar contexto": {
+      "main": [
+        [
+          {
+            "node": "Log mensaje IN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log mensaje IN": {
+      "main": [
+        [
+          {
+            "node": "Decidir respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir respuesta": {
+      "main": [
+        [
+          {
+            "node": "Flag insert respuesta?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Actualizar estado",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log mensaje OUT",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "TwiML respuesta",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Flag update edad?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Flag update genero?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flag insert respuesta?": {
+      "main": [
+        [
+          {
+            "node": "Insert respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Flag update edad?": {
+      "main": [
+        [
+          {
+            "node": "Update edad",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Flag update genero?": {
+      "main": [
+        [
+          {
+            "node": "Update genero",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "instanceId": "curso-1int46"
+  },
+  "tags": [
+    {
+      "name": "1INT46-semana7-inflacion"
+    }
+  ],
+  "active": false
+}
