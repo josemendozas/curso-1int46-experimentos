@@ -2,7 +2,7 @@
 
 Materiales del curso 1INT46, Facultad de Ciencias Sociales, Pontificia Universidad Católica del Perú, semestre 2026-2. Docente: José Mendoza.
 
-Página del curso: https://josemendozas.github.io/curso-1int46-experimentos
+Página del curso: https://josemendozas.github.io/curso-1int46.html
 
 El repositorio tiene los slides (PDF y fuente LaTeX), las prácticas dirigidas, los scripts de R con datos simulados y el código de los experimentos que se corrieron en vivo en clase.
 
